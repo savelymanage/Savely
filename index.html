@@ -3917,6 +3917,28 @@ body.dark-theme .expense-item-remove{background:var(--panel);border-color:var(--
 </style>
 
 
+<style id="savely-debt-page-top-spacing-fix">
+/* Debt page: remove the empty topbar block so the banner sits at the same compact height as Savings. */
+html body:has(#page-debt.active) main.main{padding-top:16px!important}
+html body:has(#page-debt.active) main.main>.topbar{display:none!important;margin:0!important;min-height:0!important}
+@media(max-width:760px){
+ html body:has(#page-debt.active) main.main{padding-top:12px!important}
+}
+</style>
+
+<style id="savely-savings-month-nav">
+.savings-month-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.savings-month-bar button,.savings-month-bar select{height:36px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:var(--surface,#fff);color:var(--text,#0f172a);font-weight:700;font-size:13px;padding:0 12px;cursor:pointer}
+.savings-month-bar button:hover:not(:disabled){border-color:var(--green,#15966d);color:var(--green,#15966d)}
+.savings-month-bar button:disabled{opacity:.4;cursor:not-allowed}
+.savings-month-bar select{min-width:180px;padding-right:8px}
+.savings-month-bar .savings-month-arrow{width:36px;padding:0;font-size:18px;line-height:1}
+.savings-month-bar #savingsMonthNow{background:var(--green,#15966d);border-color:var(--green,#15966d);color:#fff}
+.savings-month-bar #savingsMonthNow:hover:not(:disabled){color:#fff;filter:brightness(1.06)}
+.savings-month-bar .savings-month-hint{font-size:12px;color:var(--muted,#64748b);margin-left:auto}
+@media(max-width:600px){.savings-month-bar select{flex:1 1 auto;min-width:0}.savings-month-bar .savings-month-hint{display:none}}
+</style>
+
 <style id="savely-savings-page-top-spacing-fix">
 /* Match the compact top spacing used by the Salary page after removing the Savings heading. */
 body:has(#page-financial-list.active) .main{padding-top:16px!important}
@@ -5162,6 +5184,7 @@ html body.expense-editor-active #page-expense-editor .expense-category-card > sp
     <div class="cards" id="financialCategoryStats"></div>
         <div class="panel" id="savingsTrendPanel" style="margin-bottom:18px">
       <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><span class="panel-sub" id="savingsTrendMeta">Savings only</span></div>
+      <div class="savings-month-bar" id="savingsTrendMonthBar" onclick="event.stopPropagation()"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)"></select><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button><span class="savings-month-hint">Each month has its own graph.</span></div>
       <div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div>
       <div class="panel-sub" id="savingsTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div><div id="savingsGraphAction" style="display:none;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-primary" id="viewSavingsGraphButton" onclick="toggleSavingsGraphView()">View full savings graph</button></div>
       <div class="footer-note">Updates when you add or edit savings. Balance changes are plotted as history, so decreases and increases appear as dips and rises.</div>
@@ -8968,6 +8991,17 @@ let savingsTrendClickHandlersReady=false;
 let savingsTrendZoom=1;
 let savingsTrendPan=0;
 let savingsTrendDrag=null;
+// Month shown in the savings growth graph. null = the current month (rolls over automatically when a new month starts).
+let savingsTrendMonth=null;
+let savingsTrendMonthKeys=[];
+let savingsTrendCurrentMonthKey='';
+function savingsTrendSetMonth(key){savingsTrendMonth=key?String(key):null;savingsTrendZoom=1;savingsTrendPan=0;savingsTrendSelectedAmount=null;savingsTrendSelectedAt=null;renderSavingsTrend();}
+function savingsTrendShiftMonth(step){
+ const keys=savingsTrendMonthKeys,cur=savingsTrendMonth||savingsTrendCurrentMonthKey;
+ const i=keys.indexOf(cur),next=keys[i+step];
+ if(i<0||!next)return;
+ savingsTrendSetMonth(next===savingsTrendCurrentMonthKey?'':next);
+}
 function renderSavingsTrend(){
  updateSavingsGraphAction();
  const panel=document.getElementById('savingsTrendPanel');
@@ -9016,11 +9050,58 @@ function renderSavingsTrend(){
  const aggregateEntry={name:'Total Savings',value:totalSavings,history:totalHistory.length?totalHistory:[{at:Date.now(),amount:totalSavings}],color:'#15966d'};
  // Default: one clean green total-savings line. When a Savings item is clicked, show only that bank's own balance history/diagonal line(s).
  const selectedItems=savingsTrendSelectedBank?allSavingsItems.filter(item=>String(item.name||'').trim()===savingsTrendSelectedBank || String(item.bankName||'').trim()===savingsTrendSelectedBank):[];
- const entries=savingsTrendSelectedBank?selectedItems.map(item=>{
+ const entriesFull=savingsTrendSelectedBank?selectedItems.map(item=>{
   const history=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.parse(item.date)||Date.now(),amount:Number(item.amount)||0}]).filter(point=>point&&!point.liveMinute).map(point=>({at:Number(point.at)||Date.now(),amount:Math.max(0,Number(point.amount)||0)})).sort((a,b)=>a.at-b.at);
   return {name:item.name||savingsTrendSelectedBank,value:Math.max(0,Number(item.amount)||0),history:history.length?history:[{at:Date.now(),amount:Math.max(0,Number(item.amount)||0)}],color:bankColor(item.bankName||item.name||savingsTrendSelectedBank)};
  }):(allSavingsItems.length?[aggregateEntry]:[]);
+ // ---- Monthly graph: each month shows only its own records, starting from the balance carried over from the previous month. ----
+ const MANILA_OFFSET=8*3600000;
+ const monthKeyOf=ts=>{const d=new Date(ts+MANILA_OFFSET);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');};
+ const monthStartOf=key=>{const parts=key.split('-').map(Number);return Date.UTC(parts[0],parts[1]-1,1)-MANILA_OFFSET;};
+ const nextMonthKey=key=>{const parts=key.split('-').map(Number);const d=new Date(Date.UTC(parts[0],parts[1],1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');};
+ const monthLabelOf=(key,long)=>{const parts=key.split('-').map(Number);return new Date(Date.UTC(parts[0],parts[1]-1,1)).toLocaleString('en-US',{month:long?'long':'short',year:'numeric',timeZone:'UTC'});};
+ const nowTs=Date.now();
+ const currentMonthKey=monthKeyOf(nowTs);
+ const firstEventTs=events.length?events[0].at:nowTs,lastEventTs=events.length?events[events.length-1].at:nowTs;
+ const monthKeys=[];
+ {let k=monthKeyOf(Math.min(firstEventTs,nowTs));const lastKey=[monthKeyOf(lastEventTs),currentMonthKey].sort().pop();let guard=0;while(guard++<240){monthKeys.push(k);if(k>=lastKey)break;k=nextMonthKey(k);}}
+ if(savingsTrendMonth&&!monthKeys.includes(savingsTrendMonth))savingsTrendMonth=null;
+ const activeMonthKey=savingsTrendMonth||currentMonthKey;
+ const isCurrentMonth=activeMonthKey===currentMonthKey;
+ const monthStart=monthStartOf(activeMonthKey),monthEnd=monthStartOf(nextMonthKey(activeMonthKey));
+ savingsTrendMonthKeys=monthKeys;savingsTrendCurrentMonthKey=currentMonthKey;
+ const monthSlice=hist=>{
+  const sorted=hist.filter(Boolean).slice().sort((a,b)=>a.at-b.at);
+  const before=sorted.filter(p=>p.at<monthStart);
+  const inside=sorted.filter(p=>p.at>=monthStart&&p.at<monthEnd);
+  const opening=before.length?before[before.length-1]:null;
+  const out=[];
+  if(opening)out.push({at:monthStart,amount:opening.amount,bankName:opening.bankName,opening:true});
+  out.push(...inside);
+  if(opening&&!inside.length)out.push({...opening,at:isCurrentMonth?Math.max(monthStart+1,nowTs):monthEnd-1,delta:0,previousAmount:opening.amount,opening:false});
+  return out;
+ };
+ const entries=entriesFull.map(e=>{
+  const history=monthSlice(e.history);
+  const lastAmount=history.length?Number(history[history.length-1].amount)||0:e.value;
+  return {...e,history,value:isCurrentMonth?e.value:lastAmount};
+ }).filter(e=>e.history.length);
+ {
+  const sel=document.getElementById('savingsMonthSelect');
+  if(sel){
+   const sig=monthKeys.join(',')+'|'+currentMonthKey;
+   if(sel.dataset.sig!==sig){sel.innerHTML=monthKeys.slice().reverse().map(k=>`<option value="${k===currentMonthKey?'':k}">${monthLabelOf(k,true)}${k===currentMonthKey?' (this month)':''}</option>`).join('');sel.dataset.sig=sig;}
+   sel.value=isCurrentMonth?'':activeMonthKey;
+  }
+  const idx=monthKeys.indexOf(activeMonthKey);
+  const prevBtn=document.getElementById('savingsMonthPrev'),nextBtn=document.getElementById('savingsMonthNext'),nowBtn=document.getElementById('savingsMonthNow');
+  if(prevBtn)prevBtn.disabled=idx<=0;
+  if(nextBtn)nextBtn.disabled=idx<0||idx>=monthKeys.length-1;
+  if(nowBtn)nowBtn.style.display=isCurrentMonth?'none':'';
+ }
+ const monthLabelShort=monthLabelOf(activeMonthKey,false);
  meta.textContent=savingsTrendSelectedBank?`${savingsTrendSelectedBank} · individual bank balance history`:`Total Savings · combined balance history`;
+ meta.textContent+=' · '+monthLabelShort;
  legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
  const graphViewport=canvas.parentElement;
  // Keep the Y-axis labels in a sticky overlay so only the plotted history scrolls horizontally.
@@ -9035,7 +9116,7 @@ function renderSavingsTrend(){
  if(!candleTooltip){candleTooltip=document.createElement('div');candleTooltip.id='savingsCandleTooltip';candleTooltip.style.cssText='position:fixed;display:none;z-index:9999;pointer-events:none;box-sizing:border-box;width:max-content;min-width:190px;max-width:min(280px,calc(100vw - 16px));padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);box-shadow:0 10px 30px rgba(15,23,42,.18);font-family:inherit;font-size:12px;color:var(--text,#0f172a);line-height:1.5;';document.body.appendChild(candleTooltip);}
  if(!ctx){if(meta)meta.textContent='Your browser does not support canvas charts.';return;}
  const viewportWidth=Math.max(320,Math.round(graphViewport.clientWidth||600));
- const historyPointCount=Math.max(1,events.length);
+ const historyPointCount=Math.max(1,...entries.map(e=>e.history.length+1));
  // Give the graph more room as history grows; only the plot canvas scrolls horizontally.
  const graphContentWidth=Math.max(viewportWidth,Math.min(12000,Math.round(180+Math.max(1,historyPointCount-1)*64)));
  graphViewport.style.setProperty('height','380px','important');
@@ -9148,15 +9229,16 @@ function renderSavingsTrend(){
  axisCtx.fillStyle=getComputedStyle(document.body).getPropertyValue('--surface').trim()||'#fff';axisCtx.fillRect(0,0,axisWidth,height);
  axisCtx.font='11px system-ui,sans-serif';axisCtx.textBaseline='middle';axisCtx.textAlign='right';axisCtx.fillStyle=textColor;
  for(let j=0;j<=4;j++){const y=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);axisCtx.fillText(fmt(Math.max(0,val)),axisWidth-8,y);}
- if(!entries.length){ctx.fillStyle=textColor;ctx.textAlign='center';ctx.fillText('Add savings accounts to see the comparison graph.',pad.l+plotW/2,pad.t+plotH/2);return;}
+ if(!entries.length){ctx.fillStyle=textColor;ctx.textAlign='center';ctx.fillText(allSavingsItems.length?('No savings records in '+monthLabelOf(activeMonthKey,true)+'.'):'Add savings accounts to see the comparison graph.',pad.l+plotW/2,pad.t+plotH/2);return;}
  // While the combined total line is shown, register invisible hit targets for each bank's latest recorded endpoint.
- if(!savingsTrendSelectedBank){allSavingsItems.forEach(item=>{const hist=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.now(),amount:Number(item.amount)||0}]).filter(p=>p&&!p.liveMinute).sort((a,b)=>a.at-b.at);if(!hist.length)return;const idx=hist.length-1;const x=pad.l+(((hist.length===1?1:idx/(hist.length-1))*savingsTrendZoom-savingsTrendPan)*plotW);const y=yForAmount(Number(hist[idx].amount)||0);if(x>=pad.l-12&&x<=width-pad.r+12)savingsTrendHitTargets.push({x,y,amount:Number(hist[idx].amount)||0,bankName:String(item.bankName||item.name||'').trim(),at:Number(hist[idx].at)||Date.now()});});}
+ if(false&&!savingsTrendSelectedBank){allSavingsItems.forEach(item=>{const hist=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.now(),amount:Number(item.amount)||0}]).filter(p=>p&&!p.liveMinute).sort((a,b)=>a.at-b.at);if(!hist.length)return;const idx=hist.length-1;const x=pad.l+(((hist.length===1?1:idx/(hist.length-1))*savingsTrendZoom-savingsTrendPan)*plotW);const y=yForAmount(Number(hist[idx].amount)||0);if(x>=pad.l-12&&x<=width-pad.r+12)savingsTrendHitTargets.push({x,y,amount:Number(hist[idx].amount)||0,bankName:String(item.bankName||item.name||'').trim(),at:Number(hist[idx].at)||Date.now()});});}
  // Plot actual recorded balance changes. Editing 100 -> 90 -> 100 creates a visible dip and rise.
  entries.forEach(entry=>{
   const baseBankName=entry.name.includes(' · ')?entry.name.split(' · ').slice(-1)[0]:entry.name;
   const color=entry.color||'#15966d';
   let points=entry.history;
-  if(points.length===1) points=[{...points[0],at:points[0].at-1,amount:0},{...points[0]}];
+  if(points[0]&&points[0].opening){/* month starts from the balance carried over from last month */}
+  else if(points.length===1) points=[{...points[0],at:points[0].at-1,amount:0},{...points[0]}];
   else if(points[0].amount!==0) points=[{...points[0],at:points[0].at-1,amount:0},...points];
   // Use evenly spaced event positions so each recorded edit creates a visible diagonal segment.
   const coords=points.map((p,i)=>({x:pad.l+(((points.length===1?0:i/(points.length-1))*savingsTrendZoom-savingsTrendPan)*plotW),y:yForAmount(p.amount),amount:p.amount,at:p.at,bankName:p.bankName,delta:p.delta,itemAmount:p.itemAmount,previousAmount:i>0?Number(points[i-1].amount)||0:0})).filter(p=>p.x>=pad.l-12&&p.x<=width-pad.r+12);
@@ -10672,7 +10754,7 @@ function showPage(p){document.body.classList.toggle('expense-calendar-no-heading
   savelyLiveLocationMap.invalidateSize();
  }
   if(window.__savelyLiveLocationWatchId===null||window.__savelyLiveLocationWatchId===undefined)startSavelyLiveLocation();
-},180);if(p==='debt')renderDebtPage();if(p==='financial-list'){savingsTrendSelectedAmount=null;savingsTrendSelectedBank=null;savingsTrendSelectedAt=null;savingsTrendZoom=1;savingsTrendPan=0;const graphWrap=document.getElementById('savingsTrendCanvasWrap');if(graphWrap){delete graphWrap.dataset.expanded;graphWrap.style.height='280px';graphWrap.style.overflowX='hidden';}requestAnimationFrame(()=>requestAnimationFrame(()=>{try{renderSavingsTrend()}catch(e){console.error('Savings trend redraw failed:',e)}}));}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));const titles={interest:['MAKE YOUR MONEY WORK','Interest Calculator'],dashboard:['YOUR MONEY, IN FOCUS',getTimeBasedGreeting()],transactions:['MONEY MOVEMENT','Transactions'],accounts:['YOUR SAVINGS, ORGANIZED','Accounts'],goals:['MAKE IT HAPPEN','Savings goals'],budget:['SPEND WITH INTENTION','Expenses'],interest:['LET YOUR MONEY GROW','Interest calculator'],reports:['YOUR FINANCIAL SNAPSHOT','Reports'],settings:['YOUR DATA, YOUR CONTROL','Settings & backup'],'financial-list':['YOUR SAVINGS, ORGANIZED','Savings'],salary:['YOUR INCOME, ORGANIZED','Salary'],debt:['PAYMENTS & COLLECTIONS','Debt'],'live-map':['ROADS & CONDITIONS','Live Map'],cards:['YOUR FINANCES, ORGANIZED','Cards'],'live-location':['LIVE MONITOR','Live Monitor'],'metro-snapshot':['PUBLIC CAMERA IMAGES','Metro Manila Snapshot'],'construction-map':['PUBLIC INFRASTRUCTURE','Construction Map'],'radio':['AUDIO & ENTERTAINMENT','Radio'],holidays:['',''],billing:['HOUSEHOLD UTILITIES','Billing'],'expense-editor':['EXPENSE MANAGEMENT','Edit expenses']};document.getElementById('eyebrow').textContent=titles[p][0];document.getElementById('pageTitle').textContent=titles[p][1];const pageDescriptions={dashboard:'A clear view of your savings, income, and financial progress.','financial-list':'Track balances across your banks, digital wallets, and cash accounts.',salary:'Manage your monthly take-home pay, cutoffs, and payday schedule.',goals:'Set savings targets, assign banks, and monitor your progress.',interest:'Estimate how your money can grow using bank interest rates.',settings:'Customize Savely, manage your data, and control your preferences.',transactions:'Review deposits, withdrawals, and expenses in one place.',accounts:'Organize your accounts and track account activity.',budget:'Add expenses and review your spending by date in one calendar.',reports:'Review your financial activity and export your records.',debt:'Manage repayments, due dates, installments, and money you have lent to others.','live-map':'View nearby road conditions and travel information.',cards:'','live-location':'','metro-snapshot':'View the latest available public camera snapshots across Metro Manila.','construction-map':'Explore mapped public works projects and their recorded locations.','radio':'',holidays:'',billing:'Estimate your household water bill using your meter readings and current rate assumptions.','expense-editor':'Organize each purchase by category and time of day. Review your changes before applying them.'};const pageDescription=document.getElementById('pageDescription');if(pageDescription)pageDescription.textContent=pageDescriptions[p]||'';const topbar=document.querySelector('.topbar');if(topbar)topbar.classList.toggle('savings-header-hidden',p==='financial-list');const dashUser=document.getElementById('dashboardUsername');if(dashUser)dashUser.hidden=p!=='dashboard'||!window.savelyDashboardUsername;if(p==='reports')renderReports();window.scrollTo({top:0,left:0,behavior:'instant'})}
+},180);if(p==='debt')renderDebtPage();if(p==='financial-list'){savingsTrendMonth=null;savingsTrendSelectedAmount=null;savingsTrendSelectedBank=null;savingsTrendSelectedAt=null;savingsTrendZoom=1;savingsTrendPan=0;const graphWrap=document.getElementById('savingsTrendCanvasWrap');if(graphWrap){delete graphWrap.dataset.expanded;graphWrap.style.height='280px';graphWrap.style.overflowX='hidden';}requestAnimationFrame(()=>requestAnimationFrame(()=>{try{renderSavingsTrend()}catch(e){console.error('Savings trend redraw failed:',e)}}));}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));const titles={interest:['MAKE YOUR MONEY WORK','Interest Calculator'],dashboard:['YOUR MONEY, IN FOCUS',getTimeBasedGreeting()],transactions:['MONEY MOVEMENT','Transactions'],accounts:['YOUR SAVINGS, ORGANIZED','Accounts'],goals:['MAKE IT HAPPEN','Savings goals'],budget:['SPEND WITH INTENTION','Expenses'],interest:['LET YOUR MONEY GROW','Interest calculator'],reports:['YOUR FINANCIAL SNAPSHOT','Reports'],settings:['YOUR DATA, YOUR CONTROL','Settings & backup'],'financial-list':['YOUR SAVINGS, ORGANIZED','Savings'],salary:['YOUR INCOME, ORGANIZED','Salary'],debt:['PAYMENTS & COLLECTIONS','Debt'],'live-map':['ROADS & CONDITIONS','Live Map'],cards:['YOUR FINANCES, ORGANIZED','Cards'],'live-location':['LIVE MONITOR','Live Monitor'],'metro-snapshot':['PUBLIC CAMERA IMAGES','Metro Manila Snapshot'],'construction-map':['PUBLIC INFRASTRUCTURE','Construction Map'],'radio':['AUDIO & ENTERTAINMENT','Radio'],holidays:['',''],billing:['HOUSEHOLD UTILITIES','Billing'],'expense-editor':['EXPENSE MANAGEMENT','Edit expenses']};document.getElementById('eyebrow').textContent=titles[p][0];document.getElementById('pageTitle').textContent=titles[p][1];const pageDescriptions={dashboard:'A clear view of your savings, income, and financial progress.','financial-list':'Track balances across your banks, digital wallets, and cash accounts.',salary:'Manage your monthly take-home pay, cutoffs, and payday schedule.',goals:'Set savings targets, assign banks, and monitor your progress.',interest:'Estimate how your money can grow using bank interest rates.',settings:'Customize Savely, manage your data, and control your preferences.',transactions:'Review deposits, withdrawals, and expenses in one place.',accounts:'Organize your accounts and track account activity.',budget:'Add expenses and review your spending by date in one calendar.',reports:'Review your financial activity and export your records.',debt:'Manage repayments, due dates, installments, and money you have lent to others.','live-map':'View nearby road conditions and travel information.',cards:'','live-location':'','metro-snapshot':'View the latest available public camera snapshots across Metro Manila.','construction-map':'Explore mapped public works projects and their recorded locations.','radio':'',holidays:'',billing:'Estimate your household water bill using your meter readings and current rate assumptions.','expense-editor':'Organize each purchase by category and time of day. Review your changes before applying them.'};const pageDescription=document.getElementById('pageDescription');if(pageDescription)pageDescription.textContent=pageDescriptions[p]||'';const topbar=document.querySelector('.topbar');if(topbar)topbar.classList.toggle('savings-header-hidden',p==='financial-list');const dashUser=document.getElementById('dashboardUsername');if(dashUser)dashUser.hidden=p!=='dashboard'||!window.savelyDashboardUsername;if(p==='reports')renderReports();window.scrollTo({top:0,left:0,behavior:'instant'})}
 document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function openModal(kind,goalToEdit=null){const form=document.getElementById('modalForm'),title=document.getElementById('modalTitle'),desc=document.getElementById('modalDesc');let accountOptions=data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');let field=(label,name,type='text',value='',extra='')=>`<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;let select=(label,name,opts)=>`<div class="field"><label>${label}</label><select name="${name}">${opts}</select></div>`;let fullfield=(label,name,type='text',value='',extra='')=>`<div class="field full"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;let body='';
 if(kind==='transaction'){title.textContent='Add transaction';desc.textContent='Record a deposit, withdrawal, interest credit, or expense.';body=`<div class="form-grid">${fullfield('Description','description','text','','required maxlength="100"')}${select('Transaction type','type','<option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option><option value="expense">Expense</option><option value="interest">Interest credit</option>')}${select('Account','accountId',accountOptions)}${field('Amount (₱)','amount','number','','required min=".01" step=".01"')}${field('Date','date','date',todayISO(),'required')}${field('Category','category','text','General','maxlength="60"')}</div>`}
