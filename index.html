@@ -21157,6 +21157,96 @@ body[data-savely-figures="hidden"] #page-dashboard .savely-change-note::after{pa
  .table-wrap,.financial-tabs,.nav{max-width:100%}
 }
 </style>
+
+<style id="savely-dark-mode-fixes-v1">
+/* ===== Dark mode fixes: calendars, holiday page, Live Monitor, misc cards ===== */
+/* Expenses calendar */
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-past:not(.is-today):not(.has-expenses),
+html body.dark-theme #expensesCalendarGrid .expenses-calendar-day.is-past:not(.is-today):not(.has-expenses){
+ background:#14201b!important;border:1px solid #243630!important;color:#8fa39a!important;filter:none!important;box-shadow:none!important}
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-past:not(.is-today):not(.has-expenses):hover{background:#1a2a24!important;border-color:#2f4a40!important}
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-past:not(.is-today):not(.has-expenses) .expenses-day-number{background:#1d2e27!important;color:#a9bbb3!important}
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-past:not(.is-today):not(.has-expenses) .expenses-day-items,
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-past:not(.is-today):not(.has-expenses) .expenses-day-count{background:#1b2b25!important;color:#8fa39a!important}
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-past:not(.is-today):not(.has-expenses) .expenses-day-total{color:#8fa39a!important}
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-today,
+html body.dark-theme #expensesCalendarGrid .expenses-calendar-day.is-today{
+ background:linear-gradient(160deg,#17483b 0%,#11362d 100%)!important;border:1.5px solid #2ea77c!important;color:#e8f1ed!important}
+html body.dark-theme #expensesCalendarGrid .expenses-calendar-day.is-today .expenses-day-items,
+html body.dark-theme #expensesCalendarGrid .expenses-calendar-day.is-today .expenses-day-count{background:#1d5a49!important;color:#bff0d9!important}
+html body.dark-theme #expensesCalendarGrid .expenses-calendar-day.is-today .expenses-day-total{color:#6fe0b0!important}
+
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-future,
+html body.dark-theme #expensesCalendarGrid button.expenses-calendar-day.is-future:disabled{background:#0f1915!important;border:1px dashed #2a3d35!important;color:#6f817a!important;opacity:.85!important}
+html body.dark-theme #expensesCalendarGrid .expenses-calendar-day.is-future .expenses-day-number{background:transparent!important;color:#9fb2aa!important}
+html body.dark-theme #expensesCalendarGrid .expenses-calendar-day.is-future .expenses-day-items,
+html body.dark-theme #expensesCalendarGrid .expenses-calendar-day.is-future .expenses-day-count{background:#16231e!important;color:#6f817a!important}
+
+/* Salary calendar */
+html body.dark-theme .salary-calendar-day{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important}
+html body.dark-theme .salary-calendar-day:hover{background:#17261f!important;border-color:#2f6f58!important}
+html body.dark-theme .salary-calendar-day.is-outside{background:var(--soft)!important;color:#6f817a!important}
+html body.dark-theme .salary-calendar-day.is-outside-empty{background:transparent!important;border-color:transparent!important}
+html body.dark-theme .salary-calendar-day.is-today{border-color:#2ea77c!important;box-shadow:inset 0 0 0 1px #1d5a49!important}
+html body.dark-theme .salary-calendar-day.is-payday{background:linear-gradient(180deg,#143a30 0%,#121d19 90%)!important;border-color:#2b7a5f!important}
+html body.dark-theme .salary-calendar-day.is-holiday{background:linear-gradient(180deg,#2e2117 0%,#121d19 90%)!important;border-color:#6b4528!important}
+html body.dark-theme .salary-calendar-day.is-special-non-working{background:linear-gradient(180deg,#18243f 0%,#121d19 90%)!important;border-color:#2f4a86!important}
+html body.dark-theme .salary-calendar-day.is-paid-out{background:#0f1815!important;border-color:#1d2c26!important;color:#7d8f88!important;opacity:.85}
+html body.dark-theme .salary-calendar-day.is-paid-out:hover{background:#131f1b!important;border-color:#2a3d35!important}
+html body.dark-theme .salary-calendar-day.is-paid-out .salary-calendar-day-number{color:#8a9c95}
+html body.dark-theme .salary-calendar-day.is-paid-out .salary-calendar-event{background:#1a2823!important;color:#8fa39a!important}
+html body.dark-theme .salary-calendar-day.is-paid-out .salary-calendar-event-amount{color:#8a9c95!important}
+html body.dark-theme .salary-calendar-day-number{color:var(--text)}
+html body.dark-theme .salary-calendar-event{background:#14382e!important;color:#7de3b8!important}
+html body.dark-theme .salary-calendar-holiday{background:#3a2518!important;color:#ffb98a!important}
+html body.dark-theme .salary-calendar-holiday.is-special-non-working{background:#1b2a4d!important;color:#9cbcff!important}
+html body.dark-theme .salary-calendar-details{background:var(--soft)!important;border-color:var(--line)!important;color:var(--text)}
+html body.dark-theme .salary-calendar-weekdays>div,html body.dark-theme .salary-year-weekdays>*{color:#8fa39a}
+
+/* Debt payment calendar */
+html body.dark-theme .debt-day{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)}
+html body.dark-theme .debt-day.is-outside{background:var(--soft)!important}
+html body.dark-theme .debt-day.has-items{background:#2a1618!important;border-color:#a73c3c!important}
+html body.dark-theme .debt-day-chip.upcoming{background:#1b2a4d;color:#9cbcff}
+html body.dark-theme .debt-day-chip.today{background:#3a2a14;color:#ffc27a}
+html body.dark-theme .debt-day-chip.overdue{background:#3d1a1d;color:#ff9a9a}
+html body.dark-theme .debt-day-chip.paid{background:#14382e;color:#7de3b8}
+
+/* Calendars (holidays) page */
+html body.dark-theme #page-holidays #holidayStats.holiday-stat-grid .holiday-stat,
+html body.dark-theme #page-holidays #holidayStats .holiday-stat:nth-child(n),
+html body.dark-theme #page-holidays .holiday-stat,
+html body.dark-theme #holidayStats .holiday-stat,
+html body.dark-theme #holidayStats>*{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important;box-shadow:none!important}
+html body.dark-theme #page-holidays .holiday-stat strong{color:var(--text)!important}
+html body.dark-theme #page-holidays .holiday-stat small{color:var(--muted)!important}
+html body.dark-theme #page-holidays .holiday-stat-icon{background:#14382e!important;color:#5fd4ab!important}
+html body.dark-theme #page-holidays .holiday-row{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important}
+html body.dark-theme #page-holidays .holiday-row.next{background:linear-gradient(90deg,#143a30,#121d19)!important;border-color:#2b7a5f!important}
+html body.dark-theme #page-holidays .holiday-name,html body.dark-theme #page-holidays .holiday-date{color:var(--text)!important}
+html body.dark-theme #page-holidays .holiday-description,html body.dark-theme #page-holidays .holiday-row small{color:var(--muted)!important}
+html body.dark-theme #page-holidays .holiday-source-note{background:var(--soft)!important;border-color:var(--line)!important;color:var(--muted)!important}
+html body.dark-theme #page-holidays .holiday-source-note strong{color:var(--text)!important}
+html body.dark-theme #page-holidays .holiday-sync-status{background:var(--soft)!important;border-color:var(--line)!important;color:var(--muted)!important}
+html body.dark-theme #page-holidays .holiday-pending-note{background:#2d2614!important;border-color:#5b4a1e!important;color:#f0d89a!important}
+html body.dark-theme #page-holidays .personal-event-card{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important}
+
+/* Live Monitor */
+html body.dark-theme .live-location-consent{background:linear-gradient(110deg,#123228,#121d19)!important;border-color:#24503f!important}
+html body.dark-theme .live-location-consent strong{color:#d5ece3!important}
+html body.dark-theme .live-location-consent span,html body.dark-theme .live-location-consent p,html body.dark-theme .live-location-consent small{color:var(--muted)!important}
+html body.dark-theme .live-location-stat{background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important}
+html body.dark-theme .live-location-stat strong{color:var(--text)!important}
+html body.dark-theme .live-location-stat small{color:var(--muted)!important}
+html body.dark-theme .live-location-stat-icon{background:#14382e!important;color:#5fd4ab!important}
+
+/* Misc low-contrast titles / pills */
+html body.dark-theme #savingsTrendPanel h2,html body.dark-theme #overallTrendPanel h2{color:var(--text)!important}
+html body.dark-theme .pill{background:#14382e;color:#6fe0b0}
+html body.dark-theme .savings-month-bar button,html body.dark-theme .savings-month-bar select,html body.dark-theme .trend-switch-btn{background:var(--panel);color:var(--text);border-color:var(--line)}
+html body.dark-theme .savings-month-bar #savingsMonthNow,html body.dark-theme .trend-switch-btn[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+html body.dark-theme #financialAddBackdrop > .modal{background:var(--panel)}
+</style>
 </body>
 </html>
 <style id="savely-metro-snapshot-monitor-v1">
