@@ -4787,6 +4787,51 @@ body.dark-theme .cf-year-grid button[aria-current="true"]{background:var(--green
 #cashflowView .bar-label{font-size:10px}
 @media(max-width:560px){.cf-year-popover{width:222px}.cf-year-grid button{min-height:36px}#cashflowView .bar{width:min(18px,80%)!important}#cashflowView .bar-label{font-size:8px!important}}
 </style>
+<style id="savely-cashflow-year-picker-fix-v2">
+.cf-year-trigger{gap:12px!important;padding:0 10px 0 16px!important}
+.cf-year-caret{display:inline-flex!important;align-items:center;justify-content:center;width:18px;height:18px;font-size:0!important;color:#64748b;transition:transform .18s}
+.cf-year-caret svg{display:block;width:16px;height:16px}
+.cf-year-caret.open{transform:rotate(180deg)}
+.cf-year-footer button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0!important}
+.cf-year-footer button svg{display:block;width:16px;height:16px}
+#cashflowView .bar.cf-negative{background:linear-gradient(180deg,#f08a8a,#d84a4a)!important;box-shadow:none!important}
+</style>
+<style id="savely-cashflow-two-series-v1">
+#overallTrendView{display:none!important}
+#cashflowView{display:block!important}
+#cashflowView .chart{gap:clamp(4px,1.2vw,18px)!important}
+#cashflowView .cf-month .cf-pair{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px}
+#cashflowView .cf-bar{width:min(22px,42%);min-height:3px;border-radius:7px 7px 2px 2px;transition:height .25s}
+#cashflowView .cf-bar-save{background:linear-gradient(180deg,#25b38a,#12775a)}
+#cashflowView .cf-bar-debt{background:linear-gradient(180deg,#ee6a6a,#c93c3c)}
+#cashflowView .cf-bar-save.is-negative{background:repeating-linear-gradient(135deg,#25b38a 0 5px,#8fd9c1 5px 9px)}
+#cashflowView .cf-month:not(.is-current) .cf-bar{opacity:.78}
+#cashflowView .cf-month.is-current .bar-label{color:var(--text);font-weight:800}
+.cf-legend{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:12px;color:var(--muted)}
+.cf-legend span{display:inline-flex;align-items:center;gap:7px}
+.cf-dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.cf-dot-save{background:#12a577}.cf-dot-debt{background:#d84a4a}
+@media(max-width:560px){#cashflowView .cf-bar{width:min(8px,44%)}#cashflowView .cf-pair{gap:2px}}
+/* ===== Dark mode: Calendars page ===== */
+html body.dark-theme #page-holidays .holiday-list-panel{background:var(--panel)!important;border-color:var(--line)!important;box-shadow:none!important;color:var(--text)!important}
+html body.dark-theme #page-holidays .holiday-list-head h2,
+html body.dark-theme #page-holidays .holiday-month-group h3{color:var(--text)!important}
+html body.dark-theme #page-holidays .holiday-list-subtitle,
+html body.dark-theme #page-holidays .holiday-month-group h3 span,
+html body.dark-theme #page-holidays .holiday-month-jumps{color:var(--muted)!important}
+html body.dark-theme #page-holidays .holiday-month-group h3 span{background:var(--soft)!important;border-color:var(--line)!important}
+html body.dark-theme #page-holidays .holiday-month-jumps button{background:var(--soft)!important;border-color:var(--line)!important;color:#5fd4ab!important}
+html body.dark-theme #page-holidays .holiday-row{background:#121b27!important}
+html body.dark-theme #page-holidays .holiday-row.next{background:linear-gradient(90deg,#143a30,#121d19)!important}
+html body.dark-theme #page-holidays .holiday-source-note a,html body.dark-theme #page-holidays .holiday-source-note .link{color:#5fd4ab!important}
+html body.dark-theme #page-holidays .savely-year-picker-trigger,
+html body.dark-theme #page-holidays .savely-year-picker-popover,
+html body.dark-theme #page-holidays .savely-year-picker-footer button{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+html body.dark-theme #page-holidays .savely-year-picker-grid button{background:var(--soft)!important;color:var(--text)!important;border-color:var(--line)!important}
+html body.dark-theme #page-holidays .savely-year-picker-grid button[aria-current="true"]{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+html body.dark-theme #page-holidays .holiday-filter-bar button,html body.dark-theme #page-holidays .holiday-tabs button{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+html body.dark-theme .cf-legend{color:var(--muted)}
+</style>
 </head>
 <body>
 
@@ -4967,13 +5012,13 @@ body.dark-theme .cf-year-grid button[aria-current="true"]{background:var(--green
   <section class="page active" id="page-dashboard">
     <div class="cards" id="stats"></div>
     <div class="panel" id="overallTrendPanel" style="margin-bottom:18px">
-      <div class="panel-head"><div><h2 id="overallTrendTitle">Overall financial trend</h2><div class="panel-sub" id="overallTrendSub">Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.</div></div><div class="trend-head-right"><span class="panel-sub" id="overallTrendMeta">Financial history</span><div id="cashflowYearPicker" class="cf-year-picker" hidden></div><button type="button" class="trend-switch-btn" id="overallTrendSwitch" onclick="toggleOverallCashflow()" aria-label="Switch to Cash flow graph" aria-pressed="false" title="Switch graph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M16 4l4 4-4 4"/><path d="M20 16H4"/><path d="M8 12l-4 4 4 4"/></svg></button></div></div>
-      <div id="overallTrendView">
+      <div class="panel-head"><div><h2 id="overallTrendTitle">Cash flow</h2><div class="panel-sub" id="overallTrendSub">Savings vs. debt · January–December</div></div><div class="trend-head-right"><span class="panel-sub" id="overallTrendMeta" style="display:none">Financial history</span><div id="cashflowYearPicker" class="cf-year-picker"></div><button type="button" class="trend-switch-btn" id="overallTrendSwitch" style="display:none" onclick="toggleOverallCashflow()" aria-label="Switch to Cash flow graph" aria-pressed="false" title="Switch graph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M16 4l4 4-4 4"/><path d="M20 16H4"/><path d="M8 12l-4 4 4 4"/></svg></button></div></div>
+      <div id="overallTrendView" hidden style="display:none">
       <div id="overallTrendCanvasWrap" style="width:100%;height:380px;position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain"><canvas id="overallTrendChart" role="img" aria-label="Overall financial trend graph for savings, salary, debt and net total" style="width:100%;height:100%;display:block"></canvas></div>
       <div id="overallTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div>
       <div class="footer-note">Lines are built from recorded balance history. Existing items without earlier history begin at their first recorded amount.</div>
       </div>
-      <div id="cashflowView" hidden><div class="chart" id="chart"></div><div class="legend" style="margin-top:13px"><span class="dot"></span> Net monthly movement</div></div>
+      <div id="cashflowView"><div class="chart" id="chart"></div><div class="legend cf-legend" style="margin-top:13px"><span><i class="cf-dot cf-dot-save"></i>Savings · net monthly movement</span><span><i class="cf-dot cf-dot-debt"></i>Debt · payments due</span></div></div>
     </div>
     <div class="layout">
       <div class="panel"><div class="panel-head"><div><h2>Savings progress</h2><div class="panel-sub">Your main goal at a glance</div></div><button class="link-btn" onclick="showPage('goals')">View goals →</button></div><div id="mainGoal"></div></div>
@@ -7612,6 +7657,34 @@ function initSavelyDebtFormWizard(modal){
   {title:'Loan details',subtitle:'Add the amount, loan details, and first due date.',label:'02'},
   {title:'Repayment plan',subtitle:'Set the payment frequency and installment schedule.',label:'03'}
  ];
+ const isLentForm=!modal.querySelector('#debtProviderTabs');
+ let bankStepEl=null;
+ if(isLentForm){
+  groups.splice(2,0,{title:'Bank / e-wallet',subtitle:'Choose the bank or digital bank for this loan.',label:'03'});
+  groups[3].label='04';
+  const bankGroups=['Banks','Digital Banks'];
+  const bankNames=g=>(SAVELY_DEBT_PROVIDER_GROUPS[g]||[]).filter(p=>!/^Other/i.test(p.name));
+  bankStepEl=document.createElement('div');
+  bankStepEl.className='field full savely-debt-provider-section';
+  bankStepEl.innerHTML=`<div class="savely-debt-provider-heading"><div><label>Choose bank or digital bank</label><small>Select the bank or e-wallet used for this loan. You can skip this step.</small></div></div>
+   <div class="savely-debt-provider-tabs" id="lentBankTabs" role="group" aria-label="Bank category">${bankGroups.map((g,i)=>`<button type="button" class="${i===0?'active':''}" data-lent-bank-group="${g}">${g}</button>`).join('')}</div>
+   <div class="savely-debt-provider-grid" id="lentBankGrid" aria-label="Choose bank or digital bank"></div>
+   <input type="hidden" id="debtLentBank" value="">
+   <div class="savely-debt-provider-help" id="lentBankHelp">Tap a bank again to clear your choice.</div>`;
+  const hidden=bankStepEl.querySelector('#debtLentBank');
+  const grid2=bankStepEl.querySelector('#lentBankGrid');
+  const drawBanks=group=>{
+   bankStepEl.querySelectorAll('[data-lent-bank-group]').forEach(t=>t.classList.toggle('active',t.dataset.lentBankGroup===group));
+   grid2.innerHTML=bankNames(group).map(p=>{const sel=hidden.value===p.name;return `<button type="button" class="savely-debt-provider-option${sel?' selected':''}" data-lent-bank="${esc(p.name)}" title="${esc(p.name)}"><span class="savely-debt-provider-logo" style="--provider-color:${p.color}">${esc(p.short)}</span><span class="savely-debt-provider-name">${esc(p.name)}</span><span class="savely-debt-provider-check">${sel?'✓':''}</span></button>`}).join('');
+  };
+  grid2.addEventListener('click',e=>{
+   const b=e.target.closest('[data-lent-bank]');if(!b)return;
+   hidden.value=hidden.value===b.dataset.lentBank?'':b.dataset.lentBank;
+   grid2.querySelectorAll('.savely-debt-provider-option').forEach(it=>{const on=it.dataset.lentBank===hidden.value;it.classList.toggle('selected',on);const m=it.querySelector('.savely-debt-provider-check');if(m)m.textContent=on?'✓':'';});
+  });
+  bankStepEl.querySelector('#lentBankTabs').addEventListener('click',e=>{const t=e.target.closest('[data-lent-bank-group]');if(t)drawBanks(t.dataset.lentBankGroup);});
+  drawBanks('Banks');
+ }
  const sourceChildren=children.slice(0,Math.min(sourceCount,planIndex));
  const detailChildren=children.slice(Math.min(sourceCount,planIndex),planIndex);
  const planChildren=children.slice(planIndex);
@@ -7621,7 +7694,7 @@ function initSavelyDebtFormWizard(modal){
  stepHead.innerHTML=`<div class="savely-debt-wizard-heading"><span class="savely-debt-wizard-eyebrow">PAYMENT SETUP</span><strong id="savelyDebtWizardTitle">Debt source</strong><small id="savelyDebtWizardSubtitle">${groups[0].subtitle}</small></div><div class="savely-debt-wizard-progress" role="group" aria-label="Form steps">${groups.map((g,i)=>`<span class="savely-debt-wizard-step-chip${i===0?' active':''}" data-wizard-chip="${i+1}"><b>${i+1}</b><small>${g.title}</small></span>`).join('')}</div>`;
  grid.parentNode.insertBefore(stepHead,grid);
  grid.innerHTML='';
- [sourceChildren,detailChildren,planChildren].forEach((els,index)=>{
+ (isLentForm?[sourceChildren,detailChildren,[bankStepEl],planChildren]:[sourceChildren,detailChildren,planChildren]).forEach((els,index)=>{
   const step=document.createElement('div');
   step.className='savely-debt-wizard-step';
   step.dataset.wizardStep=String(index+1);
@@ -7641,7 +7714,7 @@ function initSavelyDebtFormWizard(modal){
  actions.insertBefore(next,submit);
  let currentStep=1;
  const setStep=stepNumber=>{
-  currentStep=Math.max(1,Math.min(3,stepNumber));
+  currentStep=Math.max(1,Math.min(groups.length,stepNumber));
   stepEls.forEach((el,index)=>{
    const isActive=index===currentStep-1;
    el.hidden=!isActive;
@@ -7662,8 +7735,8 @@ function initSavelyDebtFormWizard(modal){
    chip.setAttribute('aria-current',n===currentStep?'step':'false');
   });
   back.hidden=currentStep===1;
-  next.hidden=currentStep===3;
-  submit.hidden=currentStep!==3;
+  next.hidden=currentStep===groups.length;
+  submit.hidden=currentStep!==groups.length;
   if(cancel)cancel.textContent='Cancel';
   const shell=modal.querySelector('.savely-debt-form-dialog');
   if(shell)shell.scrollTo({top:0,behavior:'smooth'});
@@ -7679,7 +7752,7 @@ function initSavelyDebtFormWizard(modal){
  back.addEventListener('click',()=>setStep(currentStep-1));
  next.addEventListener('click',()=>{if(validateStep())setStep(currentStep+1);});
  form.addEventListener('submit',event=>{
-  if(currentStep<3){
+  if(currentStep<groups.length){
    event.preventDefault();
    event.stopImmediatePropagation();
    if(validateStep())setStep(currentStep+1);
@@ -7695,6 +7768,7 @@ function initSavelyDebtFormWizard(modal){
   if(isOwed){const kindSelect=modal.querySelector('#debtKind');if(kindSelect)kindSelect.value=current.kind||'Other';}
   modal.querySelector('#debtTitle').value=current.title||'';
   modal.querySelector('#debtCounterparty').value=current.counterparty||'';
+  const lb=modal.querySelector('#debtLentBank');if(lb&&current.lentBank){lb.value=current.lentBank;const o=[...modal.querySelectorAll('[data-lent-bank]')].find(x=>x.dataset.lentBank===current.lentBank);if(o){o.classList.add('selected');const m=o.querySelector('.savely-debt-provider-check');if(m)m.textContent='✓';}else{const tab=modal.querySelector('[data-lent-bank-group="Digital Banks"]');if(tab)tab.click();const o2=[...modal.querySelectorAll('[data-lent-bank]')].find(x=>x.dataset.lentBank===current.lentBank);if(o2){o2.classList.add('selected');const m=o2.querySelector('.savely-debt-provider-check');if(m)m.textContent='✓';}}}
  }
  if(!current&&!isOwed){const kindSelect=modal.querySelector('#debtKind');if(kindSelect)kindSelect.value='Personal loan / money lent';}
  if(isOwed){
@@ -7866,6 +7940,7 @@ function initSavelyDebtFormWizard(modal){
  modal.querySelector('#savelyDebtForm').addEventListener('submit',e=>{
   e.preventDefault();
   const dir=directionValue,kind=isOwed?modal.querySelector('#debtKind').value:'Personal loan / money lent',counterparty=modal.querySelector('#debtCounterparty').value.trim();
+  const lentBank=!isOwed?((modal.querySelector('#debtLentBank')||{}).value||''):'';
   let title=modal.querySelector('#debtTitle').value.trim();
   if(!title)title=counterparty||kind||(isOwed?'Debt payment':'Money lent');
   const autoPreset=isOwed&&!current?getSavelyDebtAutoPreset(modal.querySelector('#debtKind')?.value,modal.querySelector('#debtCounterparty')?.value):null;
@@ -7893,7 +7968,7 @@ function initSavelyDebtFormWizard(modal){
    if(amount+0.000001<paid){toast('Scheduled amount cannot be lower than amounts already recorded.');return;}
    const editSnapshot=JSON.stringify(data);
    const previousRemaining=debtRemaining(current);
-   current.direction=dir;current.kind=kind;current.title=title;current.counterparty=counterparty;current.interestRate=interestRate;current.interestBasis=interestBasis;current.interestCharges=interestCharges;if(shopeeProducts.length)current.shopeeProducts=shopeeProducts;current.amount=amount;current.remainingAmount=Math.max(0,amount-paid);current.dueDate=dueDate;
+   current.direction=dir;current.kind=kind;current.title=title;current.counterparty=counterparty;if(!isOwed)current.lentBank=lentBank;current.interestRate=interestRate;current.interestBasis=interestBasis;current.interestCharges=interestCharges;if(shopeeProducts.length)current.shopeeProducts=shopeeProducts;current.amount=amount;current.remainingAmount=Math.max(0,amount-paid);current.dueDate=dueDate;
    current.status=current.remainingAmount<=0.005?'paid':(paid>0?'partial':'unpaid');
    const updatedReceivable=current.direction==='lent'?debtFindReceivableItem(current):null;
    if(updatedReceivable){
@@ -7920,7 +7995,7 @@ function initSavelyDebtFormWizard(modal){
    const principalPart=i===count-1?Math.round((principalTotal-principalBase*(count-1))*100)/100:principalBase;
    const interestPart=i===count-1?Math.round((totalInterest-interestBase*(count-1))*100)/100:interestBase;
    const feePart=i===count-1?Math.round((totalFees-feeBase*(count-1))*100)/100:feeBase;
-   created.push({id:uid(),seriesId,direction:dir,kind,title,counterparty,shopeeProducts:shopeeProducts.length?shopeeProducts:undefined,spaylaterProcessingFeeRate:autoPreset&&autoPreset.shopeeSpayLater?spaylaterProcessingFeeRate:undefined,spaylaterProcessingFee:autoPreset&&autoPreset.shopeeSpayLater?feePart:undefined,interestRate,interestBasis,interestAmount:interestPart,interestCharges:feePart,principalAmount:principalPart,ratePresetLabel:autoPreset?autoPreset.label:null,loanDisclosure:autoQuote&&autoQuote.isMariLoan?{creditFacilityAmount:principalTotal,processingFee:autoQuote.processingFee,documentaryStampTax:autoQuote.documentaryStampTax,amountReceived:autoQuote.amountReceived,monthlyAddOnRate:Number(autoPreset.rate),monthlyContractualRate:autoQuote.monthlyContractualRate,totalInterest:totalInterest,totalRepayment:Math.round(autoQuote.total*100)/100,termMonths:autoQuote.months,reference:'User-provided MariLoan computation statement'}:null,amount:part,remainingAmount:part,dueDate:date,frequency:repeat,installmentNumber:i+1,totalInstallments:count,status:'unpaid',payments:[],createdAt:Date.now()});
+   created.push({id:uid(),seriesId,direction:dir,kind,title,counterparty,lentBank:lentBank||undefined,shopeeProducts:shopeeProducts.length?shopeeProducts:undefined,spaylaterProcessingFeeRate:autoPreset&&autoPreset.shopeeSpayLater?spaylaterProcessingFeeRate:undefined,spaylaterProcessingFee:autoPreset&&autoPreset.shopeeSpayLater?feePart:undefined,interestRate,interestBasis,interestAmount:interestPart,interestCharges:feePart,principalAmount:principalPart,ratePresetLabel:autoPreset?autoPreset.label:null,loanDisclosure:autoQuote&&autoQuote.isMariLoan?{creditFacilityAmount:principalTotal,processingFee:autoQuote.processingFee,documentaryStampTax:autoQuote.documentaryStampTax,amountReceived:autoQuote.amountReceived,monthlyAddOnRate:Number(autoPreset.rate),monthlyContractualRate:autoQuote.monthlyContractualRate,totalInterest:totalInterest,totalRepayment:Math.round(autoQuote.total*100)/100,termMonths:autoQuote.months,reference:'User-provided MariLoan computation statement'}:null,amount:part,remainingAmount:part,dueDate:date,frequency:repeat,installmentNumber:i+1,totalInstallments:count,status:'unpaid',payments:[],createdAt:Date.now()});
   }
   if(!Array.isArray(data.debtRecords))data.debtRecords=[];
   let receivableItem=null;
@@ -9070,24 +9145,75 @@ var cashflowYear=new Date().getFullYear();
 var cashflowYearPickerOpen=false;
 var cashflowYearPageStart=0;
 function cashflowYears(){const a=[];for(let y=CASHFLOW_YEAR_MIN;y<=CASHFLOW_YEAR_MAX;y++)a.push(y);return a}
-function cashflowSubText(){return 'Deposits vs. withdrawals · January–December '+cashflowYear}
+function cashflowSubText(){return 'Savings vs. debt · January–December '+cashflowYear}
+function cashflowMonthlyNet(year){
+ const net=new Array(12).fill(0);
+ const key=y=>String(y);
+ // 1) legacy transactions (deposit / interest add, everything else subtracts)
+ try{(data.transactions||[]).forEach(t=>{
+  const d=String(t.date||'');if(d.slice(0,4)!==key(year))return;
+  const mi=parseInt(d.slice(5,7),10)-1;if(!(mi>=0&&mi<12))return;
+  net[mi]+=(t.type==='deposit'||t.type==='interest')?(+t.amount||0):-(+t.amount||0);
+ });}catch(e){}
+ // 2) Savings / Salary / Income balance changes (same history used by Recent activity)
+ try{(Array.isArray(data.savingsList)?data.savingsList:[]).forEach(item=>{
+  if(!item||item.isReceivable||!['Savings','Salary','Income',''].includes(item.category||'Savings'))return;
+  const changes=Array.isArray(item.changeHistory)?item.changeHistory:[];
+  const add=(at,delta)=>{
+   if(!at||!delta||Math.abs(delta)<0.005)return;
+   const dt=new Date(Number(at));if(isNaN(dt)||dt.getFullYear()!==year)return;
+   net[dt.getMonth()]+=delta;
+  };
+  changes.forEach(h=>add(Number(h.at),(Number(h.newAmount)||0)-(Number(h.oldAmount)||0)));
+  const graph=Array.isArray(item.graphHistory)?item.graphHistory:[];
+  for(let i=1;i<graph.length;i++){
+   const at=Number(graph[i].at)||0,o=Number(graph[i-1].amount)||0,n=Number(graph[i].amount)||0;
+   if(Math.abs(n-o)<0.005)continue;
+   const dup=changes.some(h=>Math.abs((Number(h.at)||0)-at)<60000&&Math.abs((Number(h.oldAmount)||0)-o)<0.01&&Math.abs((Number(h.newAmount)||0)-n)<0.01);
+   if(!dup)add(at,n-o);
+  }
+ });}catch(e){}
+ return net.map(v=>Math.round(v*100)/100);
+}
+function cashflowMonthlyDebt(year){
+ const out=new Array(12).fill(0);
+ try{(Array.isArray(data.debtRecords)?data.debtRecords:[]).forEach(r=>{
+  if(!r||r.direction!=='owed')return;
+  const d=String(r.dueDate||'');if(d.slice(0,4)!==String(year))return;
+  const mi=parseInt(d.slice(5,7),10)-1;
+  if(mi>=0&&mi<12)out[mi]+=Math.max(0,Number(r.amount)||0);
+ });}catch(e){}
+ return out.map(v=>Math.round(v*100)/100);
+}
+function cashflowSig(){return cashflowYear+'|'+cashflowMonthlyNet(cashflowYear).join(',')+'|'+cashflowMonthlyDebt(cashflowYear).join(',');}
+var cashflowLastSig='';
 function renderCashflowChart(){
  const el=document.getElementById('chart');
- if(el&&typeof data!=='undefined'&&data&&Array.isArray(data.transactions)){
+ if(el&&typeof data!=='undefined'&&data){
   const now=new Date(),curKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   const names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const vals=names.map((label,i)=>{
+  const save=cashflowMonthlyNet(cashflowYear),debt=cashflowMonthlyDebt(cashflowYear);
+  cashflowLastSig=cashflowSig();
+  const max=Math.max(1,...save.map(Math.abs),...debt);
+  const h=v=>v===0?3:Math.max(3,Math.abs(v)/max*96);
+  el.innerHTML=names.map((label,i)=>{
    const m=cashflowYear+'-'+String(i+1).padStart(2,'0');
-   const net=data.transactions.filter(t=>String(t.date||'').slice(0,7)===m).reduce((sum,t)=>sum+((t.type==='deposit'||t.type==='interest')?+t.amount:-+t.amount),0);
-   return {m,label,v:net};
-  });
-  const max=Math.max(1,...vals.map(v=>Math.abs(v.v)));
-  el.innerHTML=vals.map(v=>`<div class="bar-wrap" title="${esc(v.m)}: ${peso(v.v)}"><div class="bar ${v.m===curKey?'current':''}" style="height:${Math.max(4,Math.abs(v.v)/max*78)}%"></div><div class="bar-label">${v.label}</div></div>`).join('');
+   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" title="${esc(label+' '+cashflowYear)} — Savings: ${peso(save[i])} · Debt due: ${peso(debt[i])}"><div class="cf-pair"><div class="cf-bar cf-bar-save${save[i]<0?' is-negative':''}" style="height:${h(save[i])}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
+  }).join('');
  }
  renderCashflowYearPicker();
- const sub=document.getElementById('overallTrendSub'),btn=document.getElementById('overallTrendSwitch');
- if(sub&&btn&&btn.getAttribute('aria-pressed')==='true')sub.textContent=cashflowSubText();
+ const sub=document.getElementById('overallTrendSub');
+ if(sub)sub.textContent=cashflowSubText();
 }
+// Keep the cash flow bars live: re-draw whenever savings / transactions change.
+setInterval(()=>{
+ try{
+  const v=document.getElementById('cashflowView');
+  if(!v||v.hidden||typeof data==='undefined'||!data)return;
+  const sig=cashflowSig();
+  if(sig!==cashflowLastSig)renderCashflowChart();
+ }catch(e){}
+},1000);
 function renderCashflowYearPicker(){
  const root=document.getElementById('cashflowYearPicker');if(!root)return;
  const years=cashflowYears();
@@ -9096,12 +9222,15 @@ function renderCashflowYearPicker(){
  cashflowYearPageStart=Math.max(0,Math.min(Math.floor((years.length-1)/9)*9,cashflowYearPageStart));
  const vis=years.slice(cashflowYearPageStart,cashflowYearPageStart+9);
  const open=cashflowYearPickerOpen;
- root.innerHTML=`<button type="button" class="cf-year-trigger" aria-haspopup="dialog" aria-expanded="${open}" onclick="toggleCashflowYearPicker(event)"><span>${cashflowYear}</span><span class="cf-year-caret" aria-hidden="true">${open?'⌃':'⌄'}</span></button>
+ cashflowPickerGuard();
+ root.innerHTML=`<button type="button" class="cf-year-trigger" aria-haspopup="dialog" aria-expanded="${open}" onclick="toggleCashflowYearPicker(event)"><span>${cashflowYear}</span><span class="cf-year-caret${open?' open':''}" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
  <div class="cf-year-popover" role="dialog" aria-label="Choose cash flow year" ${open?'':'hidden'}>
   <div class="cf-year-grid">${vis.map(y=>`<button type="button" ${y===cashflowYear?'aria-current="true"':''} onclick="selectCashflowYear(${y})">${y}</button>`).join('')}</div>
-  <div class="cf-year-footer"><button type="button" aria-label="Previous years" onclick="changeCashflowYearPage(-1)" ${cashflowYearPageStart===0?'disabled':''}>‹</button><span class="cf-year-page">${cashflowYearPageStart+1}–${Math.min(cashflowYearPageStart+9,years.length)} / ${years.length}</span><button type="button" aria-label="Next years" onclick="changeCashflowYearPage(1)" ${cashflowYearPageStart+9>=years.length?'disabled':''}>›</button></div>
+  <div class="cf-year-footer"><button type="button" aria-label="Previous years" onclick="changeCashflowYearPage(-1)" ${cashflowYearPageStart===0?'disabled':''}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="cf-year-page">${cashflowYearPageStart+1}–${Math.min(cashflowYearPageStart+9,years.length)} / ${years.length}</span><button type="button" aria-label="Next years" onclick="changeCashflowYearPage(1)" ${cashflowYearPageStart+9>=years.length?'disabled':''}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
  </div>`;
 }
+document.addEventListener('DOMContentLoaded',()=>{});
+function cashflowPickerGuard(){const r=document.getElementById('cashflowYearPicker');if(r&&!r.dataset.guard){r.dataset.guard='1';r.addEventListener('click',e=>e.stopPropagation());}}
 function toggleCashflowYearPicker(e){if(e)e.stopPropagation();cashflowYearPickerOpen=!cashflowYearPickerOpen;renderCashflowYearPicker();}
 function changeCashflowYearPage(dir){
  const total=cashflowYears().length;
@@ -9232,7 +9361,7 @@ function renderSavingsTrend(){
   const prevBtn=document.getElementById('savingsMonthPrev'),nextBtn=document.getElementById('savingsMonthNext'),nowBtn=document.getElementById('savingsMonthNow');
   if(prevBtn)prevBtn.disabled=idx<=0;
   if(nextBtn)nextBtn.disabled=idx<0||idx>=monthKeys.length-1;
-  if(nowBtn)nowBtn.style.display=isCurrentMonth?'none':'';
+  if(nowBtn)nowBtn.style.display='none';
  }
  const monthLabelShort=monthLabelOf(activeMonthKey,false);
  meta.textContent=savingsTrendSelectedBank?`${savingsTrendSelectedBank} · individual bank balance history`:`Total Savings · combined balance history`;
