@@ -3926,11 +3926,12 @@ html body:has(#page-debt.active) main.main>.topbar{display:none!important;margin
 }
 </style>
 
-<style id="savely-savings-graph-match-overview">
-/* Savings graph header/legend use the same plain style as the Overview trend graph. */
-html body #page-financial-list #savingsTrendMeta{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:inherit!important;white-space:normal!important}
-html body #page-financial-list #savingsTrendLegend{gap:12px!important;padding-top:0!important;margin-top:12px}
-html body #page-financial-list #savingsTrendLegend>*{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:12px!important}
+
+
+<style id="savely-overview-graph-match-savings">
+#page-dashboard #overallTrendMeta{padding:6px 10px;border:1px solid var(--line,#e5ebf3);border-radius:999px;background:var(--soft,#f8fafc);font-size:11px;white-space:nowrap}
+#page-dashboard #overallTrendLegend{gap:8px 14px!important;padding-top:4px}
+#page-dashboard #overallTrendLegend>*{padding:5px 9px;border:1px solid var(--line,#e7edf4);border-radius:999px;background:var(--surface,#fff);font-size:11px!important}
 </style>
 
 <style id="savely-trend-switch-and-modal-xl">
@@ -4942,7 +4943,7 @@ html body.expense-editor-active #page-expense-editor .expense-category-card > sp
     <div class="panel" id="overallTrendPanel" style="margin-bottom:18px">
       <div class="panel-head"><div><h2 id="overallTrendTitle">Overall financial trend</h2><div class="panel-sub" id="overallTrendSub">Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.</div></div><div class="trend-head-right"><span class="panel-sub" id="overallTrendMeta">Financial history</span><button type="button" class="trend-switch-btn" id="overallTrendSwitch" onclick="toggleOverallCashflow()" aria-label="Switch to Cash flow graph" aria-pressed="false" title="Switch graph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M16 4l4 4-4 4"/><path d="M20 16H4"/><path d="M8 12l-4 4 4 4"/></svg></button></div></div>
       <div id="overallTrendView">
-      <div style="width:100%;height:280px;position:relative"><canvas id="overallTrendChart" role="img" aria-label="Overall financial trend graph for savings, salary, debt and net total" style="width:100%;height:100%;display:block"></canvas></div>
+      <div id="overallTrendCanvasWrap" style="width:100%;height:380px;position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain"><canvas id="overallTrendChart" role="img" aria-label="Overall financial trend graph for savings, salary, debt and net total" style="width:100%;height:100%;display:block"></canvas></div>
       <div id="overallTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div>
       <div class="footer-note">Lines are built from recorded balance history. Existing items without earlier history begin at their first recorded amount.</div>
       </div>
@@ -9156,7 +9157,7 @@ function renderSavingsTrend(){
  const monthLabelShort=monthLabelOf(activeMonthKey,false);
  meta.textContent=savingsTrendSelectedBank?`${savingsTrendSelectedBank} · individual bank balance history`:`Total Savings · combined balance history`;
  meta.textContent+=' · '+monthLabelShort;
- legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:3px;border-radius:2px;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
+ legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
  const graphViewport=canvas.parentElement;
  // Keep the Y-axis labels in a sticky overlay so only the plotted history scrolls horizontally.
  let axisCanvas=document.getElementById('savingsTrendYAxis');
@@ -9273,7 +9274,7 @@ function renderSavingsTrend(){
  const axisHigh=focusedAmount!==null?focusedAmount+range*.55:Math.max(dataHigh+range*.12,1);
  const axisRange=Math.max(1,axisHigh-axisLow);
  const yForAmount=value=>pad.t+plotH-((value-axisLow)/axisRange)*plotH;
- const fmt=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:axisRange<10?2:0});
+ const fmt=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
  ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
  for(let j=0;j<=4;j++){const y=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();}
  // Render the peso labels on a separate sticky canvas, not on the scrolling chart canvas.
@@ -9287,7 +9288,6 @@ function renderSavingsTrend(){
  // While the combined total line is shown, register invisible hit targets for each bank's latest recorded endpoint.
  if(false&&!savingsTrendSelectedBank){allSavingsItems.forEach(item=>{const hist=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.now(),amount:Number(item.amount)||0}]).filter(p=>p&&!p.liveMinute).sort((a,b)=>a.at-b.at);if(!hist.length)return;const idx=hist.length-1;const x=pad.l+(((hist.length===1?1:idx/(hist.length-1))*savingsTrendZoom-savingsTrendPan)*plotW);const y=yForAmount(Number(hist[idx].amount)||0);if(x>=pad.l-12&&x<=width-pad.r+12)savingsTrendHitTargets.push({x,y,amount:Number(hist[idx].amount)||0,bankName:String(item.bankName||item.name||'').trim(),at:Number(hist[idx].at)||Date.now()});});}
  // Plot actual recorded balance changes. Editing 100 -> 90 -> 100 creates a visible dip and rise.
- let axisCoords=null;
  entries.forEach(entry=>{
   const baseBankName=entry.name.includes(' · ')?entry.name.split(' · ').slice(-1)[0]:entry.name;
   const color=entry.color||'#15966d';
@@ -9315,26 +9315,34 @@ function renderSavingsTrend(){
    ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
    const x=to.x,y=to.y;
    savingsTrendHitTargets.push({x,y,amount:to.amount,bankName:entry.name});
-   // Same dot style as the Overview graph; change details stay available in the hover tooltip.
+   // Candlestick endpoint marker: classify the change from the previous point.
+   // Strong increase = green, mild increase = yellow, mild decrease = orange,
+   // and a larger decrease = red. Threshold is relative to the previous balance.
    const delta=Number(to.delta!==undefined?to.delta:(Number(to.amount)-Number(from.amount)));
    const previousAmount=Number(to.previousAmount!==undefined?to.previousAmount:from.amount)||0;
+   const base=Math.max(Math.abs(previousAmount),1);
+   const pct=Math.abs(delta)/base;
+   let candleColor='#eab308';
+   if(delta>0)candleColor=pct>=0.01?'#16a34a':'#eab308';
+   else if(delta<0)candleColor=pct>=0.01?'#dc2626':'#f97316';
+   // Larger, easier-to-see candlestick endpoint marker.
+   ctx.strokeStyle=candleColor;ctx.lineWidth=2.4;
+   ctx.beginPath();ctx.moveTo(x,y-11);ctx.lineTo(x,y+11);ctx.stroke();
+   ctx.fillStyle=candleColor;
+   const bodyH=Math.max(7,Math.min(16,Math.abs(y-from.y)||7));
+   ctx.fillRect(x-5,y-bodyH/2,10,bodyH);
    savingsTrendHitTargets.push({x,y,bankName:String(to.bankName||baseBankName||entry.name).trim(),delta,previousAmount,amount:Number(to.itemAmount!==undefined?to.itemAmount:to.amount)||0,wholeSavingsBalance:Number(to.amount)||0,at:Number(to.at)||Date.now(),candle:true});
   }
-  coords.forEach(pt=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(pt.x,pt.y,3,0,Math.PI*2);ctx.fill();});
-  if(!axisCoords)axisCoords=coords;
   const last=coords[coords.length-1];ctx.fillStyle=textColor;ctx.textAlign='right';ctx.fillText(entry.name.length>18?entry.name.slice(0,17)+'…':entry.name,Math.min(width-pad.r,last.x),height-pad.b+14);
  });
- // Date axis (same as the Overview graph): up to 6 evenly picked recorded timestamps.
- if(axisCoords&&axisCoords.length){
-  const timeline=axisCoords.filter(pt=>!pt.synthetic).length?axisCoords.filter(pt=>!pt.synthetic):axisCoords;
-  const count=Math.min(6,timeline.length);
-  ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='top';
-  for(let i=0;i<count;i++){
-   const pt=timeline[count===1?timeline.length-1:Math.round(i*(timeline.length-1)/(count-1))];
-   const dateLabel=new Date(Number(pt.at)||Date.now()).toLocaleString('en-PH',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
-   ctx.textAlign=i===0&&count>1?'left':i===count-1?'right':'center';
-   ctx.fillText(dateLabel,Math.max(pad.l,Math.min(width-pad.r,pt.x)),height-pad.b+31);
-  }
+ // Show exactly one timestamp at the right-most endpoint only; never above points or at the left/center.
+ const timestampEntry=savingsTrendSelectedBank?entries.find(e=>String(e.name||'').trim()===String(savingsTrendSelectedBank).trim()):entries[0];
+ const timestampPoints=timestampEntry&&Array.isArray(timestampEntry.history)?timestampEntry.history:[];
+ if(timestampPoints.length){
+  const latest=timestampPoints.reduce((a,b)=>(Number(b.at)||0)>(Number(a.at)||0)?b:a);
+  const dateLabel=new Date(Number(latest.at)||Date.now()).toLocaleString('en-PH',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+  ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='top';ctx.textAlign='right';
+  ctx.fillText(dateLabel,width-pad.r,height-pad.b+31);
  }
  // Keep the newest recorded points in view as the history grows.
  if(graphViewport && graphContentWidth>viewportWidth) graphViewport.scrollLeft=graphViewport.scrollWidth;
@@ -9391,65 +9399,117 @@ function renderOverallTrend(){
   c.value=target;
  });
  meta.textContent=`${items.length} financial item${items.length===1?'':'s'} · all recorded history`;
- legend.innerHTML=categories.map(c=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:3px;border-radius:2px;background:${c.color}"></span>${c.label}: ${peso(c.value)}</span>`).join('');
+ legend.innerHTML=categories.map(c=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.color}"></span>${c.label}: ${peso(c.value)}</span>`).join('');
  const ctx=canvas.getContext('2d');
+ if(!ctx){if(meta)meta.textContent='Your browser does not support canvas charts.';return;}
+ // Same graph UI as Savings growth: scrollable plot, sticky peso axis, candlestick markers and hover tooltip.
  let candleTooltip=document.getElementById('savingsCandleTooltip');
  if(!candleTooltip){candleTooltip=document.createElement('div');candleTooltip.id='savingsCandleTooltip';candleTooltip.style.cssText='position:fixed;display:none;z-index:9999;pointer-events:none;box-sizing:border-box;width:max-content;min-width:190px;max-width:min(280px,calc(100vw - 16px));padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);box-shadow:0 10px 30px rgba(15,23,42,.18);font-family:inherit;font-size:12px;color:var(--text,#0f172a);line-height:1.5;';document.body.appendChild(candleTooltip);}
- if(!ctx){if(meta)meta.textContent='Your browser does not support canvas charts.';return;}
  const graphViewport=canvas.parentElement;
+ let axisCanvas=document.getElementById('overallTrendYAxis');
+ if(!axisCanvas){
+  axisCanvas=document.createElement('canvas');axisCanvas.id='overallTrendYAxis';axisCanvas.setAttribute('aria-hidden','true');
+  axisCanvas.style.cssText='position:sticky;left:0;top:0;z-index:5;float:left;margin-right:-76px;width:76px;height:100%;display:block;pointer-events:none;background:var(--surface,#fff)';
+  graphViewport.insertBefore(axisCanvas,canvas);
+ }
  const viewportWidth=Math.max(320,Math.round(graphViewport.clientWidth||600));
  const historyPointCount=Math.max(1,allEvents.length);
- const graphContentWidth=Math.max(viewportWidth,Math.min(9000,Math.round(110+historyPointCount*54)));
- canvas.style.width=graphContentWidth+'px';
- canvas.style.minWidth=graphContentWidth+'px';
- const rect=canvas.getBoundingClientRect();
- const width=Math.max(320,Math.round(rect.width||graphContentWidth)),height=Math.max(220,Math.round(rect.height||280)),dpr=Math.max(1,window.devicePixelRatio||1);
+ const graphContentWidth=Math.max(viewportWidth,Math.min(12000,Math.round(180+Math.max(1,historyPointCount-1)*64)));
+ ['height','min-height','max-height'].forEach(k=>graphViewport.style.setProperty(k,'380px','important'));
+ graphViewport.style.setProperty('overflow-x','auto','important');
+ graphViewport.style.setProperty('overflow-y','hidden','important');
+ graphViewport.style.setProperty('position','relative','important');
+ canvas.style.setProperty('width',graphContentWidth+'px','important');
+ canvas.style.setProperty('min-width',graphContentWidth+'px','important');
+ canvas.style.setProperty('max-width','none','important');
+ canvas.style.setProperty('height','380px','important');
+ const width=graphContentWidth,height=380,dpr=Math.max(1,window.devicePixelRatio||1);
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
  const css=getComputedStyle(document.body),textColor=css.getPropertyValue('--muted').trim()||'#64748b',lineColor=css.getPropertyValue('--line').trim()||'#e2e8f0';
- const pad={l:82,r:18,t:18,b:58},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
- const amounts=categories.flatMap(c=>c.points.map(p=>p.amount));
- let low=Math.min(0,...amounts),high=Math.max(1,...amounts);if(high===low)high=low+1;
- const range=high-low||1;
- const y=v=>pad.t+plotH-((v-low)/range)*plotH;
+ const pad={l:76,r:20,t:18,b:58},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
+ const amounts=categories.flatMap(c=>c.points.map(pt=>Number(pt.amount))).filter(Number.isFinite);
+ const dataLow=Math.min(0,...amounts),dataHigh=Math.max(1,...amounts);
+ const fullRange=Math.max(1,dataHigh-dataLow);
+ const axisLow=dataLow,axisHigh=Math.max(dataHigh+fullRange*.12,1),axisRange=Math.max(1,axisHigh-axisLow);
+ const yFor=v=>pad.t+plotH-((v-axisLow)/axisRange)*plotH;
+ const fmt=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
  ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
- for(let j=0;j<=4;j++){const val=high-range*j/4,yy=pad.t+plotH*j/4;ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(width-pad.r,yy);ctx.stroke();ctx.fillStyle=textColor;ctx.textAlign='right';ctx.fillText('₱'+val.toLocaleString('en-PH',{maximumFractionDigits:0}),pad.l-8,yy);}
- const hasData=items.length>0;
- if(!hasData){ctx.fillStyle=textColor;ctx.textAlign='center';ctx.fillText('Add savings, salary, or debt items to see trends.',pad.l+plotW/2,pad.t+plotH/2);return;}
+ for(let j=0;j<=4;j++){const yy=pad.t+plotH*j/4;ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(width-pad.r,yy);ctx.stroke();}
+ const axisDpr=dpr,axisWidth=76;
+ axisCanvas.style.height=height+'px';axisCanvas.width=Math.round(axisWidth*axisDpr);axisCanvas.height=Math.round(height*axisDpr);
+ const axisCtx=axisCanvas.getContext('2d');axisCtx.setTransform(axisDpr,0,0,axisDpr,0,0);axisCtx.clearRect(0,0,axisWidth,height);
+ axisCtx.fillStyle=css.getPropertyValue('--surface').trim()||'#fff';axisCtx.fillRect(0,0,axisWidth,height);
+ axisCtx.font='11px system-ui,sans-serif';axisCtx.textBaseline='middle';axisCtx.textAlign='right';axisCtx.fillStyle=textColor;
+ for(let j=0;j<=4;j++){const yy=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);axisCtx.fillText(fmt(Math.max(0,val)),axisWidth-8,yy);}
+ window.overallTrendHitTargets=[];
+ if(!items.length){ctx.fillStyle=textColor;ctx.textAlign='center';ctx.fillText('Add savings, salary, or debt items to see trends.',pad.l+plotW/2,pad.t+plotH/2);return;}
  categories.forEach(c=>{
-  let pts=c.points;
-  if(pts.length===1)pts=[{at:pts[0].at-1,amount:0},pts[0]];
-  else if(pts[0].amount!==0)pts=[{at:pts[0].at-1,amount:0},...pts];
-  const coords=pts.map((p,i)=>({x:pad.l+(pts.length===1?0:plotW*i/(pts.length-1)),y:y(p.amount),amount:p.amount}));
-  // Fill the space below each financial trend line with a subtle vertical fade.
+  let pts=c.points.map(pt=>({...pt}));
+  if(pts.length===1)pts=[{at:pts[0].at-1,amount:0,synthetic:true},pts[0]];
+  else if(pts[0].amount!==0)pts=[{at:pts[0].at-1,amount:0,synthetic:true},...pts];
+  const coords=pts.map((pt,i)=>({x:pad.l+(pts.length===1?0:plotW*i/(pts.length-1)),y:yFor(pt.amount),amount:Number(pt.amount)||0,at:pt.at,previousAmount:i>0?Number(pts[i-1].amount)||0:0}));
   if(coords.length>1){
-   const areaGradient=ctx.createLinearGradient(0,pad.t,0,pad.t+plotH);
-   areaGradient.addColorStop(0,c.color+'38');
-   areaGradient.addColorStop(0.62,c.color+'18');
-   areaGradient.addColorStop(1,c.color+'03');
+   const g=ctx.createLinearGradient(0,pad.t,0,pad.t+plotH);
+   g.addColorStop(0,c.color+'38');g.addColorStop(0.62,c.color+'18');g.addColorStop(1,c.color+'03');
    ctx.beginPath();ctx.moveTo(coords[0].x,pad.t+plotH);ctx.lineTo(coords[0].x,coords[0].y);
    for(let i=1;i<coords.length;i++)ctx.lineTo(coords[i].x,coords[i].y);
-   ctx.lineTo(coords[coords.length-1].x,pad.t+plotH);ctx.closePath();ctx.fillStyle=areaGradient;ctx.fill();
+   ctx.lineTo(coords[coords.length-1].x,pad.t+plotH);ctx.closePath();ctx.fillStyle=g;ctx.fill();
   }
-  ctx.strokeStyle=c.color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.beginPath();coords.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
-  coords.forEach(p=>{ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();});
-  const last=coords[coords.length-1];ctx.fillStyle=c.color;ctx.textAlign='right';ctx.fillText(c.label,Math.min(width-pad.r,last.x),height-pad.b+14);
+  for(let k=1;k<coords.length;k++){
+   const from=coords[k-1],to=coords[k];
+   ctx.strokeStyle=c.color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
+   const delta=to.amount-from.amount;
+   if(Math.abs(delta)<0.005)continue; // flat segments get no candle, so unchanged lines stay clean
+   const pct=Math.abs(delta)/Math.max(Math.abs(from.amount),1);
+   let candleColor='#eab308';
+   if(delta>0)candleColor=pct>=0.01?'#16a34a':'#eab308';
+   else candleColor=pct>=0.01?'#dc2626':'#f97316';
+   ctx.strokeStyle=candleColor;ctx.lineWidth=2.4;
+   ctx.beginPath();ctx.moveTo(to.x,to.y-11);ctx.lineTo(to.x,to.y+11);ctx.stroke();
+   ctx.fillStyle=candleColor;
+   const bodyH=Math.max(7,Math.min(16,Math.abs(to.y-from.y)||7));
+   ctx.fillRect(to.x-5,to.y-bodyH/2,10,bodyH);
+   window.overallTrendHitTargets.push({x:to.x,y:to.y,label:c.label,amount:to.amount,delta,previousAmount:from.amount,at:to.at});
+  }
+  const last=coords[coords.length-1];ctx.fillStyle=textColor;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
+  ctx.fillText(c.label,Math.min(width-pad.r,last.x),height-pad.b+14);
  });
- // Date axis based on actual recorded event timestamps.
- const timeline=viewEvents;
- if(timeline.length){
-  const count=Math.min(6,timeline.length);
-  ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='top';
-  for(let i=0;i<count;i++){
-   const idx=count===1?timeline.length-1:Math.round(i*(timeline.length-1)/(count-1));
-   const event=timeline[idx];
-   const x=pad.l+((((timeline.length===1?1:idx/(timeline.length-1))*savingsTrendZoom-savingsTrendPan)*plotW));
-   if(x<pad.l||x>width-pad.r)continue;
-   const dateLabel=new Date(event.at).toLocaleString('en-PH',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
-   ctx.textAlign=i===0?'left':i===count-1?'right':'center';
-   ctx.fillText(dateLabel,Math.max(pad.l,Math.min(width-pad.r,x)),height-pad.b+31);
-  }
+ // One timestamp at the right-most endpoint, same as the Savings graph.
+ if(allEvents.length){
+  const latest=allEvents.reduce((a2,b2)=>b2.at>a2.at?b2:a2);
+  const dateLabel=new Date(latest.at).toLocaleString('en-PH',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+  ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='top';ctx.textAlign='right';
+  ctx.fillText(dateLabel,width-pad.r,height-pad.b+31);
  }
+ if(!canvas.dataset.tooltipReady){
+  canvas.dataset.tooltipReady='1';
+  let hideTimer=null;
+  canvas.style.cursor='crosshair';
+  canvas.addEventListener('mousemove',event=>{
+   if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}
+   const r=canvas.getBoundingClientRect(),x=event.clientX-r.left,y=event.clientY-r.top;
+   let hit=null,best=Infinity;
+   for(const pt of (window.overallTrendHitTargets||[])){const d=Math.hypot(pt.x-x,pt.y-y);if(d<best){best=d;hit=pt;}}
+   if(hit&&best<=26){
+    const delta=Number(hit.delta)||0,rel=Math.abs(delta)/Math.max(Math.abs(Number(hit.previousAmount)||0),1)>=.01;
+    const color=delta>0?(rel?'#16a34a':'#eab308'):(rel?'#dc2626':'#f97316');
+    const word=delta>0?'Increased':'Decreased';
+    const stamp=new Date(Number(hit.at)||Date.now()).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});
+    candleTooltip.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">Whole '+esc(hit.label)+' balance</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px">'+peso(Number(hit.amount)||0)+'</div><div style="border-top:1px solid var(--line);padding-top:7px"><div style="font-size:10px;color:var(--muted);margin-bottom:2px">Amount added / changed</div><div style="font-weight:800;color:'+color+';margin-bottom:5px">'+(delta>0?'+':'−')+peso(Math.abs(delta))+' · '+word+'</div><div style="font-weight:700">'+esc(hit.label)+'</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+stamp+'</div></div>';
+    candleTooltip.style.transition='none';candleTooltip.style.display='block';candleTooltip.style.visibility='visible';
+    const tr=candleTooltip.getBoundingClientRect();
+    let left=event.clientX+16;if(left+tr.width>window.innerWidth-8)left=event.clientX-tr.width-16;left=Math.max(8,Math.min(window.innerWidth-tr.width-8,left));
+    let top=event.clientY+16;if(top+tr.height>window.innerHeight-8)top=event.clientY-tr.height-16;top=Math.max(8,Math.min(window.innerHeight-tr.height-8,top));
+    candleTooltip.style.left=left+'px';candleTooltip.style.top=top+'px';canvas.style.cursor='pointer';
+   }else{
+    hideTimer=setTimeout(()=>{candleTooltip.style.display='none';hideTimer=null;},140);canvas.style.cursor='crosshair';
+   }
+  });
+  canvas.addEventListener('mouseleave',()=>{if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}candleTooltip.style.display='none';});
+ }
+ // Keep the newest recorded points in view as the history grows.
+ if(graphContentWidth>viewportWidth)graphViewport.scrollLeft=graphViewport.scrollWidth;
 }
 function setSettingsTab(tab){
  document.querySelectorAll('[data-settings-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.settingsTab===tab));
