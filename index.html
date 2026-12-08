@@ -3926,6 +3926,13 @@ html body:has(#page-debt.active) main.main>.topbar{display:none!important;margin
 }
 </style>
 
+<style id="savely-savings-graph-match-overview">
+/* Savings graph header/legend use the same plain style as the Overview trend graph. */
+html body #page-financial-list #savingsTrendMeta{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:inherit!important;white-space:normal!important}
+html body #page-financial-list #savingsTrendLegend{gap:12px!important;padding-top:0!important;margin-top:12px}
+html body #page-financial-list #savingsTrendLegend>*{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:12px!important}
+</style>
+
 <style id="savely-trend-switch-and-modal-xl">
 /* Month option now sits at the top right of the Savings growth panel */
 .savings-head-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
@@ -9149,7 +9156,7 @@ function renderSavingsTrend(){
  const monthLabelShort=monthLabelOf(activeMonthKey,false);
  meta.textContent=savingsTrendSelectedBank?`${savingsTrendSelectedBank} · individual bank balance history`:`Total Savings · combined balance history`;
  meta.textContent+=' · '+monthLabelShort;
- legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
+ legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:3px;border-radius:2px;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
  const graphViewport=canvas.parentElement;
  // Keep the Y-axis labels in a sticky overlay so only the plotted history scrolls horizontally.
  let axisCanvas=document.getElementById('savingsTrendYAxis');
@@ -9266,7 +9273,7 @@ function renderSavingsTrend(){
  const axisHigh=focusedAmount!==null?focusedAmount+range*.55:Math.max(dataHigh+range*.12,1);
  const axisRange=Math.max(1,axisHigh-axisLow);
  const yForAmount=value=>pad.t+plotH-((value-axisLow)/axisRange)*plotH;
- const fmt=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const fmt=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:axisRange<10?2:0});
  ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
  for(let j=0;j<=4;j++){const y=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();}
  // Render the peso labels on a separate sticky canvas, not on the scrolling chart canvas.
@@ -9280,15 +9287,16 @@ function renderSavingsTrend(){
  // While the combined total line is shown, register invisible hit targets for each bank's latest recorded endpoint.
  if(false&&!savingsTrendSelectedBank){allSavingsItems.forEach(item=>{const hist=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.now(),amount:Number(item.amount)||0}]).filter(p=>p&&!p.liveMinute).sort((a,b)=>a.at-b.at);if(!hist.length)return;const idx=hist.length-1;const x=pad.l+(((hist.length===1?1:idx/(hist.length-1))*savingsTrendZoom-savingsTrendPan)*plotW);const y=yForAmount(Number(hist[idx].amount)||0);if(x>=pad.l-12&&x<=width-pad.r+12)savingsTrendHitTargets.push({x,y,amount:Number(hist[idx].amount)||0,bankName:String(item.bankName||item.name||'').trim(),at:Number(hist[idx].at)||Date.now()});});}
  // Plot actual recorded balance changes. Editing 100 -> 90 -> 100 creates a visible dip and rise.
+ let axisCoords=null;
  entries.forEach(entry=>{
   const baseBankName=entry.name.includes(' · ')?entry.name.split(' · ').slice(-1)[0]:entry.name;
   const color=entry.color||'#15966d';
   let points=entry.history;
   if(points[0]&&points[0].opening){/* month starts from the balance carried over from last month */}
-  else if(points.length===1) points=[{...points[0],at:points[0].at-1,amount:0},{...points[0]}];
-  else if(points[0].amount!==0) points=[{...points[0],at:points[0].at-1,amount:0},...points];
+  else if(points.length===1) points=[{...points[0],at:points[0].at-1,amount:0,synthetic:true},{...points[0]}];
+  else if(points[0].amount!==0) points=[{...points[0],at:points[0].at-1,amount:0,synthetic:true},...points];
   // Use evenly spaced event positions so each recorded edit creates a visible diagonal segment.
-  const coords=points.map((p,i)=>({x:pad.l+(((points.length===1?0:i/(points.length-1))*savingsTrendZoom-savingsTrendPan)*plotW),y:yForAmount(p.amount),amount:p.amount,at:p.at,bankName:p.bankName,delta:p.delta,itemAmount:p.itemAmount,previousAmount:i>0?Number(points[i-1].amount)||0:0})).filter(p=>p.x>=pad.l-12&&p.x<=width-pad.r+12);
+  const coords=points.map((p,i)=>({synthetic:!!p.synthetic,opening:!!p.opening,x:pad.l+(((points.length===1?0:i/(points.length-1))*savingsTrendZoom-savingsTrendPan)*plotW),y:yForAmount(p.amount),amount:p.amount,at:p.at,bankName:p.bankName,delta:p.delta,itemAmount:p.itemAmount,previousAmount:i>0?Number(points[i-1].amount)||0:0})).filter(p=>p.x>=pad.l-12&&p.x<=width-pad.r+12);
   // Add a soft shaded area beneath the balance line, matching the reference dashboard style.
   if(coords.length>1){
    const areaGradient=ctx.createLinearGradient(0,pad.t,0,pad.t+plotH);
@@ -9307,34 +9315,26 @@ function renderSavingsTrend(){
    ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
    const x=to.x,y=to.y;
    savingsTrendHitTargets.push({x,y,amount:to.amount,bankName:entry.name});
-   // Candlestick endpoint marker: classify the change from the previous point.
-   // Strong increase = green, mild increase = yellow, mild decrease = orange,
-   // and a larger decrease = red. Threshold is relative to the previous balance.
+   // Same dot style as the Overview graph; change details stay available in the hover tooltip.
    const delta=Number(to.delta!==undefined?to.delta:(Number(to.amount)-Number(from.amount)));
    const previousAmount=Number(to.previousAmount!==undefined?to.previousAmount:from.amount)||0;
-   const base=Math.max(Math.abs(previousAmount),1);
-   const pct=Math.abs(delta)/base;
-   let candleColor='#eab308';
-   if(delta>0)candleColor=pct>=0.01?'#16a34a':'#eab308';
-   else if(delta<0)candleColor=pct>=0.01?'#dc2626':'#f97316';
-   // Larger, easier-to-see candlestick endpoint marker.
-   ctx.strokeStyle=candleColor;ctx.lineWidth=2.4;
-   ctx.beginPath();ctx.moveTo(x,y-11);ctx.lineTo(x,y+11);ctx.stroke();
-   ctx.fillStyle=candleColor;
-   const bodyH=Math.max(7,Math.min(16,Math.abs(y-from.y)||7));
-   ctx.fillRect(x-5,y-bodyH/2,10,bodyH);
    savingsTrendHitTargets.push({x,y,bankName:String(to.bankName||baseBankName||entry.name).trim(),delta,previousAmount,amount:Number(to.itemAmount!==undefined?to.itemAmount:to.amount)||0,wholeSavingsBalance:Number(to.amount)||0,at:Number(to.at)||Date.now(),candle:true});
   }
+  coords.forEach(pt=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(pt.x,pt.y,3,0,Math.PI*2);ctx.fill();});
+  if(!axisCoords)axisCoords=coords;
   const last=coords[coords.length-1];ctx.fillStyle=textColor;ctx.textAlign='right';ctx.fillText(entry.name.length>18?entry.name.slice(0,17)+'…':entry.name,Math.min(width-pad.r,last.x),height-pad.b+14);
  });
- // Show exactly one timestamp at the right-most endpoint only; never above points or at the left/center.
- const timestampEntry=savingsTrendSelectedBank?entries.find(e=>String(e.name||'').trim()===String(savingsTrendSelectedBank).trim()):entries[0];
- const timestampPoints=timestampEntry&&Array.isArray(timestampEntry.history)?timestampEntry.history:[];
- if(timestampPoints.length){
-  const latest=timestampPoints.reduce((a,b)=>(Number(b.at)||0)>(Number(a.at)||0)?b:a);
-  const dateLabel=new Date(Number(latest.at)||Date.now()).toLocaleString('en-PH',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
-  ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='top';ctx.textAlign='right';
-  ctx.fillText(dateLabel,width-pad.r,height-pad.b+31);
+ // Date axis (same as the Overview graph): up to 6 evenly picked recorded timestamps.
+ if(axisCoords&&axisCoords.length){
+  const timeline=axisCoords.filter(pt=>!pt.synthetic).length?axisCoords.filter(pt=>!pt.synthetic):axisCoords;
+  const count=Math.min(6,timeline.length);
+  ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='top';
+  for(let i=0;i<count;i++){
+   const pt=timeline[count===1?timeline.length-1:Math.round(i*(timeline.length-1)/(count-1))];
+   const dateLabel=new Date(Number(pt.at)||Date.now()).toLocaleString('en-PH',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
+   ctx.textAlign=i===0&&count>1?'left':i===count-1?'right':'center';
+   ctx.fillText(dateLabel,Math.max(pad.l,Math.min(width-pad.r,pt.x)),height-pad.b+31);
+  }
  }
  // Keep the newest recorded points in view as the history grows.
  if(graphViewport && graphContentWidth>viewportWidth) graphViewport.scrollLeft=graphViewport.scrollWidth;
