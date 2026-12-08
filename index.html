@@ -3926,6 +3926,39 @@ html body:has(#page-debt.active) main.main>.topbar{display:none!important;margin
 }
 </style>
 
+<style id="savely-trend-switch-and-modal-xl">
+/* Month option now sits at the top right of the Savings growth panel */
+.savings-head-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.savings-head-right .savings-month-bar{margin:0}
+html body .savings-month-bar .savings-month-arrow{font-size:22px!important;font-weight:800;line-height:1;padding:0 0 3px!important}
+@media(max-width:700px){.savings-head-right{justify-content:flex-start;width:100%}}
+/* Overall trend <-> Cash flow switch */
+.trend-head-right{display:flex;align-items:center;gap:10px}
+.trend-switch-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--surface,#fff);color:var(--text,#0f172a);padding:0;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.trend-switch-btn:hover{border-color:var(--green,#15966d);color:var(--green,#15966d)}
+.trend-switch-btn[aria-pressed="true"]{background:var(--green,#15966d);border-color:var(--green,#15966d);color:#fff}
+html body .trend-switch-btn{width:42px!important;height:42px!important;min-height:42px!important;padding:0!important}
+html body .trend-switch-btn svg{width:21px!important;height:21px!important;min-width:21px;display:block;flex:0 0 21px}
+#cashflowView[hidden]{display:none!important}
+#cashflowView .chart{height:280px!important;gap:clamp(10px,3vw,40px);padding:10px 12px 0}
+#cashflowView .bar{width:min(56px,75%)}
+#page-dashboard .layout:has(>.panel:only-child){grid-template-columns:minmax(0,1fr)}
+/* Bigger Add Savings popup */
+html body #financialAddBackdrop{padding:24px}
+html body #financialAddBackdrop > .modal{width:min(1100px,calc(100vw - 48px))!important;max-width:1100px!important;max-height:94vh!important;padding:36px 40px 34px!important;border-radius:28px!important}
+html body #financialAddBackdrop > .modal h2{font-size:28px!important}
+html body #financialAddBackdrop > .modal .panel-head p{font-size:14px}
+html body #financialAddBackdrop .bank-picker-tab{padding:12px 20px!important;font-size:14px!important;min-height:46px}
+html body #financialAddBackdrop #bankPicker{gap:12px!important}
+html body #financialAddBackdrop .bank-option-wrap .bank-option{height:56px!important;min-height:56px!important;gap:12px!important;font-size:15px!important;padding:6px 38px 6px 14px!important}
+html body #financialAddBackdrop .bank-option .bank-logo{flex:0 0 38px!important;width:38px!important;height:38px!important;font-size:11px}
+html body #financialAddBackdrop .bank-option-wrap .bank-favorite{right:8px!important}
+html body #financialAddBackdrop .field label{font-size:13px}
+html body #financialAddBackdrop .field input,html body #financialAddBackdrop .field select{height:54px;font-size:15px;border-radius:14px}
+html body #financialAddBackdrop .form-actions .btn{min-height:50px;padding:0 34px;font-size:15px}
+@media(max-width:700px){html body #financialAddBackdrop > .modal{width:calc(100vw - 20px)!important;padding:22px 18px!important}html body #financialAddBackdrop{padding:10px}}
+</style>
+
 <style id="savely-savings-month-nav">
 .savings-month-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
 .savings-month-bar button,.savings-month-bar select{height:36px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:var(--surface,#fff);color:var(--text,#0f172a);font-weight:700;font-size:13px;padding:0 12px;cursor:pointer}
@@ -4900,14 +4933,16 @@ html body.expense-editor-active #page-expense-editor .expense-category-card > sp
   <section class="page active" id="page-dashboard">
     <div class="cards" id="stats"></div>
     <div class="panel" id="overallTrendPanel" style="margin-bottom:18px">
-      <div class="panel-head"><div><h2>Overall financial trend</h2><div class="panel-sub">Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.</div></div><span class="panel-sub" id="overallTrendMeta">Financial history</span></div>
+      <div class="panel-head"><div><h2 id="overallTrendTitle">Overall financial trend</h2><div class="panel-sub" id="overallTrendSub">Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.</div></div><div class="trend-head-right"><span class="panel-sub" id="overallTrendMeta">Financial history</span><button type="button" class="trend-switch-btn" id="overallTrendSwitch" onclick="toggleOverallCashflow()" aria-label="Switch to Cash flow graph" aria-pressed="false" title="Switch graph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M16 4l4 4-4 4"/><path d="M20 16H4"/><path d="M8 12l-4 4 4 4"/></svg></button></div></div>
+      <div id="overallTrendView">
       <div style="width:100%;height:280px;position:relative"><canvas id="overallTrendChart" role="img" aria-label="Overall financial trend graph for savings, salary, debt and net total" style="width:100%;height:100%;display:block"></canvas></div>
       <div id="overallTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div>
       <div class="footer-note">Lines are built from recorded balance history. Existing items without earlier history begin at their first recorded amount.</div>
+      </div>
+      <div id="cashflowView" hidden><div class="chart" id="chart"></div><div class="legend" style="margin-top:13px"><span class="dot"></span> Net monthly movement</div></div>
     </div>
     <div class="layout">
       <div class="panel"><div class="panel-head"><div><h2>Savings progress</h2><div class="panel-sub">Your main goal at a glance</div></div><button class="link-btn" onclick="showPage('goals')">View goals →</button></div><div id="mainGoal"></div></div>
-      <div class="panel"><div class="panel-head"><div><h2>Cash flow</h2><div class="panel-sub">Deposits vs. withdrawals · last 6 months</div></div></div><div class="chart" id="chart"></div><div class="legend" style="margin-top:13px"><span class="dot"></span> Net monthly movement</div></div>
     </div>
     <div class="layout">
 <div class="panel"><div class="panel-head"><div><h2>Recent financial history</h2><div class="panel-sub">Recent balance increases and decreases across your Savings items</div></div><button class="link-btn" onclick="showPage('financial-list')">View Savings →</button></div><div class="table-wrap" id="recentTable"></div></div>
@@ -5183,8 +5218,7 @@ html body.expense-editor-active #page-expense-editor .expense-category-card > sp
   <section class="page" id="page-financial-list">
     <div class="cards" id="financialCategoryStats"></div>
         <div class="panel" id="savingsTrendPanel" style="margin-bottom:18px">
-      <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><span class="panel-sub" id="savingsTrendMeta">Savings only</span></div>
-      <div class="savings-month-bar" id="savingsTrendMonthBar" onclick="event.stopPropagation()"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)"></select><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button><span class="savings-month-hint">Each month has its own graph.</span></div>
+      <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><div class="savings-head-right" onclick="event.stopPropagation()"><span class="panel-sub" id="savingsTrendMeta">Savings only</span><div class="savings-month-bar" id="savingsTrendMonthBar"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)"></select><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button></div></div></div>
       <div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div>
       <div class="panel-sub" id="savingsTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div><div id="savingsGraphAction" style="display:none;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-primary" id="viewSavingsGraphButton" onclick="toggleSavingsGraphView()">View full savings graph</button></div>
       <div class="footer-note">Updates when you add or edit savings. Balance changes are plotted as history, so decreases and increases appear as dips and rises.</div>
@@ -8995,6 +9029,19 @@ let savingsTrendDrag=null;
 let savingsTrendMonth=null;
 let savingsTrendMonthKeys=[];
 let savingsTrendCurrentMonthKey='';
+function toggleOverallCashflow(){
+ const btn=document.getElementById('overallTrendSwitch'),trend=document.getElementById('overallTrendView'),cash=document.getElementById('cashflowView');
+ if(!btn||!trend||!cash)return;
+ const showCash=btn.getAttribute('aria-pressed')!=='true';
+ btn.setAttribute('aria-pressed',showCash?'true':'false');
+ btn.setAttribute('aria-label',showCash?'Switch to Overall financial trend':'Switch to Cash flow graph');
+ trend.hidden=showCash;cash.hidden=!showCash;
+ const t=document.getElementById('overallTrendTitle'),sub=document.getElementById('overallTrendSub'),meta=document.getElementById('overallTrendMeta');
+ if(t)t.textContent=showCash?'Cash flow':'Overall financial trend';
+ if(sub)sub.textContent=showCash?'Deposits vs. withdrawals · last 6 months':'Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.';
+ if(meta)meta.style.display=showCash?'none':'';
+ if(!showCash){try{renderOverallTrend()}catch(e){console.error(e)}}
+}
 function savingsTrendSetMonth(key){savingsTrendMonth=key?String(key):null;savingsTrendZoom=1;savingsTrendPan=0;savingsTrendSelectedAmount=null;savingsTrendSelectedAt=null;renderSavingsTrend();}
 function savingsTrendShiftMonth(step){
  const keys=savingsTrendMonthKeys,cur=savingsTrendMonth||savingsTrendCurrentMonthKey;
