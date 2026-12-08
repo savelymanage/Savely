@@ -4761,6 +4761,32 @@ html body.expense-editor-active #page-expense-editor .expense-category-card > sp
  html body.expense-editor-active #page-expense-editor .expense-category-card{flex-basis:165px!important;width:165px!important;min-width:165px!important;max-width:165px!important}
 }
 </style>
+<style id="savely-cashflow-year-picker-v1">
+.cf-year-picker{position:relative;display:inline-flex;align-items:center}
+.cf-year-picker[hidden]{display:none!important}
+.cf-year-trigger{min-width:86px;min-height:42px;padding:0 12px 0 16px;border:1px solid #dfe7ef;border-radius:12px;background:#fff;color:#142b40;font:inherit;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer}
+.cf-year-trigger:hover{border-color:#0b9870}
+.cf-year-trigger:focus-visible,.cf-year-grid button:focus-visible{outline:3px solid rgba(12,151,111,.25);outline-offset:2px}
+.cf-year-caret{font-size:20px;font-weight:900;color:#64748b;line-height:1}
+.cf-year-popover{position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:246px;padding:12px;border:1px solid #dfe8ef;border-radius:14px;background:#fff;box-shadow:0 16px 38px rgba(20,40,60,.18)}
+.cf-year-popover[hidden]{display:none!important}
+.cf-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.cf-year-grid button{min-height:38px;border:1px solid #e5edf2;border-radius:9px;background:#f8fbfa;color:#234235;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.cf-year-grid button:hover{border-color:#0b9870;background:#e9f8f1;color:#087a55}
+.cf-year-grid button[aria-current="true"]{background:#078b64;border-color:#078b64;color:#fff}
+.cf-year-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #edf1f4}
+.cf-year-footer button{min-width:31px;min-height:31px;padding:0 10px;border:1px solid #e1e9ef;border-radius:8px;background:#fff;color:#167b5c;font:inherit;font-size:16px;font-weight:750;cursor:pointer}
+.cf-year-footer button:disabled{opacity:.35;cursor:not-allowed}
+.cf-year-page{color:#718096;font-size:10px;font-weight:700}
+body.dark-theme .cf-year-trigger,body.dark-theme .cf-year-popover,body.dark-theme .cf-year-footer button{background:var(--panel);color:var(--text);border-color:var(--line)}
+body.dark-theme .cf-year-grid button{background:#101827;color:var(--text);border-color:var(--line)}
+body.dark-theme .cf-year-grid button[aria-current="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+/* 12 bars (Jan–Dec) fit tighter than 6 */
+#cashflowView .chart{gap:clamp(4px,1.2vw,18px)!important}
+#cashflowView .bar{width:min(40px,70%)!important}
+#cashflowView .bar-label{font-size:10px}
+@media(max-width:560px){.cf-year-popover{width:222px}.cf-year-grid button{min-height:36px}#cashflowView .bar{width:min(18px,80%)!important}#cashflowView .bar-label{font-size:8px!important}}
+</style>
 </head>
 <body>
 
@@ -4941,7 +4967,7 @@ html body.expense-editor-active #page-expense-editor .expense-category-card > sp
   <section class="page active" id="page-dashboard">
     <div class="cards" id="stats"></div>
     <div class="panel" id="overallTrendPanel" style="margin-bottom:18px">
-      <div class="panel-head"><div><h2 id="overallTrendTitle">Overall financial trend</h2><div class="panel-sub" id="overallTrendSub">Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.</div></div><div class="trend-head-right"><span class="panel-sub" id="overallTrendMeta">Financial history</span><button type="button" class="trend-switch-btn" id="overallTrendSwitch" onclick="toggleOverallCashflow()" aria-label="Switch to Cash flow graph" aria-pressed="false" title="Switch graph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M16 4l4 4-4 4"/><path d="M20 16H4"/><path d="M8 12l-4 4 4 4"/></svg></button></div></div>
+      <div class="panel-head"><div><h2 id="overallTrendTitle">Overall financial trend</h2><div class="panel-sub" id="overallTrendSub">Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.</div></div><div class="trend-head-right"><span class="panel-sub" id="overallTrendMeta">Financial history</span><div id="cashflowYearPicker" class="cf-year-picker" hidden></div><button type="button" class="trend-switch-btn" id="overallTrendSwitch" onclick="toggleOverallCashflow()" aria-label="Switch to Cash flow graph" aria-pressed="false" title="Switch graph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M16 4l4 4-4 4"/><path d="M20 16H4"/><path d="M8 12l-4 4 4 4"/></svg></button></div></div>
       <div id="overallTrendView">
       <div id="overallTrendCanvasWrap" style="width:100%;height:380px;position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain"><canvas id="overallTrendChart" role="img" aria-label="Overall financial trend graph for savings, salary, debt and net total" style="width:100%;height:100%;display:block"></canvas></div>
       <div id="overallTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div>
@@ -8358,7 +8384,7 @@ document.getElementById('stats').innerHTML=`<div class="summary-carousel" aria-l
 try{updateSavingsTotalAsOf();}catch(e){}
 initSummaryCarousel();
 document.getElementById('mainGoal').innerHTML=goal?`<div class="between"><span>${esc(goal.name)}</span><span class="savely-private-number">${prog.toFixed(1)}%</span></div><div class="goal-amount savely-private-number">${peso(goalBalance)} <span style="font-size:13px;color:var(--muted);font-weight:600">of ${peso(goal.target)}</span></div><div class="progress"><span style="width:${prog}%"></span></div><div class="between"><span>Current savings + salary / income total</span><strong class="savely-private-number" style="color:var(--text)">${peso(Math.max(0,goal.target-goalBalance))} remaining</strong></div><div class="goal-meta"><div class="mini">✦</div><div><strong>${goalBalance>=goal.target?'Goal reached — amazing work!':'You are building a great habit.'}</strong><small>${goal.due?'Target date: '+fmtDate(goal.due):'Every deposit gets you closer.'}</small></div></div>`:'<div class="empty">Create your first savings goal.</div>';
-const vals=[];for(let i=5;i>=0;i--){let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);let m=d.toISOString().slice(0,7);let net=data.transactions.filter(t=>t.date.slice(0,7)===m).reduce((s,t)=>s+((t.type==='deposit'||t.type==='interest')?+t.amount:- +t.amount),0);vals.push({m,label:d.toLocaleDateString('en-PH',{month:'short'}),v:net})}let max=Math.max(1,...vals.map(v=>Math.abs(v.v)));document.getElementById('chart').innerHTML=vals.map((v,i)=>`<div class="bar-wrap" title="${esc(v.m)}: ${peso(v.v)}"><div class="bar ${i===5?'current':''}" style="height:${Math.max(4,Math.abs(v.v)/max*78)}%"></div><div class="bar-label">${v.label}</div></div>`).join('');
+try{renderCashflowChart()}catch(e){console.error(e)}
 const financialHistory=[];
 financialItems.forEach(item=>{
  const changes=Array.isArray(item.changeHistory)?item.changeHistory:[];
@@ -9037,6 +9063,58 @@ let savingsTrendDrag=null;
 let savingsTrendMonth=null;
 let savingsTrendMonthKeys=[];
 let savingsTrendCurrentMonthKey='';
+
+// ===== Cash flow: Jan–Dec per selected year + year picker (up to 2099) =====
+var CASHFLOW_YEAR_MIN=new Date().getFullYear(),CASHFLOW_YEAR_MAX=2099;
+var cashflowYear=new Date().getFullYear();
+var cashflowYearPickerOpen=false;
+var cashflowYearPageStart=0;
+function cashflowYears(){const a=[];for(let y=CASHFLOW_YEAR_MIN;y<=CASHFLOW_YEAR_MAX;y++)a.push(y);return a}
+function cashflowSubText(){return 'Deposits vs. withdrawals · January–December '+cashflowYear}
+function renderCashflowChart(){
+ const el=document.getElementById('chart');
+ if(el&&typeof data!=='undefined'&&data&&Array.isArray(data.transactions)){
+  const now=new Date(),curKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const vals=names.map((label,i)=>{
+   const m=cashflowYear+'-'+String(i+1).padStart(2,'0');
+   const net=data.transactions.filter(t=>String(t.date||'').slice(0,7)===m).reduce((sum,t)=>sum+((t.type==='deposit'||t.type==='interest')?+t.amount:-+t.amount),0);
+   return {m,label,v:net};
+  });
+  const max=Math.max(1,...vals.map(v=>Math.abs(v.v)));
+  el.innerHTML=vals.map(v=>`<div class="bar-wrap" title="${esc(v.m)}: ${peso(v.v)}"><div class="bar ${v.m===curKey?'current':''}" style="height:${Math.max(4,Math.abs(v.v)/max*78)}%"></div><div class="bar-label">${v.label}</div></div>`).join('');
+ }
+ renderCashflowYearPicker();
+ const sub=document.getElementById('overallTrendSub'),btn=document.getElementById('overallTrendSwitch');
+ if(sub&&btn&&btn.getAttribute('aria-pressed')==='true')sub.textContent=cashflowSubText();
+}
+function renderCashflowYearPicker(){
+ const root=document.getElementById('cashflowYearPicker');if(!root)return;
+ const years=cashflowYears();
+ const idx=Math.max(0,years.indexOf(cashflowYear));
+ if(!cashflowYearPickerOpen)cashflowYearPageStart=Math.floor(idx/9)*9;
+ cashflowYearPageStart=Math.max(0,Math.min(Math.floor((years.length-1)/9)*9,cashflowYearPageStart));
+ const vis=years.slice(cashflowYearPageStart,cashflowYearPageStart+9);
+ const open=cashflowYearPickerOpen;
+ root.innerHTML=`<button type="button" class="cf-year-trigger" aria-haspopup="dialog" aria-expanded="${open}" onclick="toggleCashflowYearPicker(event)"><span>${cashflowYear}</span><span class="cf-year-caret" aria-hidden="true">${open?'⌃':'⌄'}</span></button>
+ <div class="cf-year-popover" role="dialog" aria-label="Choose cash flow year" ${open?'':'hidden'}>
+  <div class="cf-year-grid">${vis.map(y=>`<button type="button" ${y===cashflowYear?'aria-current="true"':''} onclick="selectCashflowYear(${y})">${y}</button>`).join('')}</div>
+  <div class="cf-year-footer"><button type="button" aria-label="Previous years" onclick="changeCashflowYearPage(-1)" ${cashflowYearPageStart===0?'disabled':''}>‹</button><span class="cf-year-page">${cashflowYearPageStart+1}–${Math.min(cashflowYearPageStart+9,years.length)} / ${years.length}</span><button type="button" aria-label="Next years" onclick="changeCashflowYearPage(1)" ${cashflowYearPageStart+9>=years.length?'disabled':''}>›</button></div>
+ </div>`;
+}
+function toggleCashflowYearPicker(e){if(e)e.stopPropagation();cashflowYearPickerOpen=!cashflowYearPickerOpen;renderCashflowYearPicker();}
+function changeCashflowYearPage(dir){
+ const total=cashflowYears().length;
+ cashflowYearPageStart=Math.max(0,Math.min(Math.floor((total-1)/9)*9,cashflowYearPageStart+dir*9));
+ renderCashflowYearPicker();
+}
+function selectCashflowYear(y){cashflowYear=+y;cashflowYearPickerOpen=false;renderCashflowChart();}
+document.addEventListener('click',e=>{
+ if(!cashflowYearPickerOpen)return;
+ const p=document.getElementById('cashflowYearPicker');
+ if(p&&!p.contains(e.target)){cashflowYearPickerOpen=false;renderCashflowYearPicker();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cashflowYearPickerOpen){cashflowYearPickerOpen=false;renderCashflowYearPicker();}});
 function toggleOverallCashflow(){
  const btn=document.getElementById('overallTrendSwitch'),trend=document.getElementById('overallTrendView'),cash=document.getElementById('cashflowView');
  if(!btn||!trend||!cash)return;
@@ -9046,8 +9124,10 @@ function toggleOverallCashflow(){
  trend.hidden=showCash;cash.hidden=!showCash;
  const t=document.getElementById('overallTrendTitle'),sub=document.getElementById('overallTrendSub'),meta=document.getElementById('overallTrendMeta');
  if(t)t.textContent=showCash?'Cash flow':'Overall financial trend';
- if(sub)sub.textContent=showCash?'Deposits vs. withdrawals · last 6 months':'Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.';
+ if(sub)sub.textContent=showCash?cashflowSubText():'Diagonal balance lines based on recorded Savings, Salary / Income, and Debt totals.';
  if(meta)meta.style.display=showCash?'none':'';
+ const cfp=document.getElementById('cashflowYearPicker');if(cfp)cfp.hidden=!showCash;
+ if(showCash){cashflowYearPickerOpen=false;try{renderCashflowChart()}catch(e){console.error(e)}}
  if(!showCash){try{renderOverallTrend()}catch(e){console.error(e)}}
 }
 function savingsTrendSetMonth(key){savingsTrendMonth=key?String(key):null;savingsTrendZoom=1;savingsTrendPan=0;savingsTrendSelectedAmount=null;savingsTrendSelectedAt=null;renderSavingsTrend();}
