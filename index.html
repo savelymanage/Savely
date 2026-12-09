@@ -4931,13 +4931,13 @@ html body.dark-theme .ddm-stat-owe,html body.dark-theme .ddm-stat-lent{backgroun
 @media(max-width:600px){#page-debt .dcar-half-lent{padding-left:14px!important}}
 </style>
 <style id="savely-confirm-modal-v1">
-.savely-confirm-dialog{width:min(460px,100%)!important;padding:34px 32px 28px!important;border-radius:24px!important;text-align:center}
-.savely-confirm-icon{width:58px;height:58px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;background:#fdecee;color:#d6394b}
-.savely-confirm-dialog h2{margin:0 0 10px;font-size:22px}
-.savely-confirm-dialog p{margin:0 0 24px;color:var(--muted);font-size:14px;line-height:1.55}
+.savely-confirm-dialog{width:min(620px,100%)!important;max-width:620px!important;padding:46px 46px 38px!important;border-radius:28px!important;text-align:center}
+.savely-confirm-icon{width:72px;height:72px;margin:0 auto 20px;display:grid;place-items:center;border-radius:50%;background:#fdecee;color:#d6394b}
+.savely-confirm-dialog h2{margin:0 0 14px;font-size:26px}
+.savely-confirm-dialog p{margin:0 0 30px;color:var(--muted);font-size:15.5px;line-height:1.65}
 .savely-confirm-dialog p strong{color:var(--text)}
 .savely-confirm-actions{display:flex;gap:12px}
-.savely-confirm-actions .btn{flex:1;min-height:48px;font-size:14px}
+.savely-confirm-actions .btn{flex:1;min-height:56px;font-size:15.5px;border-radius:14px}
 .savely-confirm-danger{background:#d6394b!important;border-color:#d6394b!important;color:#fff!important;font-weight:800}
 .savely-confirm-danger:hover{background:#bf2e3f!important}
 html body.dark-theme .savely-confirm-icon{background:#3a1d24;color:#ff8d9b}
@@ -7758,8 +7758,8 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
  if(id&&!current){toast('Debt record not found.');return;}
  if(!current&&!['owed','lent'].includes(directionChoice)){
   // The "I owe / Owed to me" chooser only appears on the All tab; other tabs open their own form directly.
-  if(debtDirectionFilter==='owed'||debtDirectionFilter==='lent')directionChoice=debtDirectionFilter;
-  else{openDebtSideChooser(defaultDate);return;}
+  // I owe / Owed to me / All tabs all open the form directly. On All it starts as "I owe" with a switch inside the form.
+  directionChoice=(debtDirectionFilter==='owed'||debtDirectionFilter==='lent')?debtDirectionFilter:'owed';
  }
  const directionValue=current?current.direction:directionChoice;
  const isOwed=directionValue==='owed';
@@ -7771,7 +7771,7 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
  const typeOptions=`<option>Digital bank loan</option><option>MariLoan</option><option>MariCredit</option><option>MariCard Credit</option><option>Akulaku</option><option>Kredivo PH</option><option>Plentina</option><option>TendoPay</option><option>Cashalo</option><option>JuanHand</option><option>Skyro</option><option>Salmon Finance</option><option>ACOM</option><option>CashMart</option><option>MoneyCat</option><option>CashMe</option><option>GrabFinance</option><option>Bukas</option><option>Shopee SPayLater</option><option>Lazada LazPayLater</option><option>Atome</option><option>GLoan</option><option>GGives</option><option>GCredit</option><option>GCash GLoan / GGives</option><option>Maya Easy Credit</option><option>Maya Personal Loan</option><option>SLoan</option><option>BillEase</option><option>SLoan / Billease</option><option>Home Credit</option><option>Tala / online lending app</option><option>Credit card</option><option>Bank / salary loan</option><option>SSS / Pag-IBIG loan</option><option>Utility / subscription bill</option><option>Personal loan / money lent</option><option>Other</option>`;
  modal.innerHTML=`<div class="modal savely-debt-form-dialog" role="dialog" aria-modal="true" aria-labelledby="debtFormTitle" style="width:min(760px,100%);max-height:92vh;overflow:auto">
   <div class="panel-head savely-debt-form-header"><div><div class="savely-debt-kicker">DEBT SCHEDULE</div><h2 id="debtFormTitle">${formTitle}</h2><div class="panel-sub">${formSubtitle}</div></div><button type="button" class="btn btn-light" onclick="closeDebtForm()">✕ Close</button></div>
-  <div class="savely-debt-direction-banner ${isOwed?'is-owed':'is-lent'}"><span class="savely-debt-direction-icon">${isOwed?'↗':'↙'}</span><span>${isOwed?'I OWE · PAYMENT TO MAKE':'OWED TO ME · MONEY TO COLLECT'}</span></div>
+  <div class="savely-debt-direction-banner ${isOwed?'is-owed':'is-lent'}"><span class="savely-debt-direction-icon">${isOwed?'↗':'↙'}</span><span>${isOwed?'I OWE · PAYMENT TO MAKE':'OWED TO ME · MONEY TO COLLECT'}</span>${!current&&debtDirectionFilter==='all'?`<button type="button" class="btn btn-light" data-debt-switch style="margin-left:auto;padding:6px 12px;font-size:12px">Switch to ${isOwed?'Owed to me':'I owe'}</button>`:''}</div>
   <form id="savelyDebtForm">
    <div class="debt-form-grid">
     ${isOwed?`<div class="field full savely-debt-provider-section">
@@ -7825,6 +7825,7 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
   </form>
  </div>`;
  modal.addEventListener('click',e=>{if(e.target===modal)closeDebtForm();});
+ {const sw=modal.querySelector('[data-debt-switch]');if(sw)sw.addEventListener('click',()=>{closeDebtForm();openDebtForm(null,defaultDate,isOwed?'lent':'owed');});}
 
 function initSavelyDebtFormWizard(modal){
  const form=modal&&modal.querySelector('#savelyDebtForm');
@@ -9513,10 +9514,29 @@ function renderSavingsTrend(){
  const aggregateEntry={name:'Total Savings',value:totalSavings,history:totalHistory.length?totalHistory:[{at:Date.now(),amount:totalSavings}],color:'#15966d'};
  // Default: one clean green total-savings line. When a Savings item is clicked, show only that bank's own balance history/diagonal line(s).
  const selectedItems=savingsTrendSelectedBank?allSavingsItems.filter(item=>String(item.name||'').trim()===savingsTrendSelectedBank || String(item.bankName||'').trim()===savingsTrendSelectedBank):[];
- const entriesFull=savingsTrendSelectedBank?selectedItems.map(item=>{
-  const history=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.parse(item.date)||Date.now(),amount:Number(item.amount)||0}]).filter(point=>point&&!point.liveMinute).map(point=>({at:Number(point.at)||Date.now(),amount:Math.max(0,Number(point.amount)||0)})).sort((a,b)=>a.at-b.at);
-  return {name:item.name||savingsTrendSelectedBank,value:Math.max(0,Number(item.amount)||0),history:history.length?history:[{at:Date.now(),amount:Math.max(0,Number(item.amount)||0)}],color:bankColor(item.bankName||item.name||savingsTrendSelectedBank)};
- }):(allSavingsItems.length?[aggregateEntry]:[]);
+ const entriesFull=savingsTrendSelectedBank?(()=>{
+  if(!selectedItems.length)return [];
+  // Merge every record of the selected bank (current + previously deleted) into ONE combined balance line,
+  // so a deleted/re-added bank no longer draws a second overlapping line that falls to zero.
+  const evs=[];
+  selectedItems.forEach((item,idx)=>{
+   const hist=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.parse(item.date)||Date.now(),amount:Number(item.amount)||0}]).filter(point=>point&&!point.liveMinute);
+   hist.forEach(point=>evs.push({at:Number(point.at)||Date.now(),key:idx,itemId:String(item.id),amount:Math.max(0,Number(point.amount)||0)}));
+  });
+  evs.sort((a,b)=>a.at-b.at);
+  const run=new Map();let prevTotal=0;const merged=[];
+  evs.forEach(e=>{
+   run.set(e.key,e.amount);
+   const total=[...run.values()].reduce((sum,v)=>sum+v,0);
+   const point={at:e.at,amount:total,bankName:savingsTrendSelectedBank,delta:total-prevTotal,previousAmount:prevTotal,itemAmount:total,itemId:e.itemId};
+   if(merged.length&&merged[merged.length-1].at===e.at){point.previousAmount=merged[merged.length-1].previousAmount;point.delta=total-point.previousAmount;merged[merged.length-1]=point;}
+   else merged.push(point);
+   prevTotal=total;
+  });
+  const value=selectedItems.reduce((sum,item)=>sum+(item.deleted?0:Math.max(0,Number(item.amount)||0)),0);
+  const first=selectedItems[0];
+  return [{name:savingsTrendSelectedBank,value,history:merged.length?merged:[{at:Date.now(),amount:value}],color:bankColor(first.bankName||first.name||savingsTrendSelectedBank)}];
+ })():(allSavingsItems.length?[aggregateEntry]:[]);
  // ---- Monthly graph: each month shows only its own records, starting from the balance carried over from the previous month. ----
  const MANILA_OFFSET=8*3600000;
  const monthKeyOf=ts=>{const d=new Date(ts+MANILA_OFFSET);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');};
