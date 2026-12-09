@@ -7132,9 +7132,11 @@ function selectDebtDate(iso){
  const picked=debtDateFromISO(iso);
  if(picked.getFullYear()!==debtCalendarCursor.getFullYear()||picked.getMonth()!==debtCalendarCursor.getMonth())debtCalendarCursor=new Date(picked.getFullYear(),picked.getMonth(),1);
  renderDebtCalendar();
- // Summary popup only opens when the selected date has payments/collections.
+ // Date with records -> summary popup. Empty date -> add form for that date
+ // (I owe / Owed to me tabs open their form directly; the All tab shows the two-option chooser first).
  const hasRecords=debtFilteredItems().some(item=>item.dueDate===iso);
  if(hasRecords)renderDebtDateDetails(true);
+ else openDebtForm(null,iso);
 }
 function renderDebtPage(){
  const root=document.getElementById('page-debt');if(!root)return;
