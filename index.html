@@ -7132,7 +7132,9 @@ function selectDebtDate(iso){
  const picked=debtDateFromISO(iso);
  if(picked.getFullYear()!==debtCalendarCursor.getFullYear()||picked.getMonth()!==debtCalendarCursor.getMonth())debtCalendarCursor=new Date(picked.getFullYear(),picked.getMonth(),1);
  renderDebtCalendar();
- // Date details popup removed: clicking a date only highlights it.
+ // Summary popup only opens when the selected date has payments/collections.
+ const hasRecords=debtFilteredItems().some(item=>item.dueDate===iso);
+ if(hasRecords)renderDebtDateDetails(true);
 }
 function renderDebtPage(){
  const root=document.getElementById('page-debt');if(!root)return;
@@ -7758,8 +7760,9 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
  if(id&&!current){toast('Debt record not found.');return;}
  if(!current&&!['owed','lent'].includes(directionChoice)){
   // The "I owe / Owed to me" chooser only appears on the All tab; other tabs open their own form directly.
-  // I owe / Owed to me / All tabs all open the form directly. On All it starts as "I owe" with a switch inside the form.
-  directionChoice=(debtDirectionFilter==='owed'||debtDirectionFilter==='lent')?debtDirectionFilter:'owed';
+  // The "I owe / Owed to me" chooser only appears on the All tab; other tabs open their own form directly.
+  if(debtDirectionFilter==='owed'||debtDirectionFilter==='lent')directionChoice=debtDirectionFilter;
+  else{openDebtSideChooser(defaultDate);return;}
  }
  const directionValue=current?current.direction:directionChoice;
  const isOwed=directionValue==='owed';
@@ -7771,7 +7774,7 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
  const typeOptions=`<option>Digital bank loan</option><option>MariLoan</option><option>MariCredit</option><option>MariCard Credit</option><option>Akulaku</option><option>Kredivo PH</option><option>Plentina</option><option>TendoPay</option><option>Cashalo</option><option>JuanHand</option><option>Skyro</option><option>Salmon Finance</option><option>ACOM</option><option>CashMart</option><option>MoneyCat</option><option>CashMe</option><option>GrabFinance</option><option>Bukas</option><option>Shopee SPayLater</option><option>Lazada LazPayLater</option><option>Atome</option><option>GLoan</option><option>GGives</option><option>GCredit</option><option>GCash GLoan / GGives</option><option>Maya Easy Credit</option><option>Maya Personal Loan</option><option>SLoan</option><option>BillEase</option><option>SLoan / Billease</option><option>Home Credit</option><option>Tala / online lending app</option><option>Credit card</option><option>Bank / salary loan</option><option>SSS / Pag-IBIG loan</option><option>Utility / subscription bill</option><option>Personal loan / money lent</option><option>Other</option>`;
  modal.innerHTML=`<div class="modal savely-debt-form-dialog" role="dialog" aria-modal="true" aria-labelledby="debtFormTitle" style="width:min(760px,100%);max-height:92vh;overflow:auto">
   <div class="panel-head savely-debt-form-header"><div><div class="savely-debt-kicker">DEBT SCHEDULE</div><h2 id="debtFormTitle">${formTitle}</h2><div class="panel-sub">${formSubtitle}</div></div><button type="button" class="btn btn-light" onclick="closeDebtForm()">✕ Close</button></div>
-  <div class="savely-debt-direction-banner ${isOwed?'is-owed':'is-lent'}"><span class="savely-debt-direction-icon">${isOwed?'↗':'↙'}</span><span>${isOwed?'I OWE · PAYMENT TO MAKE':'OWED TO ME · MONEY TO COLLECT'}</span>${!current&&debtDirectionFilter==='all'?`<button type="button" class="btn btn-light" data-debt-switch style="margin-left:auto;padding:6px 12px;font-size:12px">Switch to ${isOwed?'Owed to me':'I owe'}</button>`:''}</div>
+  <div class="savely-debt-direction-banner ${isOwed?'is-owed':'is-lent'}"><span class="savely-debt-direction-icon">${isOwed?'↗':'↙'}</span><span>${isOwed?'I OWE · PAYMENT TO MAKE':'OWED TO ME · MONEY TO COLLECT'}</span></div>
   <form id="savelyDebtForm">
    <div class="debt-form-grid">
     ${isOwed?`<div class="field full savely-debt-provider-section">
@@ -7825,7 +7828,6 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
   </form>
  </div>`;
  modal.addEventListener('click',e=>{if(e.target===modal)closeDebtForm();});
- {const sw=modal.querySelector('[data-debt-switch]');if(sw)sw.addEventListener('click',()=>{closeDebtForm();openDebtForm(null,defaultDate,isOwed?'lent':'owed');});}
 
 function initSavelyDebtFormWizard(modal){
  const form=modal&&modal.querySelector('#savelyDebtForm');
