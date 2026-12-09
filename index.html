@@ -5153,7 +5153,7 @@ html body.dark-theme .savely-confirm-icon{background:#3a1d24;color:#ff8d9b}
       <div id="overallTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div>
       <div class="footer-note">Lines are built from recorded balance history. Existing items without earlier history begin at their first recorded amount.</div>
       </div>
-      <div id="cashflowView"><div class="chart" id="chart"></div><div class="legend cf-legend" style="margin-top:13px"><span><i class="cf-dot cf-dot-save"></i>Savings · net monthly movement</span><span><i class="cf-dot cf-dot-debt"></i>Debt · payments due</span></div></div>
+      <div id="cashflowView"><div class="chart" id="chart"></div><div class="legend cf-legend" style="margin-top:13px"><span><i class="cf-dot cf-dot-save"></i>Savings · total at month end</span><span><i class="cf-dot cf-dot-debt"></i>Debt · payments due</span></div></div>
     </div>
     <div class="layout">
       <div class="panel"><div class="panel-head"><div><h2>Savings progress</h2><div class="panel-sub">Your main goal at a glance</div></div><button class="link-btn" onclick="showPage('goals')">View goals →</button></div><div id="mainGoal"></div></div>
@@ -5436,7 +5436,7 @@ html body.dark-theme .savely-confirm-icon{background:#3a1d24;color:#ff8d9b}
     <div class="cards" id="financialCategoryStats"></div>
         <div class="panel" id="savingsTrendPanel" style="margin-bottom:18px">
       <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><div class="savings-head-right" onclick="event.stopPropagation()"><span class="panel-sub" id="savingsTrendMeta">Savings only</span><div class="savings-month-bar" id="savingsTrendMonthBar"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)" hidden></select><div class="smp" id="savingsMonthPicker"></div><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button></div></div></div>
-      <div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div>
+      <div class="sv-slider" id="svSlider" data-slide="0"><div class="sv-track"><div class="sv-slide"><div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div></div><div class="sv-slide"><div class="sv-bar"><div class="sv-range"><button type="button" data-days="30" aria-pressed="true">30 araw</button><button type="button" data-days="180" aria-pressed="false">6 buwan</button><button type="button" data-days="365" aria-pressed="false">1 taon</button></div><label>Kung magbabawas ng ₱<input id="savForecastLess" type="number" min="0" inputmode="decimal" placeholder="0"></label></div><div id="savForecastWrap"><canvas role="img" aria-label="Predicted savings line graph"></canvas></div><div id="savForecastSummary"></div></div></div></div><div class="sv-tabs"><button type="button" aria-pressed="true">Actual</button><button type="button" aria-pressed="false">Prediction</button></div>
       <div class="panel-sub" id="savingsTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div><div id="savingsGraphAction" style="display:none;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-primary" id="viewSavingsGraphButton" onclick="toggleSavingsGraphView()">View full savings graph</button></div>
       <div class="footer-note">Updates when you add or edit savings. Balance changes are plotted as history, so decreases and increases appear as dips and rises.</div>
     </div>
@@ -9443,7 +9443,7 @@ function cashflowMonthlyCollected(year){
 }
 function cashflowMonthEndBalances(year){
  const now=Date.now(),out=new Array(12).fill(null);
- const items=(Array.isArray(data.savingsList)?data.savingsList:[]).filter(x=>x&&!x.isReceivable&&['Savings',''].includes(x.category||'Savings'));
+ const items=[...(Array.isArray(data.savingsList)?data.savingsList:[]),...(Array.isArray(data.deletedSavings)?data.deletedSavings:[])].filter(x=>x&&['Savings',''].includes(x.category||'Savings'));
  for(let m=0;m<12;m++){
   const end=new Date(year,m+1,1).getTime()-1;
   if(new Date(year,m,1).getTime()>now)continue;
@@ -9465,7 +9465,7 @@ function cashflowMonthlyDebt(year){
  });}catch(e){}
  return out.map(v=>Math.round(v*100)/100);
 }
-function cashflowSig(){return cashflowYear+'|'+cashflowMonthlyCollected(cashflowYear).join(',')+'|'+cashflowMonthlyDebt(cashflowYear).join(',');}
+function cashflowSig(){return cashflowYear+'|'+cashflowMonthEndBalances(cashflowYear).join(',')+'|'+cashflowMonthlyCollected(cashflowYear).join(',')+'|'+cashflowMonthlyDebt(cashflowYear).join(',');}
 var cashflowLastSig='';
 function renderCashflowChart(){
  const el=document.getElementById('chart');
@@ -9488,11 +9488,11 @@ function renderCashflowChart(){
    }
    if(changed){try{localStorage.setItem(FK,JSON.stringify(frozen));}catch(e){}}
   }
-  const max=Math.max(1,...save.map(v=>Math.max(0,v)),...debt);
+  const max=Math.max(1,...endBal.map(v=>v||0),...debt);
   const h=v=>v===0?3:Math.max(3,Math.abs(v)/max*96);
   el.innerHTML=names.map((label,i)=>{
    const m=cashflowYear+'-'+String(i+1).padStart(2,'0');
-   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" data-cf-label="${esc(label+' '+cashflowYear)}" data-cf-save="${save[i]}" data-cf-debt="${debt[i]}" data-cf-bal="${endBal[i]===null?'':endBal[i]}"><div class="cf-pair"><div class="cf-bar cf-bar-save" style="height:${h(Math.max(0,save[i]))}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
+   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" data-cf-label="${esc(label+' '+cashflowYear)}" data-cf-save="${save[i]}" data-cf-debt="${debt[i]}" data-cf-bal="${endBal[i]===null?'':endBal[i]}"><div class="cf-pair"><div class="cf-bar cf-bar-save" style="height:${h(endBal[i]||0)}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
   }).join('');
  }
  renderCashflowYearPicker();
@@ -9751,6 +9751,8 @@ function renderSavingsTrend(){
  meta.textContent=savingsTrendSelectedBank?`${savingsTrendSelectedBank} · individual bank balance history`:`Total Savings · combined balance history`;
  meta.textContent+=' · '+monthLabelShort;
  legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
+ window.savForecastStart=savingsTrendSelectedBank?(entriesFull[0]?entriesFull[0].value:0):(totalHistory.length?totalHistory[totalHistory.length-1].amount:totalSavings);
+ if(window.savelyDrawForecast)requestAnimationFrame(window.savelyDrawForecast);
  {
   const pIdx=monthKeys.indexOf(activeMonthKey);
   return savelyDrawModernTrend({canvas,legend,allSavingsItems,monthStart,monthEnd,prevStart:pIdx>0?monthStartOf(monthKeys[pIdx-1]):null,isCurrentMonth,nowTs,bankColor,height:SAV_H});
@@ -22249,6 +22251,115 @@ html body #cashflowView .chart{height:440px!important}
 @media(max-width:700px){html body #cashflowView .chart{height:340px!important}}
 @media(min-width:701px){html body #savingsTrendPanel .savings-head-right{margin-right:-13px}}
 </style>
+<style id="savely-forecast-slider">
+html body .savings-month-bar .smp-trigger{min-width:122px}
+.sv-slider{overflow:hidden;width:100%}
+.sv-track{display:flex;align-items:flex-start;transition:transform .35s ease}
+.sv-slide{flex:0 0 100%;min-width:0}
+.sv-slider[data-slide="1"] .sv-track{transform:translateX(-100%)}
+.sv-tabs{display:flex;justify-content:center;gap:6px;margin:10px 0 0}
+.sv-tabs button,.sv-range button{height:30px;padding:0 14px;border:1px solid var(--line,#e2e8f0);border-radius:999px;background:transparent;color:var(--muted,#64748b);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.sv-tabs button[aria-pressed="true"],.sv-range button[aria-pressed="true"]{background:#15966d;border-color:#15966d;color:#fff}
+.sv-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:12px;color:var(--muted,#64748b)}
+.sv-range{display:flex;gap:6px}
+.sv-bar input{width:130px;height:30px;padding:0 10px;margin-left:6px;border:1px solid var(--line,#e2e8f0);border-radius:8px;background:transparent;color:var(--text,#0f172a);font:inherit}
+#savForecastWrap{position:relative;height:370px;touch-action:pan-y}
+#savForecastWrap canvas{display:block;width:100%;height:100%}
+#savForecastSummary{font-size:13px;font-weight:700;color:var(--text,#0f172a);margin-top:8px}
+body[data-savely-figures="hidden"] #savForecastWrap,body[data-savely-figures="hidden"] #savForecastSummary{filter:blur(8px)}
+@media(prefers-reduced-motion:reduce){.sv-track{transition:none}}
+</style>
+<script id="savely-forecast-js">
+(function(){
+ let days=30,pts=[],box=null;
+ const $=id=>document.getElementById(id);
+ const money=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+ function project(){
+  const bank=typeof savingsTrendSelectedBank!=='undefined'?savingsTrendSelectedBank:null;
+  const start=Number(window.savForecastStart)||0;
+  const earners=(data.savingsList||[]).filter(x=>!bank||String(x.name||'').trim()===bank||String(x.bankName||'').trim()===bank)
+   .map(x=>({bal:Math.max(0,Number(x.amount)||0),rate:getTrackedDailyInterestRate(x)})).filter(x=>x.rate&&x.bal);
+  const less=Math.min(start,Math.max(0,Number($('savForecastLess').value)||0));
+  const keep=start?(start-less)/start:0;
+  let total=start-less,interest=0;
+  earners.forEach(e=>e.bal*=keep);
+  const out=[{total,interest}];
+  for(let d=1;d<=days;d++){
+   // same formula as the app's daily accrual: balance × rate ÷ 365, less 20% tax
+   earners.forEach(e=>{const i=e.bal*e.rate/100*.8/365;e.bal+=i;total+=i;interest+=i;});
+   out.push({total,interest});
+  }
+  return {out,less,start};
+ }
+ const dateAt=d=>new Date(Date.now()+d*864e5).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:days>180?'2-digit':undefined,timeZone:'Asia/Manila'});
+ function draw(hover=-1){
+  const wrap=$('savForecastWrap');if(!wrap||!wrap.clientWidth||typeof data==='undefined')return;
+  const cv=wrap.firstElementChild,w=wrap.clientWidth,h=wrap.clientHeight,r=devicePixelRatio||1;
+  cv.width=w*r;cv.height=h*r;
+  const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);
+  const {out,less,start}=project();pts=out;
+  const css=getComputedStyle(wrap),muted=css.getPropertyValue('--muted').trim()||'#64748b';
+  const color=less?'#dc2626':'#15966d';
+  const L=76,R=24,T=44,B=30,vals=out.map(p=>p.total).concat(start);
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  const pad=Math.max((hi-lo)*.12,hi*.002,1);lo=Math.max(0,lo-pad);hi+=pad;
+  const X=i=>L+(w-L-R)*i/days,Y=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));
+  box={L,R,w};
+  c.font='11px system-ui,sans-serif';c.textBaseline='middle';
+  for(let i=0;i<=4;i++){
+   const v=lo+(hi-lo)*i/4;
+   c.strokeStyle=muted;c.globalAlpha=.18;c.setLineDash([2,5]);c.beginPath();c.moveTo(L,Y(v));c.lineTo(w-R,Y(v));c.stroke();
+   c.globalAlpha=1;c.fillStyle=muted;c.textAlign='right';c.fillText('₱'+Math.round(v).toLocaleString('en-PH'),L-8,Y(v));
+  }
+  c.textAlign='center';
+  const n=w<500?3:6;
+  for(let i=0;i<=n;i++){const d=Math.round(days*i/n);c.textAlign=i===0?'left':i===n?'right':'center';c.fillText(d?dateAt(d):'Today',X(d),h-12);}
+  c.setLineDash([7,5]);c.lineWidth=3;c.strokeStyle=color;c.beginPath();
+  out.forEach((p,i)=>i?c.lineTo(X(i),Y(p.total)):c.moveTo(X(i),Y(p.total)));c.stroke();
+  if(less){c.strokeStyle=muted;c.lineWidth=1.5;c.beginPath();c.moveTo(X(0),Y(start));c.lineTo(w-R,Y(start));c.stroke();}
+  c.setLineDash([]);
+  const i=hover>=0?hover:days,p=out[i],x=X(i),y=Y(p.total);
+  c.fillStyle=color;c.beginPath();c.arc(X(0),Y(out[0].total),5,0,7);c.fill();c.beginPath();c.arc(x,y,6,0,7);c.fill();
+  const label=(i?dateAt(i):'Today')+' · '+money(p.total);
+  c.font='700 11px system-ui,sans-serif';const pw=c.measureText(label).width+18,px=Math.max(L,Math.min(w-R-pw,x-pw/2)),py=Math.max(4,y-34);
+  c.fillRect(px,py,pw,22);c.fillStyle='#fff';c.textAlign='left';c.fillText(label,px+9,py+11.5);
+  const end=out[days];
+  $('savForecastSummary').textContent=end.interest>0
+   ?`Prediction sa ${dateAt(days)}: ${money(end.total)} (+${money(end.interest)} interest, mga ${money(out[1].interest)} bawat araw)`+(less?` · bawas na ${money(less)}`:'')
+   :`Walang daily interest na ma-compute, kaya flat ang prediction: ${money(end.total)}`;
+ }
+ window.savelyDrawForecast=()=>draw();
+ function go(n){
+  const s=$('svSlider');s.dataset.slide=n;
+  [...s.querySelectorAll('.sv-slide')].forEach((el,i)=>el.inert=i!==n);
+  document.querySelectorAll('.sv-tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+  const tip=$('savForecastWrap');if(n===1&&tip)draw();
+ }
+ function init(){
+  const s=$('svSlider');if(!s)return;
+  document.querySelectorAll('.sv-tabs button').forEach((b,i)=>b.onclick=()=>go(i));
+  document.querySelectorAll('.sv-range button').forEach(b=>b.onclick=()=>{days=+b.dataset.days;document.querySelectorAll('.sv-range button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
+  $('savForecastLess').oninput=()=>draw();
+  const wrap=$('savForecastWrap');
+  wrap.addEventListener('pointermove',e=>{if(!box)return;const x=e.clientX-wrap.getBoundingClientRect().left;draw(Math.max(0,Math.min(days,Math.round((x-box.L)/(box.w-box.L-box.R)*days))));});
+  wrap.addEventListener('pointerleave',()=>draw());
+  // swipe / drag the graph left or right to switch slides
+  let from=null;
+  s.addEventListener('pointerdown',e=>{
+   if(e.target.closest('button,input,#savingsTrendScrollbar')){from=null;return;}
+   const v=$('savingsTrendCanvasWrap');
+   from={x:e.clientX,y:e.clientY,scroll:v.scrollWidth>v.clientWidth+2&&s.dataset.slide==='0'&&v.scrollLeft+v.clientWidth<v.scrollWidth-2};
+  },true);
+  const done=e=>{if(!from)return;const dx=e.clientX-from.x,dy=e.clientY-from.y;
+   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!from.scroll){go(dx<0?1:0);from=null;}};
+  s.addEventListener('pointermove',done,true);
+  s.addEventListener('pointerup',()=>from=null,true);
+  new ResizeObserver(()=>draw()).observe(wrap);
+  go(0);
+ }
+ init();
+})();
+</script>
 </body>
 </html>
 <style id="savely-metro-snapshot-monitor-v1">
