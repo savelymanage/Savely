@@ -9402,7 +9402,8 @@ function cashflowMonthlyNet(year){
   for(let i=1;i<graph.length;i++){
    const at=Number(graph[i].at)||0,o=Number(graph[i-1].amount)||0,n=Number(graph[i].amount)||0;
    if(Math.abs(n-o)<0.005)continue;
-   const dup=changes.some(h=>Math.abs((Number(h.at)||0)-at)<60000&&Math.abs((Number(h.oldAmount)||0)-o)<0.01&&Math.abs((Number(h.newAmount)||0)-n)<0.01);
+   const sameDay=x=>{const a=new Date(Number(x)),b=new Date(at);return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();};
+   const dup=changes.some(h=>sameDay(h.at))||changes.some(h=>Math.abs((Number(h.at)||0)-at)<60000&&Math.abs((Number(h.oldAmount)||0)-o)<0.01&&Math.abs((Number(h.newAmount)||0)-n)<0.01);
    if(!dup)add(at,n-o);
   }
  });}catch(e){}
@@ -9441,11 +9442,11 @@ function renderCashflowChart(){
    }
    if(changed){try{localStorage.setItem(FK,JSON.stringify(frozen));}catch(e){}}
   }
-  const max=Math.max(1,...save.map(Math.abs),...debt);
+  const max=Math.max(1,...save.map(v=>Math.max(0,v)),...debt);
   const h=v=>v===0?3:Math.max(3,Math.abs(v)/max*96);
   el.innerHTML=names.map((label,i)=>{
    const m=cashflowYear+'-'+String(i+1).padStart(2,'0');
-   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" title="${esc(label+' '+cashflowYear)} — Savings: ${peso(save[i])} · Debt due: ${peso(debt[i])}"><div class="cf-pair"><div class="cf-bar cf-bar-save${save[i]<0?' is-negative':''}" style="height:${h(save[i])}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
+   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" data-cf-label="${esc(label+' '+cashflowYear)}" data-cf-save="${save[i]}" data-cf-debt="${debt[i]}"><div class="cf-pair"><div class="cf-bar cf-bar-save${save[i]<0?' is-negative':''}" style="height:${h(Math.max(0,save[i]))}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
   }).join('');
  }
  renderCashflowYearPicker();
@@ -9461,6 +9462,30 @@ setInterval(()=>{
   if(sig!==cashflowLastSig)renderCashflowChart();
  }catch(e){}
 },1000);
+
+// Hover / tap tooltip for cash-flow bars (same look as the savings graph tooltip).
+(function(){
+ let tip=null,pinned=null;
+ function ensure(){if(tip)return tip;tip=document.createElement('div');tip.id='cashflowBarTooltip';tip.style.cssText='position:fixed;display:none;z-index:9999;pointer-events:none;box-sizing:border-box;width:max-content;min-width:190px;max-width:min(280px,calc(100vw - 16px));padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);box-shadow:0 10px 30px rgba(15,23,42,.18);font-family:inherit;font-size:12px;color:var(--text,#0f172a);line-height:1.5;';document.body.appendChild(tip);return tip;}
+ function show(el,x,y){
+  const sv=Number(el.dataset.cfSave)||0,db=Number(el.dataset.cfDebt)||0;
+  const col=sv>0?'#16a34a':sv<0?'#dc2626':'#64748b',word=sv>0?'Increased':sv<0?'Decreased':'No change';
+  const t=ensure();
+  t.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">Savings · net movement</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:'+col+'">'+(sv>0?'+':sv<0?'−':'')+peso(Math.abs(sv))+'</div><div style="border-top:1px solid var(--line);padding-top:7px"><div style="font-weight:800;color:'+col+';margin-bottom:5px">'+word+'</div><div style="font-weight:700">Debt due: '+peso(db)+'</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+esc(el.dataset.cfLabel||'')+'</div></div>';
+  t.style.display='block';
+  const r=t.getBoundingClientRect();
+  let left=x+16;if(left+r.width>innerWidth-8)left=x-r.width-16;left=Math.max(8,Math.min(innerWidth-r.width-8,left));
+  let top=y+16;if(top+r.height>innerHeight-8)top=y-r.height-16;top=Math.max(8,Math.min(innerHeight-r.height-8,top));
+  t.style.left=left+'px';t.style.top=top+'px';
+ }
+ function hide(){if(tip)tip.style.display='none';}
+ document.addEventListener('pointermove',e=>{
+  const m=e.target.closest&&e.target.closest('#chart .cf-month');
+  if(m)show(m,e.clientX,e.clientY);else hide();
+ },{passive:true});
+ document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('#chart .cf-month');if(m)show(m,e.clientX,e.clientY);else hide();},{passive:true});
+ document.addEventListener('scroll',hide,{passive:true,capture:true});
+})();
 function renderCashflowYearPicker(){
  const root=document.getElementById('cashflowYearPicker');if(!root)return;
  const years=cashflowYears();
@@ -9676,6 +9701,7 @@ function renderSavingsTrend(){
  meta.textContent+=' · '+monthLabelShort;
  legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
  const graphViewport=canvas.parentElement;
+ const prevScrollLeft=graphViewport.scrollLeft;
  // Keep the Y-axis labels in a sticky overlay so only the plotted history scrolls horizontally.
  let axisCanvas=document.getElementById('savingsTrendYAxis');
  if(!axisCanvas){
@@ -9881,7 +9907,38 @@ function renderSavingsTrend(){
   ctx.fillText(dateLabel,width-pad.r,height-pad.b+31);
  }
  // Keep the newest recorded points in view as the history grows.
- if(graphViewport && graphContentWidth>viewportWidth) graphViewport.scrollLeft=graphViewport.scrollWidth;
+ // Jump to the newest point only when the month / bank / amount of history changes. Never on a plain redraw (phone scroll fires resize).
+ {
+  const scrollKey=activeMonthKey+'|'+(savingsTrendSelectedBank||'')+'|'+graphContentWidth;
+  if(graphViewport.dataset.scrollKey!==scrollKey){graphViewport.dataset.scrollKey=scrollKey;graphViewport.scrollLeft=graphViewport.scrollWidth;}
+  else graphViewport.scrollLeft=prevScrollLeft;
+  savelySetupTrendScrollbar(graphViewport);
+ }
+}
+function savelySetupTrendScrollbar(vp){
+ let track=document.getElementById('savingsTrendScrollbar');
+ if(!track){
+  track=document.createElement('div');track.id='savingsTrendScrollbar';
+  track.innerHTML='<div class="sts-thumb"></div>';
+  vp.insertAdjacentElement('afterend',track);
+  const thumb=track.firstChild;
+  const ratio=()=>Math.max(0,vp.scrollWidth-vp.clientWidth);
+  let drag=null;
+  thumb.addEventListener('pointerdown',e=>{drag={x:e.clientX,left:vp.scrollLeft};thumb.setPointerCapture(e.pointerId);e.preventDefault();});
+  thumb.addEventListener('pointermove',e=>{if(!drag)return;const free=Math.max(1,track.clientWidth-thumb.offsetWidth);vp.scrollLeft=drag.left+(e.clientX-drag.x)/free*ratio();});
+  const end=()=>{drag=null;};thumb.addEventListener('pointerup',end);thumb.addEventListener('pointercancel',end);
+  track.addEventListener('pointerdown',e=>{if(e.target===thumb)return;const r=track.getBoundingClientRect();vp.scrollLeft=(e.clientX-r.left)/r.width*ratio();});
+  vp.addEventListener('scroll',()=>savelySyncTrendScrollbar(vp),{passive:true});
+ }
+ savelySyncTrendScrollbar(vp);
+}
+function savelySyncTrendScrollbar(vp){
+ const track=document.getElementById('savingsTrendScrollbar');if(!track)return;
+ const thumb=track.firstChild,over=vp.scrollWidth-vp.clientWidth;
+ if(over<=1){track.style.display='none';return;}
+ track.style.display='block';
+ const tw=track.clientWidth,w=Math.max(40,tw*vp.clientWidth/vp.scrollWidth);
+ thumb.style.width=w+'px';thumb.style.transform='translateX('+((tw-w)*vp.scrollLeft/over)+'px)';
 }
 let savingsTrendResizeQueued=false;
 (function(){
@@ -9932,8 +9989,14 @@ let savingsTrendResizeQueued=false;
 })();
 
 window.addEventListener('resize',()=>{if(activeFinancialCategory==='Overall')renderOverallTrend();});
+let savingsTrendLastViewportW=0;
 window.addEventListener('resize',()=>{
  if(savingsTrendResizeQueued)return;
+ // Phones fire resize while scrolling (address bar). Redraw only when the width really changed.
+ const vp=document.getElementById('savingsTrendCanvasWrap');
+ const w=vp?Math.round(vp.clientWidth):0;
+ if(w&&w===savingsTrendLastViewportW)return;
+ savingsTrendLastViewportW=w;
  savingsTrendResizeQueued=true;
  requestAnimationFrame(()=>{savingsTrendResizeQueued=false;renderSavingsTrend();});
 });
@@ -21925,6 +21988,43 @@ html body.dark-theme .savings-month-bar button,html body.dark-theme .savings-mon
 html body.dark-theme .savings-month-bar #savingsMonthNow,html body.dark-theme .trend-switch-btn[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
 html body.dark-theme #financialAddBackdrop > .modal{background:var(--panel)}
 </style>
+<style id="savely-hero-eye-v1">
+.savely-hero-eye{position:absolute!important;right:26px;top:50%;transform:translateY(-50%);z-index:4;width:50px;height:50px;padding:0;border:1px solid rgba(255,255,255,.38);border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.12);transition:background .18s,transform .18s}
+.savely-hero-eye:hover{background:rgba(255,255,255,.3);transform:translateY(-50%) scale(1.06)}
+.savely-hero-eye:focus-visible{outline:3px solid rgba(255,255,255,.55);outline-offset:2px}
+.savely-hero-eye svg{width:24px;height:24px;display:block}
+#stats .summary-carousel-slide .stat,#financialCategoryStats .savings-total-card{position:relative!important}
+@media(max-width:700px){.savely-hero-eye{right:14px;width:40px;height:40px}.savely-hero-eye svg{width:20px;height:20px}}
+</style>
+<script id="savely-hero-eye-v1">
+(function(){
+ const SEL='#stats .summary-carousel-slide .stat, #financialCategoryStats .savings-total-card';
+ function visible(){return document.body.getAttribute('data-savely-figures')!=='hidden';}
+ function paint(btn){
+  const v=visible();
+  btn.innerHTML=savelyEyeSvg(v);
+  btn.setAttribute('aria-label',v?'Hide figures':'Show figures');
+  btn.title=v?'Hide figures':'Show figures';
+ }
+ function inject(){
+  document.querySelectorAll(SEL).forEach(card=>{
+   let btn=card.querySelector(':scope > .savely-hero-eye');
+   if(!btn){
+    btn=document.createElement('button');btn.type='button';btn.className='savely-hero-eye';
+    btn.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(typeof toggleOverviewFigures==='function')toggleOverviewFigures();});
+    card.appendChild(btn);
+   }
+   const want=visible()?'v':'h';
+   if(btn.dataset.state!==want){btn.dataset.state=want;paint(btn);}
+  });
+ }
+ let q=false;
+ function queue(){if(q)return;q=true;requestAnimationFrame(()=>{q=false;try{inject();}catch(e){}});}
+ ['stats','financialCategoryStats'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(queue).observe(el,{childList:true,subtree:true});});
+ new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['data-savely-figures']});
+ queue();
+})();
+</script>
 </body>
 </html>
 <style id="savely-metro-snapshot-monitor-v1">
@@ -22693,6 +22793,29 @@ html body #topbarAddDebtButton {
 </style>
 
 
+<style id="savely-trend-scrollbar-fab-cashflow-v1">
+/* Savings graph: custom scrollbar starts after the peso-amount column */
+#savingsTrendCanvasWrap{scrollbar-width:none!important;-ms-overflow-style:none}
+#savingsTrendCanvasWrap::-webkit-scrollbar{display:none!important;height:0!important}
+#savingsTrendScrollbar{display:none;position:relative;height:8px;margin:6px 20px 0 76px;border-radius:99px;background:var(--line,#e8eef4);touch-action:none;cursor:pointer}
+#savingsTrendScrollbar .sts-thumb{position:absolute;left:0;top:0;height:100%;border-radius:99px;background:#b7c6d5;cursor:grab;will-change:transform}
+#savingsTrendScrollbar .sts-thumb:active{cursor:grabbing;background:#8fa3b8}
+/* Cash flow: pure green bars, hover tooltip */
+#cashflowView .cf-bar-save,#cashflowView .cf-bar-save.is-negative{background:#12a577!important}
+#cashflowView .cf-month:not(.is-current) .cf-bar-save{opacity:1}
+#cashflowView .cf-month{cursor:pointer}
+#cashflowView .cf-month:hover .cf-bar{filter:brightness(1.08)}
+/* Bigger floating action menu */
+#savelyMobileFabRoot .savely-mobile-fab-item{min-height:60px!important;gap:12px!important}
+#savelyMobileFabRoot .savely-mobile-fab-icon{width:58px!important;height:58px!important;flex:0 0 58px!important;font-size:26px!important}
+#savelyMobileFabRoot .savely-mobile-fab-label{font-size:15px!important;padding:10px 15px!important;border-radius:10px!important}
+#savelyMobileFabRoot #savelyMobileFabMenu{gap:14px!important}
+@media(max-width:760px){
+ #savelyMobileFabRoot .savely-mobile-fab-item{min-height:54px!important}
+ #savelyMobileFabRoot .savely-mobile-fab-icon{width:52px!important;height:52px!important;flex:0 0 52px!important;font-size:24px!important}
+ #savelyMobileFabRoot .savely-mobile-fab-label{font-size:14px!important;padding:9px 13px!important}
+}
+</style>
 <style id="savely-fab-larger-size-v5">
 /* Larger primary floating action button across desktop and mobile. */
 #savelyMobileFabRoot {
