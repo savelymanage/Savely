@@ -9409,6 +9409,52 @@ function cashflowMonthlyNet(year){
  });}catch(e){}
  return net.map(v=>Math.round(v*100)/100);
 }
+function cashflowMonthlyCollected(year){
+ // Total savings collected (money added) in each month. Money moved between your own banks is not "collected".
+ const col=new Array(12).fill(0);
+ try{(data.transactions||[]).forEach(t=>{
+  const d=String(t.date||'');if(d.slice(0,4)!==String(year))return;
+  const mi=parseInt(d.slice(5,7),10)-1;if(!(mi>=0&&mi<12))return;
+  if(t.type==='deposit'||t.type==='interest')col[mi]+=(+t.amount||0);
+ });}catch(e){}
+ try{[...(Array.isArray(data.savingsList)?data.savingsList:[]),...(Array.isArray(data.deletedSavings)?data.deletedSavings:[])].forEach(item=>{
+  if(!item||item.isReceivable||!['Savings',''].includes(item.category||'Savings'))return;
+  const changes=Array.isArray(item.changeHistory)?item.changeHistory:[];
+  const add=(at,delta)=>{
+   if(!at||!(delta>0.005))return;
+   const dt=new Date(Number(at));if(isNaN(dt)||dt.getFullYear()!==year)return;
+   col[dt.getMonth()]+=delta;
+  };
+  const sameDay=(x,y)=>{const a=new Date(Number(x)),b=new Date(Number(y));return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();};
+  changes.forEach(h=>{
+   if((h.type==='transfer_in'||h.type==='transfer_out')&&h.relatedItemId)return;
+   add(Number(h.at),(Number(h.newAmount)||0)-(Number(h.oldAmount)||0));
+  });
+  const graph=Array.isArray(item.graphHistory)?item.graphHistory:[];
+  if(graph.length&&Number(graph[0].amount)>0&&item.date&&sameDay(graph[0].at,Date.parse(item.date))&&!changes.some(h=>sameDay(h.at,graph[0].at)))add(Number(graph[0].at),Number(graph[0].amount));
+  for(let i=1;i<graph.length;i++){
+   const at=Number(graph[i].at)||0,o=Number(graph[i-1].amount)||0,n=Number(graph[i].amount)||0;
+   if(Math.abs(n-o)<0.005)continue;
+   if(changes.some(h=>sameDay(h.at,at)))continue;
+   add(at,n-o);
+  }
+ });}catch(e){}
+ return col.map(v=>Math.round(v*100)/100);
+}
+function cashflowMonthEndBalances(year){
+ const now=Date.now(),out=new Array(12).fill(null);
+ const items=(Array.isArray(data.savingsList)?data.savingsList:[]).filter(x=>x&&!x.isReceivable&&['Savings',''].includes(x.category||'Savings'));
+ for(let m=0;m<12;m++){
+  const end=new Date(year,m+1,1).getTime()-1;
+  if(new Date(year,m,1).getTime()>now)continue;
+  const cut=Math.min(end,now);
+  out[m]=items.reduce((sum,item)=>{
+   const h=(typeof savelyEffectiveGraphHistory==='function'?savelyEffectiveGraphHistory(item):(item.graphHistory||[])).filter(p=>p&&!p.liveMinute&&(Number(p.at)||0)<=cut).sort((a,b)=>a.at-b.at);
+   return sum+(h.length?Math.max(0,Number(h[h.length-1].amount)||0):0);
+  },0);
+ }
+ return out;
+}
 function cashflowMonthlyDebt(year){
  const out=new Array(12).fill(0);
  try{(Array.isArray(data.debtRecords)?data.debtRecords:[]).forEach(r=>{
@@ -9419,19 +9465,19 @@ function cashflowMonthlyDebt(year){
  });}catch(e){}
  return out.map(v=>Math.round(v*100)/100);
 }
-function cashflowSig(){return cashflowYear+'|'+cashflowMonthlyNet(cashflowYear).join(',')+'|'+cashflowMonthlyDebt(cashflowYear).join(',');}
+function cashflowSig(){return cashflowYear+'|'+cashflowMonthlyCollected(cashflowYear).join(',')+'|'+cashflowMonthlyDebt(cashflowYear).join(',');}
 var cashflowLastSig='';
 function renderCashflowChart(){
  const el=document.getElementById('chart');
  if(el&&typeof data!=='undefined'&&data){
   const now=new Date(),curKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   const names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const save=cashflowMonthlyNet(cashflowYear),debt=cashflowMonthlyDebt(cashflowYear);
+  const save=cashflowMonthlyCollected(cashflowYear),debt=cashflowMonthlyDebt(cashflowYear),endBal=cashflowMonthEndBalances(cashflowYear);
   cashflowLastSig=cashflowSig();
   // Past months are locked: their values are saved once and never change again.
   // Only the current month (and future months) stay live and move up/down when savings are edited.
   {
-   const FK='savely_cashflow_frozen_v1';let frozen={};
+   const FK='savely_cashflow_frozen_v2';let frozen={};
    try{frozen=JSON.parse(localStorage.getItem(FK)||'{}')||{};}catch(e){frozen={};}
    let changed=false;
    for(let i=0;i<12;i++){
@@ -9446,7 +9492,7 @@ function renderCashflowChart(){
   const h=v=>v===0?3:Math.max(3,Math.abs(v)/max*96);
   el.innerHTML=names.map((label,i)=>{
    const m=cashflowYear+'-'+String(i+1).padStart(2,'0');
-   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" data-cf-label="${esc(label+' '+cashflowYear)}" data-cf-save="${save[i]}" data-cf-debt="${debt[i]}"><div class="cf-pair"><div class="cf-bar cf-bar-save${save[i]<0?' is-negative':''}" style="height:${h(Math.max(0,save[i]))}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
+   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" data-cf-label="${esc(label+' '+cashflowYear)}" data-cf-save="${save[i]}" data-cf-debt="${debt[i]}" data-cf-bal="${endBal[i]===null?'':endBal[i]}"><div class="cf-pair"><div class="cf-bar cf-bar-save" style="height:${h(Math.max(0,save[i]))}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
   }).join('');
  }
  renderCashflowYearPicker();
@@ -9463,27 +9509,30 @@ setInterval(()=>{
  }catch(e){}
 },1000);
 
-// Hover / tap tooltip for cash-flow bars (same look as the savings graph tooltip).
+// Hover / tap tooltip for cash-flow bars: left half = savings collected, right half = debt due.
 (function(){
- let tip=null,pinned=null;
+ let tip=null;
  function ensure(){if(tip)return tip;tip=document.createElement('div');tip.id='cashflowBarTooltip';tip.style.cssText='position:fixed;display:none;z-index:9999;pointer-events:none;box-sizing:border-box;width:max-content;min-width:190px;max-width:min(280px,calc(100vw - 16px));padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);box-shadow:0 10px 30px rgba(15,23,42,.18);font-family:inherit;font-size:12px;color:var(--text,#0f172a);line-height:1.5;';document.body.appendChild(tip);return tip;}
- function show(el,x,y){
-  const sv=Number(el.dataset.cfSave)||0,db=Number(el.dataset.cfDebt)||0;
-  const col=sv>0?'#16a34a':sv<0?'#dc2626':'#64748b',word=sv>0?'Increased':sv<0?'Decreased':'No change';
-  const t=ensure();
-  t.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">Savings · net movement</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:'+col+'">'+(sv>0?'+':sv<0?'−':'')+peso(Math.abs(sv))+'</div><div style="border-top:1px solid var(--line);padding-top:7px"><div style="font-weight:800;color:'+col+';margin-bottom:5px">'+word+'</div><div style="font-weight:700">Debt due: '+peso(db)+'</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+esc(el.dataset.cfLabel||'')+'</div></div>';
+ function show(el,e){
+  const pair=el.querySelector('.cf-pair'),r0=(pair||el).getBoundingClientRect();
+  const isDebt=e.clientX>r0.left+r0.width/2;
+  const sv=Number(el.dataset.cfSave)||0,db=Number(el.dataset.cfDebt)||0,bal=el.dataset.cfBal;
+  const t=ensure(),label=esc(el.dataset.cfLabel||'');
+  if(isDebt){
+   t.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">Debt · payments due</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:#dc2626">'+peso(db)+'</div><div style="border-top:1px solid var(--line);padding-top:7px"><div style="font-weight:700">Utang this month</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+label+'</div></div>';
+  }else{
+   t.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">Savings collected</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:#16a34a">'+peso(sv)+'</div><div style="border-top:1px solid var(--line);padding-top:7px">'+(bal!==''&&bal!==undefined?'<div style="font-size:10px;color:var(--muted);margin-bottom:2px">Savings total at month end</div><div style="font-weight:700">'+peso(Number(bal)||0)+'</div>':'')+'<div style="font-size:11px;color:var(--muted);margin-top:4px">'+label+'</div></div>';
+  }
   t.style.display='block';
-  const r=t.getBoundingClientRect();
+  const r=t.getBoundingClientRect(),x=e.clientX,y=e.clientY;
   let left=x+16;if(left+r.width>innerWidth-8)left=x-r.width-16;left=Math.max(8,Math.min(innerWidth-r.width-8,left));
   let top=y+16;if(top+r.height>innerHeight-8)top=y-r.height-16;top=Math.max(8,Math.min(innerHeight-r.height-8,top));
   t.style.left=left+'px';t.style.top=top+'px';
  }
  function hide(){if(tip)tip.style.display='none';}
- document.addEventListener('pointermove',e=>{
-  const m=e.target.closest&&e.target.closest('#chart .cf-month');
-  if(m)show(m,e.clientX,e.clientY);else hide();
- },{passive:true});
- document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('#chart .cf-month');if(m)show(m,e.clientX,e.clientY);else hide();},{passive:true});
+ const onMove=e=>{const m=e.target.closest&&e.target.closest('#chart .cf-month');if(m)show(m,e);else hide();};
+ document.addEventListener('pointermove',onMove,{passive:true});
+ document.addEventListener('pointerdown',onMove,{passive:true});
  document.addEventListener('scroll',hide,{passive:true,capture:true});
 })();
 function renderCashflowYearPicker(){
@@ -9569,6 +9618,7 @@ function savingsTrendShiftMonth(step){
  savingsTrendSetMonth(next===savingsTrendCurrentMonthKey?'':next);
 }
 function renderSavingsTrend(){
+ const SAV_H=(window.innerWidth<700?420:470);
  updateSavingsGraphAction();
  const panel=document.getElementById('savingsTrendPanel');
  const canvas=document.getElementById('savingsTrendChart');
@@ -9717,18 +9767,18 @@ function renderSavingsTrend(){
  const historyPointCount=Math.max(1,...entries.map(e=>e.history.length+1));
  // Give the graph more room as history grows; only the plot canvas scrolls horizontally.
  const graphContentWidth=Math.max(viewportWidth,Math.min(12000,Math.round(180+Math.max(1,historyPointCount-1)*64)));
- graphViewport.style.setProperty('height','380px','important');
- graphViewport.style.setProperty('min-height','380px','important');
- graphViewport.style.setProperty('max-height','380px','important');
+ graphViewport.style.setProperty('height',(SAV_H+'px'),'important');
+ graphViewport.style.setProperty('min-height',(SAV_H+'px'),'important');
+ graphViewport.style.setProperty('max-height',(SAV_H+'px'),'important');
  graphViewport.style.setProperty('overflow-x','auto','important');
  graphViewport.style.setProperty('overflow-y','hidden','important');
  graphViewport.style.setProperty('position','relative','important');
  canvas.style.setProperty('width',graphContentWidth+'px','important');
  canvas.style.setProperty('min-width',graphContentWidth+'px','important');
  canvas.style.setProperty('max-width','none','important');
- canvas.style.setProperty('height','380px','important');
+ canvas.style.setProperty('height',(SAV_H+'px'),'important');
  const rect=canvas.getBoundingClientRect();
- const width=Math.max(320,Math.round(graphContentWidth)),height=380,dpr=Math.max(1,window.devicePixelRatio||1);
+ const width=Math.max(320,Math.round(graphContentWidth)),height=SAV_H,dpr=Math.max(1,window.devicePixelRatio||1);
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
  const css=getComputedStyle(document.body),textColor=css.getPropertyValue('--muted').trim()||'#64748b',lineColor=css.getPropertyValue('--line').trim()||'#e2e8f0';
  const pad={l:76,r:20,t:18,b:58},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
@@ -9961,7 +10011,9 @@ let savingsTrendResizeQueued=false;
   const root=document.getElementById('savingsMonthPicker');if(!root)return;
   const c=ctx();if(!c.active)return;
   const sel=document.getElementById('savingsMonthSelect');
-  const label=sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:c.active;
+  const FM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const aY=+c.active.slice(0,4),aM=+c.active.slice(5,7)-1,curY=c.cur?+c.cur.slice(0,4):aY;
+  const label=FM[aM]+(aY!==curY?' '+aY:'')+(c.active===c.cur?' (this month)':'');
   if(year===null)year=+c.active.slice(0,4);
   let body='';
   if(view==='year'){
@@ -21989,6 +22041,7 @@ html body.dark-theme .savings-month-bar #savingsMonthNow,html body.dark-theme .t
 html body.dark-theme #financialAddBackdrop > .modal{background:var(--panel)}
 </style>
 <style id="savely-hero-eye-v1">
+#savelyMobileHideFiguresAction{display:none!important}
 .savely-hero-eye{position:absolute!important;right:26px;top:50%;transform:translateY(-50%);z-index:4;width:50px;height:50px;padding:0;border:1px solid rgba(255,255,255,.38);border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.12);transition:background .18s,transform .18s}
 .savely-hero-eye:hover{background:rgba(255,255,255,.3);transform:translateY(-50%) scale(1.06)}
 .savely-hero-eye:focus-visible{outline:3px solid rgba(255,255,255,.55);outline-offset:2px}
