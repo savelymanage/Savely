@@ -4832,6 +4832,55 @@ html body.dark-theme #page-holidays .savely-year-picker-grid button[aria-current
 html body.dark-theme #page-holidays .holiday-filter-bar button,html body.dark-theme #page-holidays .holiday-tabs button{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
 html body.dark-theme .cf-legend{color:var(--muted)}
 </style>
+<style id="savely-debt-summary-split-v1">
+/* Due this month: split card */
+#page-debt .dcar-slide[data-tone="blue"]{align-items:stretch;gap:14px}
+#page-debt .dcar-month{font-size:12px;font-weight:700;opacity:.85;white-space:nowrap}
+#page-debt .dcar-split{display:grid;grid-template-columns:1fr 1fr;gap:0;width:100%;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.22)}
+#page-debt .dcar-half{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 22px;min-width:0}
+#page-debt .dcar-half-owe{background:linear-gradient(135deg,rgba(214,70,88,.55),rgba(214,70,88,.28))}
+#page-debt .dcar-half-lent{background:linear-gradient(135deg,rgba(14,150,108,.28),rgba(14,150,108,.55));border-left:1px solid rgba(255,255,255,.28)}
+#page-debt .dcar-half-label{font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.95}
+#page-debt .dcar-half .dcar-value{font-size:clamp(24px,3.4vw,34px)}
+#page-debt .dcar-half .dcar-foot{font-size:12px;padding:6px 12px}
+@media(max-width:600px){#page-debt .dcar-half{padding:14px}#page-debt .dcar-half .dcar-foot{font-size:10px;padding:5px 9px}}
+/* Calendar drag & drop */
+.debt-day-chip[draggable="true"]{cursor:grab}
+.debt-day-chip.is-dragging{opacity:.45;cursor:grabbing}
+.debt-day.drag-over{border-color:#0f966c!important;background:#e9f8f1!important;box-shadow:0 0 0 3px rgba(15,150,108,.22) inset}
+.debt-day:focus-visible{outline:3px solid rgba(12,151,111,.28);outline-offset:2px}
+html body.dark-theme .debt-day.drag-over{background:#14382e!important}
+/* Date popup */
+html body .debt-date-modal-shell{width:min(1120px,100%)!important;max-height:92vh!important}
+html body .debt-date-modal-head{padding:24px 28px 18px}
+html body .debt-date-modal-head h2{font-size:22px}
+html body .debt-date-modal-body{padding:20px 28px 12px}
+html body .debt-date-modal-footer{padding:16px 28px 22px}
+.ddm-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.ddm-summary.is-single{grid-template-columns:1fr}
+.ddm-stat{display:flex;flex-direction:column;gap:4px;padding:16px 20px;border-radius:16px;border:1px solid var(--line)}
+.ddm-stat-label{font-size:12px;font-weight:800}
+.ddm-stat strong{font-size:28px;line-height:1.15;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ddm-stat small{font-size:12px;color:var(--muted)}
+.ddm-stat-owe{background:#fdf0f1;border-color:#f4c9ce}.ddm-stat-owe .ddm-stat-label,.ddm-stat-owe strong{color:#c0394b}
+.ddm-stat-lent{background:#eaf8f1;border-color:#bfe6d3}.ddm-stat-lent .ddm-stat-label,.ddm-stat-lent strong{color:#0b7a56}
+.ddm-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.ddm-cols.is-single{grid-template-columns:1fr}
+.ddm-col{min-width:0}
+.ddm-col-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;padding-bottom:9px;border-bottom:2px solid var(--line)}
+.ddm-col-head h3{margin:0;font-size:14px;font-weight:850}
+.ddm-col-dot{width:10px;height:10px;border-radius:50%}
+.ddm-col-owe .ddm-col-dot{background:#d84a4a}.ddm-col-lent .ddm-col-dot{background:#12a577}
+.ddm-col-owe .ddm-col-head{border-bottom-color:#f4c9ce}.ddm-col-lent .ddm-col-head{border-bottom-color:#bfe6d3}
+.ddm-col-count{margin-left:auto;min-width:24px;padding:2px 8px;border-radius:999px;background:var(--soft,#f1f5f4);font-size:11px;font-weight:800;text-align:center}
+.ddm-col-list{display:grid;gap:10px}
+.ddm-col-list .debt-item-card{margin:0!important}
+.ddm-col-empty{padding:22px 14px;border:1px dashed var(--line);border-radius:14px;text-align:center;font-size:12px;color:var(--muted)}
+html body.dark-theme .ddm-stat-owe{background:#2a1a20;border-color:#5a2a33}html body.dark-theme .ddm-stat-owe .ddm-stat-label,html body.dark-theme .ddm-stat-owe strong{color:#ff8d9b}
+html body.dark-theme .ddm-stat-lent{background:#12261f;border-color:#235a47}html body.dark-theme .ddm-stat-lent .ddm-stat-label,html body.dark-theme .ddm-stat-lent strong{color:#5fd4ab}
+html body.dark-theme .ddm-col-owe .ddm-col-head{border-bottom-color:#5a2a33}html body.dark-theme .ddm-col-lent .ddm-col-head{border-bottom-color:#235a47}
+@media(max-width:860px){.ddm-cols{grid-template-columns:1fr}html body .debt-date-modal-head,html body .debt-date-modal-body,html body .debt-date-modal-footer{padding-left:16px;padding-right:16px}.ddm-stat strong{font-size:22px}}
+</style>
 </head>
 <body>
 
@@ -5222,9 +5271,12 @@ html body.dark-theme .cf-legend{color:var(--muted)}
         <div class="dcar-foot">Money to collect</div>
       </div>
       <div class="dcar-slide" data-tone="blue" role="group" aria-label="3 of 4" aria-hidden="true">
-        <div class="dcar-top"><span class="dcar-pill">Due this month</span></div>
-        <div class="dcar-value" id="debtDueMonthTotal">₱0.00</div>
-        <div class="dcar-foot">Unpaid scheduled amounts</div>
+        <div class="dcar-top"><span class="dcar-pill">Due this month</span><span class="dcar-month" id="debtDueMonthLabel"></span></div>
+        <div class="dcar-split">
+          <div class="dcar-half dcar-half-owe"><span class="dcar-half-label">I owe</span><div class="dcar-value" id="debtDueMonthOwe">₱0.00</div><div class="dcar-foot" id="debtDueMonthOweNote">Payments to make</div></div>
+          <div class="dcar-half dcar-half-lent"><span class="dcar-half-label">Owed to me</span><div class="dcar-value" id="debtDueMonthLent">₱0.00</div><div class="dcar-foot" id="debtDueMonthLentNote">Money to collect</div></div>
+        </div>
+        <span id="debtDueMonthTotal" hidden>₱0.00</span>
       </div>
       <div class="dcar-slide" data-tone="orange" role="group" aria-label="4 of 4" aria-hidden="true">
         <div class="dcar-top"><span class="dcar-pill">Overdue</span></div>
@@ -7028,12 +7080,20 @@ function renderDebtPage(){
  const owe=getOutstandingOwedTotal();
  const lent=records.filter(x=>x.direction==='lent'&&debtRemaining(x)>0.005).reduce((s,x)=>s+debtRemaining(x),0);
  const now=new Date(),month=debtLocalISO(new Date(now.getFullYear(),now.getMonth(),1)).slice(0,7);
- const dueMonth=records.filter(x=>String(x.dueDate||'').slice(0,7)===month&&debtRemaining(x)>0.005).reduce((s,x)=>s+debtRemaining(x),0);
+ const dueMonthItems=records.filter(x=>String(x.dueDate||'').slice(0,7)===month&&debtRemaining(x)>0.005);
+ const dueMonth=dueMonthItems.reduce((s,x)=>s+debtRemaining(x),0);
+ const dueOweItems=dueMonthItems.filter(x=>x.direction==='owed'),dueLentItems=dueMonthItems.filter(x=>x.direction==='lent');
+ const dueOwe=dueOweItems.reduce((s,x)=>s+debtRemaining(x),0),dueLent=dueLentItems.reduce((s,x)=>s+debtRemaining(x),0);
  const overdue=records.filter(x=>debtStatus(x)==='overdue');
  const byId=id=>document.getElementById(id);
  byId('debtOweTotal').textContent=peso(owe);
  byId('debtLentTotal').textContent=peso(lent);
  byId('debtDueMonthTotal').textContent=peso(dueMonth);
+ {const set=(id,v)=>{const el=byId(id);if(el)el.textContent=v;};
+  set('debtDueMonthOwe',peso(dueOwe));set('debtDueMonthLent',peso(dueLent));
+  set('debtDueMonthLabel',now.toLocaleDateString('en-PH',{month:'long',year:'numeric'}));
+  set('debtDueMonthOweNote',dueOweItems.length?`${dueOweItems.length} payment${dueOweItems.length===1?'':'s'} to make`:'No payments this month');
+  set('debtDueMonthLentNote',dueLentItems.length?`${dueLentItems.length} collection${dueLentItems.length===1?'':'s'} to receive`:'Nothing to collect this month');}
  byId('debtOverdueTotal').textContent=peso(overdue.reduce((s,x)=>s+debtRemaining(x),0));
  byId('debtOverdueCount').textContent=overdue.length?`${overdue.length} overdue record${overdue.length===1?'':'s'}`:'No overdue records';
  root.querySelectorAll('[data-debt-filter]').forEach(btn=>btn.classList.toggle('active',btn.dataset.debtFilter===debtDirectionFilter));
@@ -7060,12 +7120,55 @@ function renderDebtCalendar(){
   const chips=dayItems.slice(0,2).map(item=>{
    const st=debtStatus(item),prefix=item.direction==='owed'?'PAY':'COLLECT';
    const directionClass=item.direction==='lent'?'direction-lent':'direction-owed';
-   return `<span class="debt-day-chip ${st} ${directionClass}">${prefix} · ${esc(item.title||item.counterparty||'Debt')} · ${peso(debtRemaining(item))}</span>`;
+   return `<span class="debt-day-chip ${st} ${directionClass}" draggable="true" data-debt-drag="${esc(item.id)}" title="Drag to another date to reschedule">${prefix} · ${esc(item.title||item.counterparty||'Debt')} · ${peso(debtRemaining(item))}</span>`;
   }).join('');
   const more=dayItems.length>2?`<span class="debt-day-more">+${dayItems.length-2} more</span>`:'';
-  cells.push(`<button type="button" role="gridcell" class="debt-day${outside?' is-outside':''}${dayItems.length?' has-items':''}${dayItems.some(item=>item.direction==='owed')?' has-owed':''}${dayItems.some(item=>item.direction==='lent')?' has-lent':''}${iso===today?' is-today':''}${iso===debtSelectedDate?' is-selected':''}" onclick="selectDebtDate('${iso}')" aria-label="${new Date(y,m,d).toLocaleDateString('en-PH',{dateStyle:'full'})}, ${dayItems.length} debt records"><span class="debt-day-number"><span>${d}</span></span>${chips}${more}</button>`);
+  cells.push(`<div tabindex="0" data-date="${iso}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDebtDate('${iso}')}" role="gridcell" class="debt-day${outside?' is-outside':''}${dayItems.length?' has-items':''}${dayItems.some(item=>item.direction==='owed')?' has-owed':''}${dayItems.some(item=>item.direction==='lent')?' has-lent':''}${iso===today?' is-today':''}${iso===debtSelectedDate?' is-selected':''}" onclick="selectDebtDate('${iso}')" aria-label="${new Date(y,m,d).toLocaleDateString('en-PH',{dateStyle:'full'})}, ${dayItems.length} debt records"><span class="debt-day-number"><span>${d}</span></span>${chips}${more}</div>`);
  }
  grid.innerHTML=cells.join('');
+ debtBindCalendarDragDrop(grid);
+}
+var debtDragId=null;
+function debtBindCalendarDragDrop(grid){
+ if(!grid||grid.dataset.dndReady==='1')return;
+ grid.dataset.dndReady='1';
+ const clearOver=()=>grid.querySelectorAll('.debt-day.drag-over').forEach(c=>c.classList.remove('drag-over'));
+ grid.addEventListener('dragstart',e=>{
+  const chip=e.target.closest&&e.target.closest('[data-debt-drag]');if(!chip)return;
+  debtDragId=chip.dataset.debtDrag;
+  try{e.dataTransfer.setData('text/plain',debtDragId);e.dataTransfer.effectAllowed='move';}catch(err){}
+  setTimeout(()=>chip.classList.add('is-dragging'),0);
+ });
+ grid.addEventListener('dragend',()=>{debtDragId=null;clearOver();grid.querySelectorAll('.is-dragging').forEach(c=>c.classList.remove('is-dragging'));});
+ grid.addEventListener('dragover',e=>{
+  if(!debtDragId)return;
+  const cell=e.target.closest('.debt-day[data-date]');if(!cell)return;
+  e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(err){}
+  if(!cell.classList.contains('drag-over')){clearOver();cell.classList.add('drag-over');}
+ });
+ grid.addEventListener('dragleave',e=>{
+  const cell=e.target.closest('.debt-day[data-date]');
+  if(cell&&!cell.contains(e.relatedTarget))cell.classList.remove('drag-over');
+ });
+ grid.addEventListener('drop',e=>{
+  if(!debtDragId)return;
+  const cell=e.target.closest('.debt-day[data-date]');if(!cell)return;
+  e.preventDefault();
+  const id=debtDragId,iso=cell.dataset.date;
+  debtDragId=null;clearOver();
+  moveDebtRecordDate(id,iso);
+ });
+}
+function moveDebtRecordDate(id,iso){
+ const item=(data.debtRecords||[]).find(x=>String(x.id)===String(id));
+ if(!item||!iso||item.dueDate===iso)return;
+ if(debtRemaining(item)<=0.005){toast('Paid records cannot be rescheduled.');return;}
+ const before=item.dueDate;
+ item.dueDate=iso;
+ if(!saveDebtRecords()){item.dueDate=before;return;}
+ renderDebtPage();
+ try{render();}catch(e){}
+ toast(`Moved to ${debtDateFromISO(iso).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}.`);
 }
 function debtCard(item,surface='upcoming'){
  const st=debtStatus(item),isOwed=item.direction==='owed',directionLabel=isOwed?'I OWE':'OWED TO ME';
@@ -7160,7 +7263,21 @@ function renderDebtDateDetails(openModal=false){
    if(meta)meta.textContent='Your payment has been recorded.';
    body.innerHTML=debtInlinePaymentSuccessCard(debtInlinePaymentSuccess);
   }else{
-   body.innerHTML=items.length?items.map(item=>debtPaymentConfirmMatches(item,'date')?debtInlinePaymentConfirmCard(item,'date'):debtCard(item,'date')).join(''):'<div class="debt-empty">No payments or collections scheduled for this date.</div>';
+   const renderCards=list=>list.map(item=>debtPaymentConfirmMatches(item,'date')?debtInlinePaymentConfirmCard(item,'date'):debtCard(item,'date')).join('');
+   const oweItems=items.filter(i=>i.direction==='owed'),lentItems=items.filter(i=>i.direction==='lent');
+   const sum=list=>list.reduce((t,i)=>t+debtRemaining(i),0);
+   const showOwe=debtDirectionFilter!=='lent',showLent=debtDirectionFilter!=='owed';
+   const cnt=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+   if(!items.length){
+    body.innerHTML='<div class="debt-empty">No payments or collections scheduled for this date.</div>';
+   }else{
+    const summary=`<div class="ddm-summary${showOwe&&showLent?'':' is-single'}">
+     ${showOwe?`<div class="ddm-stat ddm-stat-owe"><span class="ddm-stat-label">I owe</span><strong>${peso(sum(oweItems))}</strong><small>${oweItems.length?cnt(oweItems.length,'payment')+' due':'Nothing to pay'}</small></div>`:''}
+     ${showLent?`<div class="ddm-stat ddm-stat-lent"><span class="ddm-stat-label">Owed to me</span><strong>${peso(sum(lentItems))}</strong><small>${lentItems.length?cnt(lentItems.length,'collection')+' to receive':'Nothing to collect'}</small></div>`:''}
+    </div>`;
+    const col=(cls,title,list,empty)=>`<section class="ddm-col ${cls}"><header class="ddm-col-head"><span class="ddm-col-dot"></span><h3>${title}</h3><span class="ddm-col-count">${list.length}</span></header><div class="ddm-col-list">${list.length?renderCards(list):`<div class="ddm-col-empty">${empty}</div>`}</div></section>`;
+    body.innerHTML=summary+`<div class="ddm-cols${showOwe&&showLent?'':' is-single'}">${showOwe?col('ddm-col-owe','I owe',oweItems,'No payments to make on this date.'):''}${showLent?col('ddm-col-lent','Owed to me',lentItems,'No money to collect on this date.'):''}</div>`;
+   }
   }
  }
 }
@@ -7666,11 +7783,11 @@ function initSavelyDebtFormWizard(modal){
   const bankNames=g=>(SAVELY_DEBT_PROVIDER_GROUPS[g]||[]).filter(p=>!/^Other/i.test(p.name));
   bankStepEl=document.createElement('div');
   bankStepEl.className='field full savely-debt-provider-section';
-  bankStepEl.innerHTML=`<div class="savely-debt-provider-heading"><div><label>Choose bank or digital bank</label><small>Select the bank or e-wallet used for this loan. You can skip this step.</small></div></div>
+  bankStepEl.innerHTML=`<div class="savely-debt-provider-heading"><div><label>Choose bank or digital bank</label><small>Select the bank or e-wallet the money comes from. The amount is deducted from its balance. Skip this if you lent cash.</small></div></div>
    <div class="savely-debt-provider-tabs" id="lentBankTabs" role="group" aria-label="Bank category">${bankGroups.map((g,i)=>`<button type="button" class="${i===0?'active':''}" data-lent-bank-group="${g}">${g}</button>`).join('')}</div>
    <div class="savely-debt-provider-grid" id="lentBankGrid" aria-label="Choose bank or digital bank"></div>
    <input type="hidden" id="debtLentBank" value="">
-   <div class="savely-debt-provider-help" id="lentBankHelp">Tap a bank again to clear your choice.</div>`;
+   <div class="savely-debt-provider-help" id="lentBankHelp">The Money lent entry stays in your Savings list until it is collected. Tap a bank again to clear your choice.</div>`;
   const hidden=bankStepEl.querySelector('#debtLentBank');
   const grid2=bankStepEl.querySelector('#lentBankGrid');
   const drawBanks=group=>{
@@ -7998,6 +8115,16 @@ function initSavelyDebtFormWizard(modal){
    created.push({id:uid(),seriesId,direction:dir,kind,title,counterparty,lentBank:lentBank||undefined,shopeeProducts:shopeeProducts.length?shopeeProducts:undefined,spaylaterProcessingFeeRate:autoPreset&&autoPreset.shopeeSpayLater?spaylaterProcessingFeeRate:undefined,spaylaterProcessingFee:autoPreset&&autoPreset.shopeeSpayLater?feePart:undefined,interestRate,interestBasis,interestAmount:interestPart,interestCharges:feePart,principalAmount:principalPart,ratePresetLabel:autoPreset?autoPreset.label:null,loanDisclosure:autoQuote&&autoQuote.isMariLoan?{creditFacilityAmount:principalTotal,processingFee:autoQuote.processingFee,documentaryStampTax:autoQuote.documentaryStampTax,amountReceived:autoQuote.amountReceived,monthlyAddOnRate:Number(autoPreset.rate),monthlyContractualRate:autoQuote.monthlyContractualRate,totalInterest:totalInterest,totalRepayment:Math.round(autoQuote.total*100)/100,termMonths:autoQuote.months,reference:'User-provided MariLoan computation statement'}:null,amount:part,remainingAmount:part,dueDate:date,frequency:repeat,installmentNumber:i+1,totalInstallments:count,status:'unpaid',payments:[],createdAt:Date.now()});
   }
   if(!Array.isArray(data.debtRecords))data.debtRecords=[];
+  let lentBankItem=null,lentBankBackup=null;
+  if(dir==='lent'&&lentBank){
+   lentBankItem=savelyFindFinancialBankItem(lentBank);
+   const totalOut=Math.round(created.reduce((sum,record)=>sum+Number(record.amount||0),0)*100)/100;
+   if(!lentBankItem){toast(`${lentBank} is not in your Savings yet. Add it first, or clear the bank selection.`);return;}
+   if(totalOut>(Number(lentBankItem.amount)||0)+0.000001){toast(`${lentBankItem.name} only has ${peso(lentBankItem.amount)}. Lower the amount or choose another bank.`);return;}
+   lentBankBackup=JSON.stringify(lentBankItem);
+   debtAppendFinancialHistory(lentBankItem,(Number(lentBankItem.amount)||0)-totalOut,{type:'transfer_out',label:'Money lent to another person',relatedItemName:counterparty||title,note:`Lent to ${counterparty||title}`});
+   created.forEach(record=>{record.lentBankItemId=lentBankItem.id;});
+  }
   let receivableItem=null;
   if(dir==='lent'){
    if(!Array.isArray(data.savingsList))data.savingsList=[];
@@ -8026,6 +8153,7 @@ function initSavelyDebtFormWizard(modal){
   if(!saveDebtRecords()){
    data.debtRecords.splice(-created.length,created.length);
    if(receivableItem)data.savingsList=data.savingsList.filter(entry=>String(entry.id)!==String(receivableItem.id));
+   if(lentBankItem&&lentBankBackup){const bi=data.savingsList.findIndex(x=>String(x.id)===String(lentBankItem.id));if(bi>=0)data.savingsList[bi]=JSON.parse(lentBankBackup);}
    return;
   }
   closeDebtForm();debtCalendarCursor=new Date(debtDateFromISO(dueDate).getFullYear(),debtDateFromISO(dueDate).getMonth(),1);debtSelectedDate=dueDate;if(dir==='lent')render();else renderDebtPage();
@@ -8151,6 +8279,11 @@ function deleteDebtRecord(id){
   if(remaining>0.005)debtAppendFinancialHistory(receivable,Math.max(0,(Number(receivable.amount)||0)-remaining),{
    type:'receivable_adjustment',label:'Linked debt record deleted',relatedItemId:item.id,relatedItemName:item.title
   });
+ }
+if(item.direction==='lent'&&item.lentBankItemId){
+  const bank=(data.savingsList||[]).find(x=>String(x.id)===String(item.lentBankItemId));
+  const back=debtRemaining(item);
+  if(bank&&back>0.005)debtAppendFinancialHistory(bank,(Number(bank.amount)||0)+back,{type:'transfer_in',label:'Lent money returned (record deleted)',relatedItemId:item.id,relatedItemName:item.title});
  }
  const idx=data.debtRecords.findIndex(x=>String(x.id)===String(id));
  data.debtRecords.splice(idx,1);
