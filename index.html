@@ -4881,6 +4881,67 @@ html body.dark-theme .ddm-stat-lent{background:#12261f;border-color:#235a47}html
 html body.dark-theme .ddm-col-owe .ddm-col-head{border-bottom-color:#5a2a33}html body.dark-theme .ddm-col-lent .ddm-col-head{border-bottom-color:#235a47}
 @media(max-width:860px){.ddm-cols{grid-template-columns:1fr}html body .debt-date-modal-head,html body .debt-date-modal-body,html body .debt-date-modal-footer{padding-left:16px;padding-right:16px}.ddm-stat strong{font-size:22px}}
 </style>
+<style id="savely-debt-popups-bigger-v1">
+/* ===== Bigger Add-debt form ===== */
+html body .savely-debt-form-dialog{width:min(1080px,calc(100vw - 36px))!important;max-width:1080px!important;max-height:94vh!important;padding:36px 44px 32px!important;border-radius:26px!important}
+html body .savely-debt-form-dialog .savely-debt-form-header h2{font-size:28px}
+html body .savely-debt-form-dialog .field label{font-size:12.5px}
+html body .savely-debt-form-dialog input:not([type="checkbox"]):not([type="radio"]),
+html body .savely-debt-form-dialog select{min-height:52px;font-size:14px;padding-left:16px;padding-right:16px}
+html body .savely-debt-form-dialog .savely-debt-wizard-top{padding:18px 20px;margin-bottom:20px}
+html body .savely-debt-form-dialog .savely-debt-wizard-heading strong{font-size:17px}
+html body .savely-debt-form-dialog .savely-debt-wizard-step-chip{padding:7px 12px}
+html body .savely-debt-form-dialog .savely-debt-wizard-step-chip small{font-size:11px}
+html body .savely-debt-form-dialog .debt-form-grid{gap:18px}
+html body .savely-debt-form-dialog .form-actions button{min-height:48px;padding:0 24px;font-size:14px}
+html body .savely-debt-form-dialog .savely-debt-provider-option{min-height:52px}
+/* ===== Bigger "What would you like to track?" ===== */
+html body #savelyDebtSideModal .debt-side-chooser-dialog{width:min(980px,calc(100vw - 36px))!important;max-width:980px!important;padding:40px 44px!important;border-radius:26px!important}
+html body #savelyDebtSideModal #debtSideTitle{font-size:28px}
+html body #savelyDebtSideModal .debt-side-choice-grid{gap:20px!important;margin-top:26px!important}
+html body #savelyDebtSideModal .debt-side-choice{min-height:230px!important;padding:28px!important;border-radius:20px!important}
+html body #savelyDebtSideModal .debt-side-choice>span:first-child{font-size:36px!important;margin-bottom:16px!important}
+html body #savelyDebtSideModal .debt-side-choice strong{font-size:22px!important;margin-bottom:8px!important}
+html body #savelyDebtSideModal .debt-side-choice>span:last-child{font-size:14px!important;line-height:1.55!important}
+@media(max-width:700px){html body .savely-debt-form-dialog{padding:22px 18px!important}html body #savelyDebtSideModal .debt-side-chooser-dialog{padding:24px 18px!important}html body #savelyDebtSideModal .debt-side-choice-grid{grid-template-columns:1fr!important}html body #savelyDebtSideModal .debt-side-choice{min-height:150px!important}}
+/* ===== Popups use the popup's own background (no green/pink tint) ===== */
+html body .savely-debt-direction-banner.is-owed,
+html body .savely-debt-direction-banner.is-lent{background:transparent!important;border-color:var(--line,#e2e8f0)!important}
+html body .savely-debt-direction-banner .savely-debt-direction-icon{background:var(--soft,#f1f5f4)!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-top{background:transparent!important;border-color:var(--line,#e2e8f0)!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-step-chip{background:transparent!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-step-chip.active{background:transparent!important;border-color:#128765!important}
+html body #savelyDebtSideModal #debtSideOwe{background:transparent!important}
+html body #savelyDebtSideModal #debtSideLent{background:transparent!important}
+html body #savelyDebtSideModal #debtSideOwe:hover{border-color:#e07b86!important}
+html body #savelyDebtSideModal #debtSideLent:hover{border-color:#12a577!important}
+html body .ddm-stat-owe,html body .ddm-stat-lent{background:transparent!important}
+html body.dark-theme .ddm-stat-owe,html body.dark-theme .ddm-stat-lent{background:transparent!important}
+</style>
+<style id="savely-visual-polish-v1">
+/* Savings growth chart container */
+#savingsTrendLegend>span{padding:6px 13px!important;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:650}
+#savingsTrendChart{border-radius:14px}
+/* Due this month: one gradient (red -> blue), no inner boxes */
+#page-debt .dcar-slide[data-tone="blue"]{background:linear-gradient(100deg,#c93e50 0%,#e2505f 26%,#a2509f 46%,#5a5fd0 62%,#3f68dc 80%,#6f93f2 100%)!important}
+#page-debt .dcar-split{border:0!important;border-radius:0!important;overflow:visible!important;background:none!important}
+#page-debt .dcar-half,#page-debt .dcar-half-owe,#page-debt .dcar-half-lent{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+#page-debt .dcar-half-lent{padding-left:28px!important}
+#page-debt .dcar-half-label{font-size:13px}
+@media(max-width:600px){#page-debt .dcar-half-lent{padding-left:14px!important}}
+</style>
+<style id="savely-confirm-modal-v1">
+.savely-confirm-dialog{width:min(460px,100%)!important;padding:34px 32px 28px!important;border-radius:24px!important;text-align:center}
+.savely-confirm-icon{width:58px;height:58px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;background:#fdecee;color:#d6394b}
+.savely-confirm-dialog h2{margin:0 0 10px;font-size:22px}
+.savely-confirm-dialog p{margin:0 0 24px;color:var(--muted);font-size:14px;line-height:1.55}
+.savely-confirm-dialog p strong{color:var(--text)}
+.savely-confirm-actions{display:flex;gap:12px}
+.savely-confirm-actions .btn{flex:1;min-height:48px;font-size:14px}
+.savely-confirm-danger{background:#d6394b!important;border-color:#d6394b!important;color:#fff!important;font-weight:800}
+.savely-confirm-danger:hover{background:#bf2e3f!important}
+html body.dark-theme .savely-confirm-icon{background:#3a1d24;color:#ff8d9b}
+</style>
 </head>
 <body>
 
@@ -7695,7 +7756,11 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
  ensureDebtReceivableLinks();
  const current=id?(data.debtRecords||[]).find(x=>String(x.id)===String(id)):null;
  if(id&&!current){toast('Debt record not found.');return;}
- if(!current&&!['owed','lent'].includes(directionChoice)){openDebtSideChooser(defaultDate);return;}
+ if(!current&&!['owed','lent'].includes(directionChoice)){
+  // The "I owe / Owed to me" chooser only appears on the All tab; other tabs open their own form directly.
+  if(debtDirectionFilter==='owed'||debtDirectionFilter==='lent')directionChoice=debtDirectionFilter;
+  else{openDebtSideChooser(defaultDate);return;}
+ }
  const directionValue=current?current.direction:directionChoice;
  const isOwed=directionValue==='owed';
  const modal=document.createElement('div');modal.id='savelyDebtFormModal';modal.className='modal-backdrop savely-debt-form-backdrop';
@@ -9289,7 +9354,7 @@ function cashflowMonthlyNet(year){
   net[mi]+=(t.type==='deposit'||t.type==='interest')?(+t.amount||0):-(+t.amount||0);
  });}catch(e){}
  // 2) Savings / Salary / Income balance changes (same history used by Recent activity)
- try{(Array.isArray(data.savingsList)?data.savingsList:[]).forEach(item=>{
+ try{[...(Array.isArray(data.savingsList)?data.savingsList:[]),...(Array.isArray(data.deletedSavings)?data.deletedSavings:[])].forEach(item=>{
   if(!item||item.isReceivable||!['Savings','Salary','Income',''].includes(item.category||'Savings'))return;
   const changes=Array.isArray(item.changeHistory)?item.changeHistory:[];
   const add=(at,delta)=>{
@@ -9414,7 +9479,8 @@ function renderSavingsTrend(){
   return {id:`goalalloc-${goal.id}-${encodeURIComponent(bankName)}`,name:`${goal.name||'Savings Goal'} · ${bankName}`,bankName,amount:Math.max(0,amount),isGoalAllocation:true,graphHistory:[{at:Date.parse(goal.updated||goal.created||todayISO())||Date.now(),amount:Math.max(0,amount)}]};
  }));
  const uniqueGoalGraphItems=goalGraphItems.filter(goalItem=>!savelyFindFinancialBankItem(goalItem.bankName));
- const allSavingsItems=[...realSavingsItems,...receivableSavingsItems,...uniqueGoalGraphItems];
+ const archivedSavingsItems=(Array.isArray(data.deletedSavings)?data.deletedSavings:[]).filter(x=>x&&(x.category||'Savings')==='Savings');
+ const allSavingsItems=[...realSavingsItems,...receivableSavingsItems,...uniqueGoalGraphItems,...archivedSavingsItems];
  // Money lent is still part of the user's savings/assets: include its receivable balance and collection history in the combined savings graph.
  // Include real Savings items, receivables, and bank allocations linked from Savings Goals.
  const items=allSavingsItems;
@@ -9618,7 +9684,7 @@ function renderSavingsTrend(){
  const yForAmount=value=>pad.t+plotH-((value-axisLow)/axisRange)*plotH;
  const fmt=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
  ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
- for(let j=0;j<=4;j++){const y=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();}
+ for(let j=0;j<=4;j++){const y=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);ctx.save();ctx.strokeStyle=lineColor;ctx.globalAlpha=j===4?1:.75;ctx.lineWidth=1;ctx.setLineDash(j===4?[]:[3,6]);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();ctx.restore();}
  // Render the peso labels on a separate sticky canvas, not on the scrolling chart canvas.
  const axisDpr=Math.max(1,window.devicePixelRatio||1),axisWidth=76;
  axisCanvas.style.height=height+'px';axisCanvas.width=Math.round(axisWidth*axisDpr);axisCanvas.height=Math.round(height*axisDpr);
@@ -9653,8 +9719,8 @@ function renderSavingsTrend(){
   for(let k=1;k<coords.length;k++){
    const from=coords[k-1],to=coords[k];
    // Default aggregate is green; focused bank view uses that bank's own brand color.
-   ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
-   ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
+   ctx.save();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor=color+'66';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
+   ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();ctx.restore();
    const x=to.x,y=to.y;
    savingsTrendHitTargets.push({x,y,amount:to.amount,bankName:entry.name});
    // Candlestick endpoint marker: classify the change from the previous point.
@@ -9668,14 +9734,26 @@ function renderSavingsTrend(){
    if(delta>0)candleColor=pct>=0.01?'#16a34a':'#eab308';
    else if(delta<0)candleColor=pct>=0.01?'#dc2626':'#f97316';
    // Larger, easier-to-see candlestick endpoint marker.
-   ctx.strokeStyle=candleColor;ctx.lineWidth=2.4;
-   ctx.beginPath();ctx.moveTo(x,y-11);ctx.lineTo(x,y+11);ctx.stroke();
-   ctx.fillStyle=candleColor;
-   const bodyH=Math.max(7,Math.min(16,Math.abs(y-from.y)||7));
-   ctx.fillRect(x-5,y-bodyH/2,10,bodyH);
+   const surfaceColor=getComputedStyle(document.body).getPropertyValue('--surface').trim()||'#fff';
+   ctx.save();
+   ctx.strokeStyle=candleColor;ctx.lineWidth=2;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(x,y-12);ctx.lineTo(x,y+12);ctx.stroke();
+   const bodyH=Math.max(8,Math.min(16,Math.abs(y-from.y)||8)),bw=10,br=3,bx=x-bw/2,by=y-bodyH/2;
+   ctx.beginPath();ctx.moveTo(bx+br,by);ctx.lineTo(bx+bw-br,by);ctx.quadraticCurveTo(bx+bw,by,bx+bw,by+br);ctx.lineTo(bx+bw,by+bodyH-br);ctx.quadraticCurveTo(bx+bw,by+bodyH,bx+bw-br,by+bodyH);ctx.lineTo(bx+br,by+bodyH);ctx.quadraticCurveTo(bx,by+bodyH,bx,by+bodyH-br);ctx.lineTo(bx,by+br);ctx.quadraticCurveTo(bx,by,bx+br,by);ctx.closePath();
+   ctx.fillStyle=candleColor;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=surfaceColor;ctx.stroke();
+   ctx.restore();
    savingsTrendHitTargets.push({x,y,bankName:String(to.bankName||baseBankName||entry.name).trim(),delta,previousAmount,amount:Number(to.itemAmount!==undefined?to.itemAmount:to.amount)||0,wholeSavingsBalance:Number(to.amount)||0,at:Number(to.at)||Date.now(),candle:true});
   }
-  const last=coords[coords.length-1];ctx.fillStyle=textColor;ctx.textAlign='right';ctx.fillText(entry.name.length>18?entry.name.slice(0,17)+'…':entry.name,Math.min(width-pad.r,last.x),height-pad.b+14);
+  const last=coords[coords.length-1];
+  if(entries.length<=2&&last&&Number.isFinite(last.y)){
+   const label=fmt(last.amount);ctx.save();ctx.font='700 11px system-ui,sans-serif';
+   const tw=ctx.measureText(label).width,pw=tw+18,ph=22;
+   let px=Math.max(pad.l+pw/2,Math.min(width-pad.r-pw/2,last.x)),py=last.y-30;if(py<pad.t+2)py=last.y+18;
+   ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=8;ctx.shadowOffsetY=2;ctx.fillStyle=color;
+   const rx=px-pw/2,ry=py,rr=11;ctx.beginPath();ctx.moveTo(rx+rr,ry);ctx.lineTo(rx+pw-rr,ry);ctx.quadraticCurveTo(rx+pw,ry,rx+pw,ry+rr);ctx.quadraticCurveTo(rx+pw,ry+ph,rx+pw-rr,ry+ph);ctx.lineTo(rx+rr,ry+ph);ctx.quadraticCurveTo(rx,ry+ph,rx,ry+rr);ctx.quadraticCurveTo(rx,ry,rx+rr,ry);ctx.closePath();ctx.fill();
+   ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,px,ry+ph/2+.5);ctx.restore();
+  }
+  ctx.fillStyle=textColor;ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(entry.name.length>18?entry.name.slice(0,17)+'…':entry.name,Math.min(width-pad.r,last.x),height-pad.b+14);
  });
  // Show exactly one timestamp at the right-most endpoint only; never above points or at the left/center.
  const timestampEntry=savingsTrendSelectedBank?entries.find(e=>String(e.name||'').trim()===String(savingsTrendSelectedBank).trim()):entries[0];
@@ -10023,7 +10101,7 @@ function renderSavingsList(){
  renderSavingsTrend();
  renderOverallTrend();
  const target=document.getElementById('savingsListTable');
- target.innerHTML=selected.length?`<table><thead><tr><th>Item / source</th><th>Date added</th><th class="financial-trend-col" aria-label="Balance trend"></th><th style="text-align:right">Amount</th>${activeFinancialCategory==='Savings'?'<th>Interest estimate</th>':''}<th></th></tr></thead><tbody>${selected.map(item=>`<tr data-financial-item-id="${esc(item.id)}" data-trend-bank="${esc(item.isGoalAllocation?item.name:(item.bankName||item.name))}" title="Click to focus this item on the graph" draggable="true" class="financial-draggable-row" style="cursor:pointer"><td><div class="tx-title" style="display:flex;align-items:center;min-width:180px">${financialBankLogo(item.bankName||item.name)}<span>${item.isGoalAllocation?`<span class="goal-linked-item">${esc(item.name)}</span><div class="footer-note">Linked from Savings Goals</div>`:esc(item.name)}</span></div></td><td>${fmtDate(item.date)}</td><td class="financial-trend-col" style="text-align:center;width:42px">${financialItemTrendIndicator(item)}</td><td style="text-align:right;font-weight:800;color:${item.category==='Debt'?'var(--red)':'var(--text)'}"><span style="display:inline-flex;align-items:center;justify-content:flex-end;gap:6px"><span class="savely-private-number">${item.category==='Debt'?'−':'+'}${peso(item.amount)}</span></span></td>${activeFinancialCategory==='Savings'?`<td>${item.isReceivable?'<span class="muted">Receivable · No bank interest</span>':(/^maya$/i.test(String(item.bankName||item.name||'').trim())||/maya savings/i.test(String(item.bankName||item.name||'')))?mayaInterestEstimate(item.amount,item.mayaBonusRate||3):(interestEstimate(item.amount,getInterestRate(item.bankName||item.name,item.category))||'<span class="muted">Rate unavailable</span>')}</td>`:''}<td style="text-align:right"><div class="savings-item-actions"><button type="button" class="savings-item-menu-button" aria-label="Savings item actions" aria-expanded="false" onclick="toggleSavingsItemMenu(event,'${esc(String(item.id))}')">⋯</button><div class="savings-item-menu" id="savings-item-menu-${esc(String(item.id))}">${item.isReceivable?savingsLinkedDebtMenuHTML(item):item.isGoalAllocation?`<button type="button" class="apply-savings-goal-action is-disabled" disabled aria-disabled="true" title="This bank is already linked to a savings goal">Apply to savings goal ✓</button><button type="button" onclick="closeSavingsItemMenus();openGoalAllocationInterest('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">View interest</button><button type="button" onclick="closeSavingsItemMenus();openGoalAllocationHistory('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">History</button><button type="button" onclick="closeSavingsItemMenus();editGoal('${esc(String(item.goalId))}')">Edit</button><button type="button" class="menu-delete" onclick="closeSavingsItemMenus();removeGoalBankAllocation('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">Delete</button>`:`${activeFinancialCategory==='Savings'?`<button type="button" class="apply-savings-goal-action" data-savings-item-id="${esc(String(item.id))}" onclick="event.preventDefault();event.stopPropagation();closeSavingsItemMenus();askAddSavingsToGoal(this.dataset.savingsItemId)">Apply to savings goal</button><button type="button" onclick="closeSavingsItemMenus();openSavingsTransfer('${esc(String(item.id))}')">Transfer</button>`:''}${activeFinancialCategory==='Savings'&&!/^(cash|coins?|coins?\s*\(.*\)|₱1 coin.*|1 coin.*)$/i.test(String(item.name||'').trim())?`<button type="button" onclick="closeSavingsItemMenus();openSavingsInterest('${esc(String(item.id))}')">View interest</button>`:''}<button type="button" onclick="closeSavingsItemMenus();openSavingsHistory('${esc(String(item.id))}')">History</button><button type="button" onclick="closeSavingsItemMenus();editFinancialItem('${esc(String(item.id))}')">Edit</button><button type="button" class="menu-delete" onclick="closeSavingsItemMenus();deleteSavingsItem('${esc(String(item.id))}')">Delete</button>`}</div></div></td></tr>`).join('')}</tbody></table><div class="between savely-items-updated-footer" style="margin-top:14px;justify-content:flex-end"><span style="color:var(--muted)">Last updated</span><strong id="savingsItemsLastUpdated" style="font-weight:700">${getSavingsItemsLastUpdatedLabel(selected)}</strong></div>`:`<div class="empty">No ${activeFinancialCategory.toLowerCase()} items yet. Click Add to create one.</div>`;
+ target.innerHTML=selected.length?`<table><thead><tr><th>Item / source</th><th>Date added</th><th class="financial-trend-col" aria-label="Balance trend"></th><th style="text-align:right">Amount</th>${activeFinancialCategory==='Savings'?'<th>Interest estimate</th>':''}<th></th></tr></thead><tbody>${selected.map(item=>`<tr data-financial-item-id="${esc(item.id)}" data-trend-bank="${esc(item.isGoalAllocation?item.name:(item.bankName||item.name))}" title="Click to focus this item on the graph" draggable="true" class="financial-draggable-row" style="cursor:pointer"><td><div class="tx-title" style="display:flex;align-items:center;min-width:180px">${financialBankLogo(item.bankName||item.name)}<span>${item.isGoalAllocation?`<span class="goal-linked-item">${esc(item.name)}</span><div class="footer-note">Linked from Savings Goals</div>`:esc(item.name)}</span></div></td><td>${fmtDate(item.date)}</td><td class="financial-trend-col" style="text-align:center;width:42px">${financialItemTrendIndicator(item)}</td><td style="text-align:right;font-weight:800;color:${item.category==='Debt'?'var(--red)':'var(--text)'}"><span style="display:inline-flex;align-items:center;justify-content:flex-end;gap:6px"><span class="savely-private-number">${item.category==='Debt'?'−':'+'}${peso(item.amount)}</span></span></td>${activeFinancialCategory==='Savings'?`<td>${item.isReceivable?'<span class="muted">Receivable · No bank interest</span>':(/^maya$/i.test(String(item.bankName||item.name||'').trim())||/maya savings/i.test(String(item.bankName||item.name||'')))?mayaInterestEstimate(item.amount,item.mayaBonusRate||3):(interestEstimate(item.amount,getInterestRate(item.bankName||item.name,item.category))||'<span class="muted">Rate unavailable</span>')}</td>`:''}<td style="text-align:right"><div class="savings-item-actions"><button type="button" class="savings-item-menu-button" aria-label="Savings item actions" aria-expanded="false" onclick="toggleSavingsItemMenu(event,'${esc(String(item.id))}')">⋯</button><div class="savings-item-menu" id="savings-item-menu-${esc(String(item.id))}">${item.isReceivable?savingsLinkedDebtMenuHTML(item):item.isGoalAllocation?`<button type="button" class="apply-savings-goal-action is-disabled" disabled aria-disabled="true" title="This bank is already linked to a savings goal">Apply to savings goal ✓</button><button type="button" onclick="closeSavingsItemMenus();openGoalAllocationHistory('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">History</button><button type="button" onclick="closeSavingsItemMenus();editGoal('${esc(String(item.goalId))}')">Edit</button><button type="button" class="menu-delete" onclick="closeSavingsItemMenus();removeGoalBankAllocation('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">Delete</button>`:`${activeFinancialCategory==='Savings'?`<button type="button" class="apply-savings-goal-action" data-savings-item-id="${esc(String(item.id))}" onclick="event.preventDefault();event.stopPropagation();closeSavingsItemMenus();askAddSavingsToGoal(this.dataset.savingsItemId)">Apply to savings goal</button><button type="button" onclick="closeSavingsItemMenus();openSavingsTransfer('${esc(String(item.id))}')">Transfer</button>`:''}<button type="button" onclick="closeSavingsItemMenus();openSavingsHistory('${esc(String(item.id))}')">History</button><button type="button" onclick="closeSavingsItemMenus();editFinancialItem('${esc(String(item.id))}')">Edit</button><button type="button" class="menu-delete" onclick="closeSavingsItemMenus();deleteSavingsItem('${esc(String(item.id))}')">Delete</button>`}</div></div></td></tr>`).join('')}</tbody></table><div class="between savely-items-updated-footer" style="margin-top:14px;padding:4px 96px 8px 0;gap:8px;justify-content:flex-end;font-size:13px"><span style="color:var(--muted)">Last updated</span><strong id="savingsItemsLastUpdated" style="font-weight:700">${getSavingsItemsLastUpdatedLabel(selected)}</strong></div>`:`<div class="empty">No ${activeFinancialCategory.toLowerCase()} items yet. Click Add to create one.</div>`;
  // Clicking a savings row focuses the growth graph on that bank; clicking it again restores all banks.
  const tbody=target.querySelector('tbody');
  if(tbody){
@@ -10534,7 +10612,7 @@ function openAllSavingsHistory(){
   content.innerHTML='<div class="empty">No savings history recorded yet.</div>';
  }else{
   rows.sort((a,b)=>b.at-a.at);
-  content.innerHTML='<div style="display:grid;gap:10px;max-height:58vh;overflow-y:auto;padding-right:4px">'+rows.map(h=>{
+  content.innerHTML='<div style="display:grid;gap:12px;max-height:68vh;overflow-y:auto;padding-right:6px">'+rows.map(h=>{
    const delta=h.newAmount-h.oldAmount,positive=delta>0,negative=delta<0;
    const color=positive?'var(--green)':negative?'var(--red)':'var(--muted)';
    const date=new Date(h.at||Date.now()).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});
@@ -10543,12 +10621,65 @@ function openAllSavingsHistory(){
    return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px"><div class="between" style="gap:12px"><div><div style="font-size:11px;font-weight:800;color:${h.type==='interest'?'var(--green)':'var(--muted)'};margin-bottom:6px">${label}</div><strong>${esc(h.bank)}</strong><div class="panel-sub" style="margin-top:5px">${date}</div></div><strong style="white-space:nowrap;color:${color}">${delta>0?'+':delta<0?'−':''}${peso(Math.abs(delta))}</strong></div><div class="panel-sub" style="margin-top:8px">${peso(h.oldAmount)} → ${peso(h.newAmount)}</div>${notification}</div>`;
   }).join('')+'</div>';
  }
- document.getElementById('savingsHistoryBackdrop').style.display='flex';
+ const _bd=document.getElementById('savingsHistoryBackdrop');const _md=_bd.querySelector('.modal');
+ if(_md){_md.style.maxWidth='920px';_md.style.maxHeight='92vh';_md.style.padding='28px';}
+ _bd.style.display='flex';
 }
 
-function closeSavingsHistory(){document.getElementById('savingsHistoryBackdrop').style.display='none';if(window.__savelyHistoryInterestTimer){clearInterval(window.__savelyHistoryInterestTimer);window.__savelyHistoryInterestTimer=null;}}
-function deleteSavingsItem(id){const item=(data.savingsList||[]).find(x=>String(x.id)===String(id));if(item&&item.isReceivable){toast('This receivable is linked to a Debt record. Manage it from the Debt page.');return;}data.savingsList=data.savingsList.filter(item=>item.id!==id);try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){}renderSavingsList();toast('Financial item removed.')}
-function clearSavingsList(){if(confirm('Clear every item from your savings?')){data.savingsList=[];try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){}renderSavingsList();toast('Financial list cleared.')}}
+function closeSavingsHistory(){const _hb=document.getElementById('savingsHistoryBackdrop');const _hm=_hb&&_hb.querySelector('.modal');if(_hm){_hm.style.maxWidth='620px';_hm.style.maxHeight='80vh';_hm.style.padding='';}document.getElementById('savingsHistoryBackdrop').style.display='none';if(window.__savelyHistoryInterestTimer){clearInterval(window.__savelyHistoryInterestTimer);window.__savelyHistoryInterestTimer=null;}}
+function savelyConfirmDelete(opts){
+ const old=document.getElementById('savelyConfirmModal');if(old)old.remove();
+ const modal=document.createElement('div');
+ modal.id='savelyConfirmModal';modal.className='modal-backdrop';
+ modal.style.cssText='display:flex;z-index:40000;align-items:center;justify-content:center;padding:18px';
+ modal.innerHTML=`<div class="modal savely-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="savelyConfirmTitle" aria-describedby="savelyConfirmMsg">
+  <div class="savely-confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></div>
+  <h2 id="savelyConfirmTitle">${esc(opts.title||'Delete this item?')}</h2>
+  <p id="savelyConfirmMsg">${opts.message||''}</p>
+  <div class="savely-confirm-actions"><button type="button" class="btn btn-secondary" data-confirm-cancel>${esc(opts.cancelLabel||'Cancel')}</button><button type="button" class="btn savely-confirm-danger" data-confirm-ok>${esc(opts.confirmLabel||'Delete')}</button></div>
+ </div>`;
+ const close=()=>{document.removeEventListener('keydown',onKey);modal.remove();};
+ const onKey=e=>{if(e.key==='Escape')close();};
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ modal.querySelector('[data-confirm-cancel]').addEventListener('click',close);
+ modal.querySelector('[data-confirm-ok]').addEventListener('click',()=>{close();try{opts.onConfirm&&opts.onConfirm();}catch(err){console.error(err);}});
+ document.addEventListener('keydown',onKey);
+ document.body.appendChild(modal);
+ modal.querySelector('[data-confirm-cancel]').focus();
+}
+function savelyArchiveSavingsItem(item){
+ if(!item)return;
+ if(!Array.isArray(data.deletedSavings))data.deletedSavings=[];
+ const now=Date.now(),amount=Math.max(0,Number(item.amount)||0);
+ const copy=JSON.parse(JSON.stringify(item));
+ const hist=Array.isArray(copy.graphHistory)&&copy.graphHistory.length?copy.graphHistory:[{at:Date.parse(copy.date)||now-1,amount}];
+ hist.push({at:now,amount:0});
+ copy.graphHistory=hist;
+ if(!Array.isArray(copy.changeHistory))copy.changeHistory=[];
+ copy.changeHistory.push({at:now,oldName:copy.name,newName:copy.name,oldAmount:amount,newAmount:0,type:'deleted',label:'Item deleted'});
+ copy.amount=0;copy.deleted=true;copy.deletedAt=now;
+ data.deletedSavings.push(copy);
+}
+function deleteSavingsItem(id){
+ const item=(data.savingsList||[]).find(x=>String(x.id)===String(id));
+ if(!item)return;
+ if(item.isReceivable){toast('This receivable is linked to a Debt record. Manage it from the Debt page.');return;}
+ const amt=Math.max(0,Number(item.amount)||0);
+ savelyConfirmDelete({
+  title:'Delete this item?',
+  message:`<strong>${esc(item.name||'This item')}</strong> (${peso(amt)}) will be removed from your Savings list. Its past records stay on the graph, and its balance will drop to ${peso(0)}.`,
+  confirmLabel:'Delete',
+  onConfirm:()=>{
+   const snapshot=JSON.stringify(data);
+   savelyArchiveSavingsItem(item);
+   data.savingsList=data.savingsList.filter(x=>String(x.id)!==String(id));
+   try{localStorage.setItem(STORE,JSON.stringify(data));}
+   catch(e){try{data=JSON.parse(snapshot);}catch(err){}toast('Could not delete. No changes were saved.');return;}
+   render();toast('Financial item removed.');
+  }
+ });
+}
+function clearSavingsList(){if(confirm('Clear every item from your savings?')){(data.savingsList||[]).forEach(savelyArchiveSavingsItem);data.savingsList=[];try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){}renderSavingsList();toast('Financial list cleared.')}}
 
 function renderRecurring(){let el=document.getElementById('recurringList');if(!data.recurring.length){el.innerHTML='<div class="empty">No recurring deposit schedules yet.</div>';return}el.innerHTML=data.recurring.map(r=>`<div class="account"><div class="account-icon">↻</div><div class="account-info"><strong>${peso(r.amount)} · ${esc(r.frequency)}</strong><small>${esc(r.name)} · Next: ${fmtDate(r.next)}</small></div><button class="delete-btn" onclick="deleteRecurring('${r.id}')">Delete</button></div>`).join('')}
 function openFinancialList(){showPage('financial-list') }
@@ -12785,8 +12916,6 @@ function closeDeleteItemsDialog(){
  if(backdrop){backdrop.style.display='none';backdrop.setAttribute('aria-hidden','true');}
 }
 function confirmDeleteAllSavingsItems(){
- const backdrop=document.getElementById('savelyDeleteItemsBackdrop');
- if(!backdrop)return;
  closeDeleteItemsDialog();
  data.savingsList=[];
  // Remove bank allocations linked from savings goals too, but keep every goal itself and its target/date/name.
@@ -12805,28 +12934,12 @@ function confirmDeleteAllSavingsItems(){
 function deleteAllSavingsItems(){
  const items=Array.isArray(data.savingsList)?data.savingsList:[];
  if(!items.length){if(typeof toast==='function')toast('There are no savings items to delete.');return;}
- let backdrop=document.getElementById('savelyDeleteItemsBackdrop');
- if(!backdrop){
-  backdrop=document.createElement('div');
-  backdrop.id='savelyDeleteItemsBackdrop';
-  backdrop.setAttribute('role','presentation');
-  backdrop.setAttribute('aria-hidden','true');
-  backdrop.innerHTML=`<section class="savely-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="savelyDeleteItemsTitle" aria-describedby="savelyDeleteItemsDescription">
-   <div class="savely-delete-icon" aria-hidden="true">🗑</div>
-   <h3 id="savelyDeleteItemsTitle">Delete all savings items?</h3>
-   <p class="savely-delete-copy" id="savelyDeleteItemsDescription">This will remove every item listed under <strong>Savings Items</strong> in your Savings, including banks, digital wallets, cash, and other entries.</p>
-   <div class="savely-delete-warning"><span aria-hidden="true">⚠️</span><span><strong>This action cannot be undone.</strong><br>Your Savings Goals, budgets, and account settings will remain untouched.</span></div>
-   <div class="savely-delete-actions"><button type="button" class="savely-cancel-delete" id="savelyCancelDeleteItems">Cancel</button><button type="button" class="savely-confirm-delete" id="savelyConfirmDeleteItems">Delete all items</button></div>
-  </section>`;
-  document.body.appendChild(backdrop);
-  backdrop.addEventListener('click',function(event){if(event.target===backdrop)closeDeleteItemsDialog();});
-  backdrop.querySelector('#savelyCancelDeleteItems').addEventListener('click',closeDeleteItemsDialog);
-  backdrop.querySelector('#savelyConfirmDeleteItems').addEventListener('click',confirmDeleteAllSavingsItems);
- }
- backdrop.style.display='flex';
- backdrop.setAttribute('aria-hidden','false');
- const cancel=backdrop.querySelector('#savelyCancelDeleteItems');
- if(cancel)cancel.focus({preventScroll:true});
+ savelyConfirmDelete({
+  title:'Delete all savings items?',
+  message:`Are you sure you want to delete all <strong>${items.length}</strong> savings item${items.length===1?'':'s'}? This removes every bank, wallet, cash and other entry in your Savings list.<br><br><strong>This action cannot be undone.</strong> Your Savings Goals, budgets, and account settings will remain untouched.`,
+  confirmLabel:'Yes, delete all',
+  onConfirm:confirmDeleteAllSavingsItems
+ });
 }
 </script>
 
