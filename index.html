@@ -7132,7 +7132,7 @@ function selectDebtDate(iso){
  const picked=debtDateFromISO(iso);
  if(picked.getFullYear()!==debtCalendarCursor.getFullYear()||picked.getMonth()!==debtCalendarCursor.getMonth())debtCalendarCursor=new Date(picked.getFullYear(),picked.getMonth(),1);
  renderDebtCalendar();
- renderDebtDateDetails(true);
+ // Date details popup removed: clicking a date only highlights it.
 }
 function renderDebtPage(){
  const root=document.getElementById('page-debt');if(!root)return;
@@ -9393,6 +9393,20 @@ function renderCashflowChart(){
   const names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const save=cashflowMonthlyNet(cashflowYear),debt=cashflowMonthlyDebt(cashflowYear);
   cashflowLastSig=cashflowSig();
+  // Past months are locked: their values are saved once and never change again.
+  // Only the current month (and future months) stay live and move up/down when savings are edited.
+  {
+   const FK='savely_cashflow_frozen_v1';let frozen={};
+   try{frozen=JSON.parse(localStorage.getItem(FK)||'{}')||{};}catch(e){frozen={};}
+   let changed=false;
+   for(let i=0;i<12;i++){
+    const mk=cashflowYear+'-'+String(i+1).padStart(2,'0');
+    if(mk>=curKey)continue;
+    if(frozen[mk]&&typeof frozen[mk].save==='number'){save[i]=frozen[mk].save;debt[i]=Number(frozen[mk].debt)||0;}
+    else{frozen[mk]={save:save[i],debt:debt[i]};changed=true;}
+   }
+   if(changed){try{localStorage.setItem(FK,JSON.stringify(frozen));}catch(e){}}
+  }
   const max=Math.max(1,...save.map(Math.abs),...debt);
   const h=v=>v===0?3:Math.max(3,Math.abs(v)/max*96);
   el.innerHTML=names.map((label,i)=>{
