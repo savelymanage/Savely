@@ -4761,6 +4761,31 @@ html body.expense-editor-active #page-expense-editor .expense-category-card > sp
  html body.expense-editor-active #page-expense-editor .expense-category-card{flex-basis:165px!important;width:165px!important;min-width:165px!important;max-width:165px!important}
 }
 </style>
+<style id="savely-month-year-picker-v1">
+#savingsMonthSelect{display:none!important}
+.savings-month-bar{position:relative}
+.smp{position:relative;display:inline-flex}
+.smp-trigger{min-width:190px;height:36px;padding:0 10px 0 14px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:var(--surface,#fff);color:var(--text,#0f172a);font:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.smp-trigger:hover,.smp-trigger[aria-expanded="true"]{border-color:var(--green,#0b9870)}
+.smp-trigger svg,.smp-foot button svg,.smp-back svg{width:16px;height:16px;display:block}
+.smp-trigger svg{transition:transform .18s;color:#64748b}
+.smp-trigger[aria-expanded="true"] svg{transform:rotate(180deg)}
+.smp-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:262px;padding:12px;border:1px solid var(--line,#dfe8ef);border-radius:14px;background:var(--surface,#fff);box-shadow:0 16px 38px rgba(20,40,60,.18)}
+.smp-pop[hidden]{display:none!important}
+.smp-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.smp-back{height:30px;padding:0 10px 0 6px;border:1px solid var(--line,#e1e9ef);border-radius:8px;background:transparent;color:var(--green,#167b5c);font:inherit;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.smp-title{font-size:12px;font-weight:800;color:var(--muted,#718096)}
+.smp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.smp-grid button{min-height:38px;border:1px solid var(--line,#e5edf2);border-radius:9px;background:var(--soft,#f8fbfa);color:var(--text,#234235);font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.smp-grid button:hover:not(:disabled){border-color:#0b9870;background:#e9f8f1;color:#087a55}
+.smp-grid button:disabled{opacity:.35;cursor:not-allowed}
+.smp-grid button[aria-current="true"]{background:#078b64;border-color:#078b64;color:#fff}
+.smp-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid var(--line,#edf1f4)}
+.smp-foot button{width:34px;height:34px;padding:0;border:1px solid var(--line,#e1e9ef);border-radius:8px;background:transparent;color:var(--green,#167b5c);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.smp-foot button:disabled{opacity:.35;cursor:not-allowed}
+.smp-count{font-size:10px;font-weight:700;color:var(--muted,#718096)}
+@media(max-width:560px){.smp-pop{width:230px;left:0;right:auto}.smp-trigger{min-width:160px}}
+</style>
 <style id="savely-cashflow-year-picker-v1">
 .cf-year-picker{position:relative;display:inline-flex;align-items:center}
 .cf-year-picker[hidden]{display:none!important}
@@ -5410,7 +5435,7 @@ html body.dark-theme .savely-confirm-icon{background:#3a1d24;color:#ff8d9b}
   <section class="page" id="page-financial-list">
     <div class="cards" id="financialCategoryStats"></div>
         <div class="panel" id="savingsTrendPanel" style="margin-bottom:18px">
-      <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><div class="savings-head-right" onclick="event.stopPropagation()"><span class="panel-sub" id="savingsTrendMeta">Savings only</span><div class="savings-month-bar" id="savingsTrendMonthBar"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)"></select><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button></div></div></div>
+      <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><div class="savings-head-right" onclick="event.stopPropagation()"><span class="panel-sub" id="savingsTrendMeta">Savings only</span><div class="savings-month-bar" id="savingsTrendMonthBar"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)" hidden></select><div class="smp" id="savingsMonthPicker"></div><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button></div></div></div>
       <div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div>
       <div class="panel-sub" id="savingsTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div><div id="savingsGraphAction" style="display:none;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-primary" id="viewSavingsGraphButton" onclick="toggleSavingsGraphView()">View full savings graph</button></div>
       <div class="footer-note">Updates when you add or edit savings. Balance changes are plotted as history, so decreases and increases appear as dips and rises.</div>
@@ -5762,11 +5787,16 @@ function accrueRealtimeInterest(){
   // to actual 24-hour accrual events, never to the live seconds counter.
   if(Array.isArray(item.graphHistory)){
    const seen=new Map();
+   let evIdx=0;
    for(const point of item.graphHistory){
     if(!point)continue;
+    // Only automatic samples (live-minute / daily interest) collapse to one per day.
+    // Real events (transfers, edits, deposits) are always kept so totals stay consistent.
+    const isAuto=!!(point.liveMinute||point.dailyInterestDate);
     const day=interestLocalDate(Number(point.at)||now);
-    const old=seen.get(day);
-    if(!old || (Number(point.at)||0)>(Number(old.at)||0))seen.set(day,point);
+    const key=isAuto?'auto|'+day:'ev|'+(evIdx++)+'|'+(Number(point.at)||0);
+    const old=seen.get(key);
+    if(!old || (Number(point.at)||0)>(Number(old.at)||0))seen.set(key,point);
    }
    const cleaned=[...seen.values()].sort((a,b)=>(Number(a.at)||0)-(Number(b.at)||0));
    if(cleaned.length!==item.graphHistory.length || cleaned.some((point,i)=>point!==item.graphHistory[i])){
@@ -5811,7 +5841,7 @@ function accrueRealtimeInterest(){
      });
      item.amount=Math.max(0,Number(item.amount)||0)+dailyInterest;interestPosted=true;
      if(!Array.isArray(item.graphHistory))item.graphHistory=[];
-     const existing=item.graphHistory.find(point=>interestLocalDate(Number(point.at)||now)===day);
+     const existing=item.graphHistory.find(point=>point&&(point.dailyInterestDate===day||point.liveMinute)&&interestLocalDate(Number(point.at)||now)===day);
      if(existing){existing.at=dayEnd-1;existing.amount=item.amount;delete existing.liveMinute;}
      else item.graphHistory.push({at:dayEnd-1,amount:item.amount,dailyInterestDate:day});
      t.dayStartBalance=item.amount;
@@ -9476,6 +9506,36 @@ function toggleOverallCashflow(){
  if(showCash){cashflowYearPickerOpen=false;try{renderCashflowChart()}catch(e){console.error(e)}}
  if(!showCash){try{renderOverallTrend()}catch(e){console.error(e)}}
 }
+function savelyEffectiveGraphHistory(item){
+ const base=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.parse(item.date)||Date.now(),amount:Number(item.amount)||0}]).filter(Boolean).map(p=>({...p}));
+ // Older versions could drop or move transfer/edit points. Rebuild them from the change log.
+ (Array.isArray(item.changeHistory)?item.changeHistory:[]).forEach(h=>{
+  if(!h||h.type==='interest')return;
+  const at=Number(h.at),amt=Number(h.newAmount);
+  if(!Number.isFinite(at)||!Number.isFinite(amt))return;
+  if(base.some(p=>Math.abs((Number(p.at)||0)-at)<=2000))return;
+  base.push({at,amount:Math.max(0,amt),repaired:true});
+ });
+ return base;
+}
+function savelySmoothTo(c,pts){
+ // Monotone cubic curve: smooth like a modern chart but never overshoots above/below real balances.
+ const n=pts.length;if(n<2)return;
+ if(n===2){c.lineTo(pts[1].x,pts[1].y);return;}
+ const dx=[],m=[],t=new Array(n);
+ for(let i=0;i<n-1;i++){dx[i]=(pts[i+1].x-pts[i].x)||1e-6;m[i]=(pts[i+1].y-pts[i].y)/dx[i];}
+ t[0]=m[0];t[n-1]=m[n-2];
+ for(let i=1;i<n-1;i++)t[i]=(m[i-1]*m[i]<=0)?0:(m[i-1]+m[i])/2;
+ for(let i=0;i<n-1;i++){
+  if(m[i]===0){t[i]=0;t[i+1]=0;continue;}
+  const a=t[i]/m[i],b=t[i+1]/m[i],q=a*a+b*b;
+  if(q>9){const k=3/Math.sqrt(q);t[i]=k*a*m[i];t[i+1]=k*b*m[i];}
+ }
+ for(let i=0;i<n-1;i++){
+  const h=dx[i]/3;
+  c.bezierCurveTo(pts[i].x+h,pts[i].y+t[i]*h,pts[i+1].x-h,pts[i+1].y-t[i+1]*h,pts[i+1].x,pts[i+1].y);
+ }
+}
 function savingsTrendSetMonth(key){savingsTrendMonth=key?String(key):null;savingsTrendZoom=1;savingsTrendPan=0;savingsTrendSelectedAmount=null;savingsTrendSelectedAt=null;renderSavingsTrend();}
 function savingsTrendShiftMonth(step){
  const keys=savingsTrendMonthKeys,cur=savingsTrendMonth||savingsTrendCurrentMonthKey;
@@ -9514,7 +9574,7 @@ function renderSavingsTrend(){
  // Minute-by-minute MariBank live estimates are deliberately excluded from the graph.
  const events=[];
  allSavingsItems.forEach(item=>{
-  const history=Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.parse(item.date)||Date.now(),amount:Number(item.amount)||0}];
+  const history=savelyEffectiveGraphHistory(item);
   history.forEach(point=>{
    if(!point || (/mari\s?bank/i.test(item.name||'') && point.liveMinute))return;
    events.push({at:Number(point.at)||Date.now(),itemId:String(item.id),bankName:String(item.bankName||item.name||'Savings').trim(),amount:Math.max(0,Number(point.amount)||0)});
@@ -9523,11 +9583,19 @@ function renderSavingsTrend(){
  events.sort((a,b)=>a.at-b.at);
  const runningBalances=new Map();
  const totalHistory=[];
- events.forEach(event=>{
-  const previousItemBalance=runningBalances.has(event.itemId)?runningBalances.get(event.itemId):0;
-  runningBalances.set(event.itemId,event.amount);
-  totalHistory.push({at:event.at,amount:[...runningBalances.values()].reduce((sum,value)=>sum+value,0),bankName:event.bankName,delta:event.amount-previousItemBalance,previousAmount:previousItemBalance,itemAmount:event.amount,itemId:event.itemId});
- });
+ for(let gi=0;gi<events.length;){
+  let gj=gi;while(gj<events.length&&events[gj].at===events[gi].at)gj++;
+  const group=events.slice(gi,gj),applied=[];
+  // Apply every balance change that happened at the same moment (e.g. both sides of a transfer) BEFORE totalling.
+  group.forEach(event=>{
+   const previousItemBalance=runningBalances.has(event.itemId)?runningBalances.get(event.itemId):0;
+   runningBalances.set(event.itemId,event.amount);
+   applied.push({event,previousItemBalance});
+  });
+  const groupTotal=[...runningBalances.values()].reduce((sum,value)=>sum+value,0);
+  applied.forEach(({event,previousItemBalance})=>totalHistory.push({at:event.at,amount:groupTotal,bankName:event.bankName,delta:event.amount-previousItemBalance,previousAmount:previousItemBalance,itemAmount:event.amount,itemId:event.itemId}));
+  gi=gj;
+ }
  const totalSavings=allSavingsItems.reduce((sum,item)=>sum+Math.max(0,Number(item.amount)||0),0);
  const aggregateEntry={name:'Total Savings',value:totalSavings,history:totalHistory.length?totalHistory:[{at:Date.now(),amount:totalSavings}],color:'#15966d'};
  // Default: one clean green total-savings line. When a Savings item is clicked, show only that bank's own balance history/diagonal line(s).
@@ -9538,7 +9606,7 @@ function renderSavingsTrend(){
   // so a deleted/re-added bank no longer draws a second overlapping line that falls to zero.
   const evs=[];
   selectedItems.forEach((item,idx)=>{
-   const hist=(Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.parse(item.date)||Date.now(),amount:Number(item.amount)||0}]).filter(point=>point&&!point.liveMinute);
+   const hist=savelyEffectiveGraphHistory(item).filter(point=>point&&!point.liveMinute);
    hist.forEach(point=>evs.push({at:Number(point.at)||Date.now(),key:idx,itemId:String(item.id),amount:Math.max(0,Number(point.amount)||0)}));
   });
   evs.sort((a,b)=>a.at-b.at);
@@ -9571,7 +9639,7 @@ function renderSavingsTrend(){
  const isCurrentMonth=activeMonthKey===currentMonthKey;
  const monthStart=monthStartOf(activeMonthKey),monthEnd=monthStartOf(nextMonthKey(activeMonthKey));
  savingsTrendMonthKeys=monthKeys;savingsTrendCurrentMonthKey=currentMonthKey;
- const monthSlice=hist=>{
+ const monthSlice=(hist,monthStart=monthStartOf(activeMonthKey),monthEnd=monthStartOf(nextMonthKey(activeMonthKey)),isCurrentMonth=activeMonthKey===currentMonthKey)=>{
   const sorted=hist.filter(Boolean).slice().sort((a,b)=>a.at-b.at);
   const before=sorted.filter(p=>p.at<monthStart);
   const inside=sorted.filter(p=>p.at>=monthStart&&p.at<monthEnd);
@@ -9585,7 +9653,9 @@ function renderSavingsTrend(){
  const entries=entriesFull.map(e=>{
   const history=monthSlice(e.history);
   const lastAmount=history.length?Number(history[history.length-1].amount)||0:e.value;
-  return {...e,history,value:isCurrentMonth?e.value:lastAmount};
+  const pIdx=monthKeys.indexOf(activeMonthKey),pKey=pIdx>0?monthKeys[pIdx-1]:null;
+  const prevHistory=pKey?monthSlice(e.history,monthStartOf(pKey),monthStartOf(nextMonthKey(pKey)),false):[];
+  return {...e,history,prevHistory,value:isCurrentMonth?e.value:lastAmount};
  }).filter(e=>e.history.length);
  {
   const sel=document.getElementById('savingsMonthSelect');
@@ -9593,6 +9663,7 @@ function renderSavingsTrend(){
    const sig=monthKeys.join(',')+'|'+currentMonthKey;
    if(sel.dataset.sig!==sig){sel.innerHTML=monthKeys.slice().reverse().map(k=>`<option value="${k===currentMonthKey?'':k}">${monthLabelOf(k,true)}${k===currentMonthKey?' (this month)':''}</option>`).join('');sel.dataset.sig=sig;}
    sel.value=isCurrentMonth?'':activeMonthKey;
+   if(window.savelyRenderMonthPicker)window.savelyRenderMonthPicker();
   }
   const idx=monthKeys.indexOf(activeMonthKey);
   const prevBtn=document.getElementById('savingsMonthPrev'),nextBtn=document.getElementById('savingsMonthNext'),nowBtn=document.getElementById('savingsMonthNow');
@@ -9705,7 +9776,7 @@ function renderSavingsTrend(){
   savingsTrendClickHandlersReady=true;
  }
  // Scale the left axis to current balances, so it decreases when the latest balance drops.
- const allAmounts=entries.flatMap(e=>[Number(e.value),...(e.history||[]).map(p=>Number(p.amount))]).filter(Number.isFinite);
+ const allAmounts=entries.flatMap(e=>[Number(e.value),...(e.history||[]).map(p=>Number(p.amount)),...(e.prevHistory||[]).map(p=>Number(p.amount))]).filter(Number.isFinite);
  // Keep the graph fitted to the full history; selecting or opening this page must not zoom the chart.
  const focusedAmount=null;
  // Fit the Y-axis to the full recorded range, not just the current balance.
@@ -9749,16 +9820,23 @@ function renderSavingsTrend(){
    areaGradient.addColorStop(0,color+'38');
    areaGradient.addColorStop(0.62,color+'18');
    areaGradient.addColorStop(1,color+'03');
+   // Dotted comparison line: the previous month, like a modern dashboard.
+   const pv=(entry.prevHistory||[]);
+   if(pv.length>=2){
+    const pc=pv.map((p,i)=>({x:pad.l+(((i/(pv.length-1))*savingsTrendZoom-savingsTrendPan)*plotW),y:yForAmount(Number(p.amount)||0)}));
+    ctx.save();ctx.strokeStyle=textColor;ctx.globalAlpha=.55;ctx.lineWidth=1.6;ctx.setLineDash([2,5]);ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(pc[0].x,pc[0].y);savelySmoothTo(ctx,pc);ctx.stroke();ctx.restore();
+   }
    ctx.beginPath();ctx.moveTo(coords[0].x,pad.t+plotH);ctx.lineTo(coords[0].x,coords[0].y);
-   for(let i=1;i<coords.length;i++)ctx.lineTo(coords[i].x,coords[i].y);
+   savelySmoothTo(ctx,coords);
    ctx.lineTo(coords[coords.length-1].x,pad.t+plotH);ctx.closePath();ctx.fillStyle=areaGradient;ctx.fill();
+   ctx.save();ctx.strokeStyle=color;ctx.lineWidth=3.2;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor=color+'66';ctx.shadowBlur=12;ctx.shadowOffsetY=4;
+   ctx.beginPath();ctx.moveTo(coords[0].x,coords[0].y);savelySmoothTo(ctx,coords);ctx.stroke();ctx.restore();
   }
   // Draw each recorded balance segment and a color-coded candlestick marker at its endpoint.
   for(let k=1;k<coords.length;k++){
    const from=coords[k-1],to=coords[k];
    // Default aggregate is green; focused bank view uses that bank's own brand color.
-   ctx.save();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor=color+'66';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
-   ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();ctx.restore();
    const x=to.x,y=to.y;
    savingsTrendHitTargets.push({x,y,amount:to.amount,bankName:entry.name});
    // Candlestick endpoint marker: classify the change from the previous point.
@@ -9806,6 +9884,53 @@ function renderSavingsTrend(){
  if(graphViewport && graphContentWidth>viewportWidth) graphViewport.scrollLeft=graphViewport.scrollWidth;
 }
 let savingsTrendResizeQueued=false;
+(function(){
+ const chev='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>';
+ const left='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg>';
+ const right='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>';
+ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ let open=false,view='year',year=null,page=0;
+ function ctx(){
+  const keys=(typeof savingsTrendMonthKeys!=='undefined'&&savingsTrendMonthKeys.length)?savingsTrendMonthKeys:[];
+  const cur=savingsTrendCurrentMonthKey||'';
+  const active=savingsTrendMonth||cur;
+  const yrs=keys.map(k=>+k.slice(0,4));
+  const minY=yrs.length?Math.min(...yrs):new Date().getFullYear();
+  const maxY=Math.max(yrs.length?Math.max(...yrs):minY,minY+8);
+  const years=[];for(let y=minY;y<=maxY;y++)years.push(y);
+  return {keys,cur,active,years};
+ }
+ function render(){
+  const root=document.getElementById('savingsMonthPicker');if(!root)return;
+  const c=ctx();if(!c.active)return;
+  const sel=document.getElementById('savingsMonthSelect');
+  const label=sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:c.active;
+  if(year===null)year=+c.active.slice(0,4);
+  let body='';
+  if(view==='year'){
+   const vis=c.years.slice(page*9,page*9+9);
+   body='<div class="smp-grid">'+vis.map(y=>{const has=c.keys.some(k=>+k.slice(0,4)===y);return `<button type="button" data-smp-year="${y}" ${has?'':'disabled'} ${y===+c.active.slice(0,4)?'aria-current="true"':''}>${y}</button>`;}).join('')+'</div>'+
+   `<div class="smp-foot"><button type="button" data-smp-page="-1" aria-label="Previous years" ${page<=0?'disabled':''}>${left}</button><span class="smp-count">${page*9+1}–${Math.min(c.years.length,page*9+9)} / ${c.years.length}</span><button type="button" data-smp-page="1" aria-label="Next years" ${(page+1)*9>=c.years.length?'disabled':''}>${right}</button></div>`;
+  }else{
+   body=`<div class="smp-head"><button type="button" class="smp-back" data-smp-back="1">${left}Years</button><span class="smp-title">${year}</span></div><div class="smp-grid">`+MN.map((m,i)=>{const k=year+'-'+String(i+1).padStart(2,'0');return `<button type="button" data-smp-month="${k}" ${c.keys.includes(k)?'':'disabled'} ${k===c.active?'aria-current="true"':''}>${m}</button>`;}).join('')+'</div>';
+  }
+  root.innerHTML=`<button type="button" class="smp-trigger" aria-haspopup="dialog" aria-expanded="${open}" data-smp-toggle="1"><span>${label}</span>${chev}</button><div class="smp-pop" role="dialog" aria-label="Choose month" ${open?'':'hidden'}>${body}</div>`;
+ }
+ window.savelyRenderMonthPicker=render;
+ document.addEventListener('click',e=>{
+  const root=document.getElementById('savingsMonthPicker');if(!root)return;
+  if(!root.contains(e.target)){if(open){open=false;render();}return;}
+  const t=e.target.closest('[data-smp-toggle],[data-smp-year],[data-smp-page],[data-smp-back],[data-smp-month]');if(!t)return;
+  e.stopPropagation();
+  if(t.dataset.smpToggle){open=!open;view='year';page=Math.max(0,Math.floor(ctx().years.indexOf(+ctx().active.slice(0,4))/9));render();}
+  else if(t.dataset.smpYear){year=+t.dataset.smpYear;view='month';render();}
+  else if(t.dataset.smpPage){page=Math.max(0,page+(+t.dataset.smpPage));render();}
+  else if(t.dataset.smpBack){view='year';render();}
+  else if(t.dataset.smpMonth){const k=t.dataset.smpMonth;open=false;savingsTrendSetMonth(k===ctx().cur?'':k);}
+ },true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){open=false;render();}});
+})();
+
 window.addEventListener('resize',()=>{if(activeFinancialCategory==='Overall')renderOverallTrend();});
 window.addEventListener('resize',()=>{
  if(savingsTrendResizeQueued)return;
