@@ -23013,30 +23013,31 @@ body.christmas-theme .xmas-snow{display:block}
 
 <!-- Cherry — Savely mascot / bot (sprites from the Cherry model sheet) -->
 <style id="cherry-bot-css">
-#cherryBot{--cw:170px;position:fixed;right:150px;bottom:14px;z-index:19990;width:var(--cw);height:calc(var(--cw)*.973);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;outline:none;touch-action:manipulation}
-#cherryBot .cherry-wrap{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+#cherryBot{--cw:240px;--hr:150px;--hb:14px;position:fixed;right:var(--hr);bottom:var(--hb);z-index:19990;display:block!important;width:var(--cw)!important;height:calc(var(--cw)*.973)!important;min-height:0!important;padding:0!important;gap:0!important;white-space:normal!important;pointer-events:none;user-select:none;-webkit-tap-highlight-color:transparent;outline:none;touch-action:manipulation}
+#cherryBot .cherry-wrap{position:absolute;inset:0;z-index:1;transform-origin:50% 100%;will-change:transform}
+#cherryBot .cherry-hit{position:absolute;left:10%;right:10%;top:14%;bottom:0;z-index:2;pointer-events:auto;cursor:pointer}
 #cherryBot .cherry-flip{position:absolute;inset:0}
 #cherryBot .cherry-flip.is-flipped{transform:scaleX(-1)}
 #cherryBot .cherry-flip img{position:absolute;left:50%;transform:translateX(-50%);height:auto;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 7px rgba(255,77,120,.16))}
 #cherryBot .cherry-flip img.on{opacity:1}
 #cherryBot .cherry-shadow{position:absolute;left:50%;bottom:-2px;width:52%;height:10px;margin-left:-26%;border-radius:50%;background:rgba(23,32,51,.12);filter:blur(2px);transition:transform .25s ease,opacity .25s ease}
-#cherryBot .cherry-bubble{position:absolute;right:50%;bottom:100%;margin:0 -34px 6px 0;display:flex;align-items:center;gap:7px;white-space:nowrap;background:#fff;color:#172033;border:1.5px solid #ffb3c6;border-radius:16px;padding:6px 12px 6px 7px;font:700 12.5px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;box-shadow:0 8px 22px rgba(255,77,120,.18);opacity:0;transform:translateY(6px) scale(.92);transform-origin:85% 100%;transition:opacity .2s ease,transform .2s ease,bottom .2s ease;pointer-events:none}
+#cherryBot .cherry-bubble{position:absolute;right:50%;bottom:100%;margin:0 -34px 6px 0;display:flex;align-items:center;gap:7px;white-space:nowrap;background:#fff;color:#172033;border:1.5px solid #ffb3c6;border-radius:16px;padding:7px 14px 7px 8px;z-index:6;font:700 14px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;box-shadow:0 8px 22px rgba(255,77,120,.18);opacity:0;transform:translateY(6px) scale(.92);transform-origin:85% 100%;transition:opacity .2s ease,transform .2s ease,bottom .2s ease;pointer-events:none}
 #cherryBot .cherry-bubble.bl{right:auto;left:50%;margin:0 0 6px -34px;transform-origin:15% 100%}
 #cherryBot .cherry-bubble.show{opacity:1;transform:none}
 #cherryBot .cherry-bubble:after{content:"";position:absolute;right:44px;bottom:-6px;width:10px;height:10px;background:#fff;border-right:1.5px solid #ffb3c6;border-bottom:1.5px solid #ffb3c6;transform:rotate(45deg)}
 #cherryBot .cherry-bubble.bl:after{right:auto;left:44px}
-#cherryBot .cherry-bubble img{display:block;height:34px;width:auto;flex:0 0 auto}
+#cherryBot .cherry-bubble img{display:block;height:40px;width:auto;flex:0 0 auto}
 #cherryBot .cherry-bubble.no-text{padding-right:7px}
 #cherryBot .cherry-bubble.no-text span{display:none}
 #cherryBot .cherry-bubble.no-emote{padding-left:12px}
 #cherryBot .cherry-bubble.no-emote img{display:none}
 #cherryBot.is-angry .cherry-bubble{border-color:#ff6b6b;color:#a31d1d}
 #cherryBot.is-angry .cherry-bubble:after{border-color:#ff6b6b}
-#cherryBot .cherry-heart{position:absolute;top:10%;font-size:16px;opacity:0;pointer-events:none;color:#ff4d78}
+#cherryBot .cherry-heart{position:absolute;z-index:4;top:10%;font-size:22px;opacity:0;pointer-events:none;color:#ff4d78}
 #cherryBot .cherry-heart.h1{left:2px}#cherryBot .cherry-heart.h2{right:2px}
 #cherryBot.show-hearts .cherry-heart.h1{animation:cherryHeart 2.2s ease-out infinite}
 #cherryBot.show-hearts .cherry-heart.h2{animation:cherryHeart 2.2s ease-out 1.1s infinite}
-#cherryBot .cherry-anger{position:absolute;top:2%;right:6%;font-size:26px;line-height:1;opacity:0;pointer-events:none}
+#cherryBot .cherry-anger{position:absolute;z-index:4;top:2%;right:6%;font-size:34px;line-height:1;opacity:0;pointer-events:none}
 #cherryBot.is-angry .cherry-anger{opacity:1;animation:cherryAnger .6s ease-in-out infinite}
 #cherryBot.is-angry .cherry-flip{filter:drop-shadow(0 0 9px rgba(255,59,59,.5)) saturate(1.12)}
 
@@ -23047,6 +23048,12 @@ body.christmas-theme .xmas-snow{display:block}
 #cherryBot .fx-hop{animation:cherryHop .55s ease-in-out infinite}
 #cherryBot .fx-breathe{animation:cherryBreath 2.4s ease-in-out infinite}
 #cherryBot .fx-bounce{animation:cherryWalk .5s ease-in-out infinite}
+#cherryBot .fx-sway{animation:cherrySway .9s ease-in-out infinite}
+#cherryBot .fx-wiggle{animation:cherryWiggle .44s ease-in-out infinite}
+#cherryBot .fx-stretch{animation:cherryStretch 1.6s ease-in-out infinite}
+@keyframes cherrySway{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-5px)}}
+@keyframes cherryWiggle{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes cherryStretch{0%,100%{transform:scale(1,1)}50%{transform:scale(.96,1.07)}}
 @keyframes cherryBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.98)}}
 @keyframes cherryHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes cherryHeart{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-32px) scale(1.1)}}
@@ -23054,7 +23061,7 @@ body.christmas-theme .xmas-snow{display:block}
 @keyframes cherryWalk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @keyframes cherryRun{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-12px) rotate(5deg)}}
 @keyframes cherryAnger{0%,100%{transform:scale(1) rotate(-8deg)}50%{transform:scale(1.28) rotate(8deg)}}
-@media(max-width:720px){#cherryBot{--cw:122px;right:92px;bottom:12px}#cherryBot .cherry-bubble{font-size:11px}#cherryBot .cherry-bubble img{height:28px}}
+@media(max-width:720px){#cherryBot{--cw:150px;--hr:92px;--hb:12px}#cherryBot .cherry-bubble{font-size:12px}#cherryBot .cherry-bubble img{height:32px}}
 @media(prefers-reduced-motion:reduce){#cherryBot .cherry-wrap,#cherryBot .cherry-heart,#cherryBot .cherry-anger{animation:none!important}}
 @media print{#cherryBot{display:none}}
 </style>
@@ -23066,6 +23073,7 @@ body.christmas-theme .xmas-snow{display:block}
     <div class="cherry-shadow" id="cherryShadow"></div>
     <div class="cherry-flip" id="cherryFlip"></div>
   </div>
+  <div class="cherry-hit"></div>
 </div>
 <script id="cherry-bot-js">
 (function(){
@@ -23077,6 +23085,7 @@ body.christmas-theme .xmas-snow{display:block}
   var bot=document.getElementById('cherryBot');if(!bot)return;
   var wrap=document.getElementById('cherryWrap'),flip=document.getElementById('cherryFlip');
   var bubble=document.getElementById('cherryBubble'),emoteImg=document.getElementById('cherryEmote'),textEl=document.getElementById('cherryText');
+  var reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* stack every pose as its own <img> so swapping frames never flickers */
   var imgs={};
@@ -23088,13 +23097,24 @@ body.christmas-theme .xmas-snow{display:block}
   Object.keys(EMO).forEach(function(k){var i=new Image();i.src=EMO[k].src;});
 
   /* ---------- low level: show a pose / expression ---------- */
-  var curPose='standing',timers=[];
+  var curPose='standing',timers=[],armTok=0,actBusy=false;
   function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t;}
-  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
-  function pose(name,f){
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];armTok++;actBusy=false;}
+  function setPose(name,f){
     if(!imgs[name])return;
     if(curPose!==name){imgs[curPose].classList.remove('on');imgs[name].classList.add('on');curPose=name;placeBubble();}
     flip.classList.toggle('is-flipped',!!f);
+  }
+  function pose(name,f){armTok++;setPose(name,f);}          // any normal pose change also stops a running arm animation
+  /* arm animation: swap between the arm poses (left arm up / right arm up / both up ...) */
+  function arms(frames,ms){
+    var tok=++armTok,i=0;
+    (function step(){
+      if(tok!==armTok)return;
+      var fr=frames[i%frames.length];i++;
+      setPose(fr[0],fr[1]);
+      setTimeout(step,fr[2]||ms);
+    })();
   }
   function fx(name){wrap.className='cherry-wrap'+(name?' fx-'+name:'');}
   function say(emote,text){
@@ -23107,36 +23127,49 @@ body.christmas-theme .xmas-snow{display:block}
   }
   function placeBubble(){
     var s=SPR[curPose];if(!s)return;
-    bubble.style.bottom='calc('+((s.lift+s.h)/REF_H*100)+'% + 2px)';
+    bubble.style.bottom='calc('+((s.lift+s.h)/REF_H*100)+'% + 4px)';
   }
   function hearts(on){bot.classList.toggle('show-hearts',!!on);}
   imgs.standing.classList.add('on');placeBubble();
 
   /* ---------- state ---------- */
   var state='idle';                 // idle | angry | returning | outro
-  var hovered=false,lastTouch=Date.now(),restLevel=0;   // restLevel 0 awake, 1 sitting, 2 sleeping
-  var x=0,y=0,tx=0,ty=0,mx=null,my=null,raf=0,angryTimer=0,lastMove=0,lastCursorMove=0,vx=0,vy=0,cand='',candN=0,pauseUntil=0,textAt=0;
-  var home={right:0,bottom:0};
+  var hovered=false,lastTouch=Date.now(),restLevel=0;   // restLevel 0 awake, 1 sitting, 2 napping (only during idle acts)
+  var x=0,y=0,tx=0,ty=0,mx=null,my=null,raf=0,angryTimer=0,lastCursorMove=0,vx=0,vy=0,cand='',candN=0,pauseUntil=0,textAt=0;
+  var roamTarget=null,atHome=true,lastAct='',directorT=0;
+  var MIN_Y=64;
   var ANGRY_MS=15000;
   var angryLines=['Hoy! Huwag kang tumakbo! 😤','Susundan kita! 💢','Hmp! Galit ako! 😠','Balik ka dito! 😡'];
 
   function size(){var r=bot.getBoundingClientRect();return {w:r.width,h:r.height};}
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function applyPos(){bot.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';}
+  function homeTarget(){
+    var s=size(),cs=getComputedStyle(bot);
+    var hr=parseFloat(cs.getPropertyValue('--hr'))||0,hb=parseFloat(cs.getPropertyValue('--hb'))||0;
+    return {x:innerWidth-hr-s.w,y:innerHeight-hb-s.h};
+  }
+  function userBusy(){var a=document.activeElement;return !!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable));}
 
-  /* ---------- idle: hover animation (action poses + expression + turnaround spin) ---------- */
+  /* she is positioned with transforms from the start so she can walk anywhere on screen */
+  bot.style.right='auto';bot.style.bottom='auto';bot.style.left='0px';bot.style.top='0px';
+  (function(){var h=homeTarget();x=h.x;y=h.y;applyPos();})();
+
+  /* ---------- hover animation (arm waves + expression + turnaround spin) ---------- */
   var spin=[['front',0],['f34',0],['side',0],['b34',0],['back',0],['b34',1],['side',1],['f34',1],['front',0]];
+  var WAVE_LR=[['waving',0],['standing',0],['waving',1],['standing',0]];      // right arm up, left arm up
   function hoverSeq(i){
     if(state!=='idle'||!hovered)return;
     var step=i%4;
-    if(step===0){pose('waving');fx('breathe');say('happy','Hi! Ako si Cherry 🍒');hearts(false);later(function(){hoverSeq(i+1);},1700);}
+    if(step===0){arms(WAVE_LR,300);fx('breathe');say('happy','Hi! Ako si Cherry 🍒');hearts(false);later(function(){hoverSeq(i+1);},1700);}
     else if(step===1){pose('jumping');fx('hop');say('excited','Tara, mag-ipon tayo!');later(function(){hoverSeq(i+1);},1200);}
     else if(step===2){say('love','Ganda ko ba? 💕');hearts(true);fx('');runSpin(0,function(){hoverSeq(i+1);});}
-    else{pose('waving');fx('breathe');say('wink','Ipon muna bago gala~');hearts(false);later(function(){hoverSeq(i+1);},1700);}
+    else{arms(WAVE_LR,300);fx('breathe');say('wink','Ipon muna bago gala~');hearts(false);later(function(){hoverSeq(i+1);},1700);}
   }
-  function runSpin(n,done){
-    if(state!=='idle'||!hovered)return;
+  function runSpin(n,done,act){
+    if(state!=='idle'||!(hovered||act))return;
     if(n>=spin.length){done();return;}
-    pose(spin[n][0],spin[n][1]);later(function(){runSpin(n+1,done);},125);
+    pose(spin[n][0],spin[n][1]);later(function(){runSpin(n+1,done,act);},125);
   }
   function restPose(){
     clearTimers();hearts(false);fx('');
@@ -23146,7 +23179,7 @@ body.christmas-theme .xmas-snow{display:block}
   }
   function startHover(){
     if(state!=='idle')return;
-    hovered=true;lastTouch=Date.now();clearTimers();
+    hovered=true;lastTouch=Date.now();clearTimers();roamTarget=null;
     if(restLevel>0){          // wake her up first
       var wasSleeping=restLevel===2;restLevel=0;
       pose('standing');fx('hop');say('surprised',wasSleeping?'Ay! Gising na ako!':'Ay! Hello!');
@@ -23170,28 +23203,52 @@ body.christmas-theme .xmas-snow{display:block}
     startHover();later(function(){if(state==='idle')stopHover();},5500);
   },{passive:true});
 
-  /* sit down, then fall asleep, when nobody is paying attention to her */
-  setInterval(function(){
+  /* ---------- idle acts: a different one every 10 seconds, on her own ---------- */
+  var ACTS={
+    wave:function(){fx('breathe');say('happy','Hi hi! Kumusta ang ipon? 👋');arms(WAVE_LR,260);return 5200;},
+    seesaw:function(){fx('wiggle');say('wink','Arm day! 💪');arms([['waving',0],['waving',1]],220);return 4600;},
+    cheer:function(){fx('hop');say('excited','Go go, Savely! 📣');arms([['cheering',0],['standing',0]],300);return 5000;},
+    stretch:function(){pose('cheering');fx('stretch');say('sleepy','Hhaaay... unat muna~');return 4200;},
+    hug:function(){pose('hugging');fx('breathe');hearts(true);say('love','Para sa ipon mo 💕');return 5200;},
+    point:function(){fx('breathe');say('thinking','Dito ba? Doon ba? 👀');arms([['pointing',0],['pointing',1]],950);return 5200;},
+    spin:function(){fx('');say('wink','Ta-da! ✨');runSpin(0,function(){runSpin(0,function(){},true);},true);return 2800;},
+    jump:function(){fx('hop');say('excited','Yehey! Nakatipid ka! 🎉');arms([['jumping',0],['cheering',0]],550);return 4400;},
+    dance:function(){fx('sway');say('happy','La la la~ 🎵');arms([['waving',0],['standing',0],['waving',1],['standing',0],['cheering',0],['standing',0]],240);return 5600;},
+    look:function(){fx('breathe');say('confused','Hmm? Ano yun?');arms([['f34',0],['front',0],['f34',1],['front',0],['side',0],['front',0]],650);return 4600;},
+    sit:function(){restLevel=1;pose('sitting');fx('breathe');say('thinking','Hmm... magkano na kaya ang ipon?');return 6200;},
+    nap:function(){restLevel=2;pose('sleeping');fx('breathe');say('sleepy','');return 6200;}
+  };
+  var NO_ROAM={sit:1,nap:1};
+  function runAct(){
+    if(reduceMotion||state!=='idle'||hovered||roamTarget||actBusy||document.hidden||userBusy())return;
+    var keys=Object.keys(ACTS).filter(function(k){return k!==lastAct;});
+    var k=keys[Math.floor(Math.random()*keys.length)];lastAct=k;
+    clearTimers();hearts(false);actBusy=true;
+    var dur=ACTS[k]();
+    later(function(){endAct(!NO_ROAM[k]);},dur);
+  }
+  function endAct(roam){
+    actBusy=false;
     if(state!=='idle'||hovered)return;
-    var idle=Date.now()-lastTouch;
-    var want=idle>90000?2:idle>45000?1:0;
-    if(want!==restLevel){restLevel=want;restPose();}
-  },1500);
-
-  /* ---------- moving around (chase + return) ---------- */
-  function freeFromHome(){
-    var r=bot.getBoundingClientRect(),cs=getComputedStyle(bot);
-    home.right=parseFloat(cs.right)||0;home.bottom=parseFloat(cs.bottom)||0;
-    x=r.left;y=r.top;
-    bot.style.right='auto';bot.style.bottom='auto';bot.style.left='0px';bot.style.top='0px';
-    bot.style.transform='translate3d('+x+'px,'+y+'px,0)';
+    restLevel=0;hearts(false);fx('');pose('standing',0);say(null,null);
+    if(roam)later(startRoam,300);
   }
-  function backToHome(){
-    ['left','top','right','bottom','transform'].forEach(function(k){bot.style[k]='';});
-    bot.classList.remove('is-angry');
-    state='idle';restLevel=0;lastTouch=Date.now();
+  /* wander to a new spot on the screen (mostly sideways, never far enough to miss the next act) */
+  function startRoam(){
+    if(state!=='idle'||hovered||userBusy())return;
+    var s=size(),maxX=Math.max(0,innerWidth-s.w),maxY=Math.max(MIN_Y,innerHeight-s.h),px=x,py=y,tries=0;
+    do{
+      var a=Math.random()*Math.PI*2,r=150+Math.random()*270;
+      px=clamp(x+Math.cos(a)*r,0,maxX);py=clamp(y+Math.sin(a)*r*.6,MIN_Y,maxY);tries++;
+    }while(Math.hypot(px-x,py-y)<110&&tries<10);
+    roamTarget={x:px,y:py};atHome=false;
   }
-  function homeTarget(){var s=size();return {x:innerWidth-home.right-s.w,y:innerHeight-home.bottom-s.h};}
+  function directorTick(){
+    clearTimeout(directorT);
+    runAct();
+    directorT=setTimeout(directorTick,10000);
+  }
+  if(!reduceMotion)directorT=setTimeout(directorTick,3500);
 
   /* choose which turnaround / action frame matches the direction she is travelling */
   function movePose(vx,vy,speed){
@@ -23209,17 +23266,19 @@ body.christmas-theme .xmas-snow{display:block}
       var cx=x+s.w/2,cy=y+s.h/2,dx0=mx-cx,dy0=my-cy,d=Math.hypot(dx0,dy0),keep=s.w*.62+16;
       if(d>keep){tx=mx-dx0/d*keep-s.w/2;ty=my-dy0/d*keep-s.h/2;}else{tx=x;ty=y;}
     }else if(state==='returning'){var h=homeTarget();tx=h.x;ty=h.y;}
+    else if(state==='idle'&&roamTarget){tx=roamTarget.x;ty=roamTarget.y;}
     else{tx=x;ty=y;}
 
     if(now<pauseUntil){tx=x;ty=y;}
     var dx=tx-x,dy=ty-y;dist=Math.hypot(dx,dy);
     if(dist>.6){
-      step=Math.min(dist,Math.max(1.2,dist*.09),state==='angry'?11:7);
+      var cap=state==='angry'?11:(state==='idle'?2:7);
+      step=Math.min(dist,Math.max(1.2,dist*.09),cap);
       x+=dx/dist*step;y+=dy/dist*step;moving=step>1;
       vx=vx*.7+dx/dist*step*.3;vy=vy*.7+dy/dist*step*.3;
     }
-    x=clamp(x,0,Math.max(0,innerWidth-s.w));y=clamp(y,40,Math.max(40,innerHeight-s.h));
-    bot.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
+    x=clamp(x,0,Math.max(0,innerWidth-s.w));y=clamp(y,MIN_Y,Math.max(MIN_Y,innerHeight-s.h));
+    applyPos();
     bubble.classList.toggle('bl',x+s.w/2<innerWidth/2);
 
     if(now>=pauseUntil){
@@ -23235,21 +23294,22 @@ body.christmas-theme .xmas-snow{display:block}
         else{pose('pointing',cursorSide>0?0:1);fx('shake');}                                             // points at the cursor
       }
     }
-    if(state==='returning'&&dist<=1.5&&now>=pauseUntil){cancelAnimationFrame(raf);raf=0;arrived();return;}
+    if(state==='idle'&&roamTarget&&dist<=1.5){roamTarget=null;vx=vy=0;cand='';pose('standing',0);fx('');}   // finished her stroll
+    if(state==='returning'&&dist<=1.5&&now>=pauseUntil){arrived();}
     raf=requestAnimationFrame(loop);
   }
+  raf=requestAnimationFrame(loop);
 
   /* ---------- angry: click ---------- */
   function getAngry(){
     if(state!=='idle')return;
     var wasAsleep=restLevel===2;
-    clearTimers();hearts(false);hovered=false;restLevel=0;
-    state='angry';freeFromHome();
+    clearTimers();hearts(false);hovered=false;restLevel=0;roamTarget=null;atHome=false;
+    state='angry';
     bot.classList.add('is-angry');
     pose('pointing',0);fx('shake');
     say('angry',wasAsleep?'Hmp! Bakit mo ako ginising?! 😠':'Hmp! Bakit mo ako pinindot?! 😠');
     lastCursorMove=Date.now();textAt=Date.now();
-    if(!raf)raf=requestAnimationFrame(loop);
     clearTimeout(angryTimer);angryTimer=setTimeout(function(){endAngry(true);},ANGRY_MS);
   }
   function endAngry(natural){
@@ -23257,19 +23317,18 @@ body.christmas-theme .xmas-snow{display:block}
     clearTimeout(angryTimer);
     if(natural){                                  // timer ran out: victory dance, then go home
       state='returning';bot.classList.remove('is-angry');
-      pauseUntil=Date.now()+1900;pose('cheering');fx('hop');say('excited','Yehey! Nahabol kita! 🎉');
+      pauseUntil=Date.now()+1900;arms([['cheering',0],['standing',0]],300);fx('hop');say('excited','Yehey! Nahabol kita! 🎉');
       later(function(){say('sad','Hmp... sige na nga 🥺');},1900);
     }else{
       state='returning';bot.classList.remove('is-angry');
       say('sad','Hmp... sige na nga 🥺');
     }
-    if(!raf)raf=requestAnimationFrame(loop);
   }
   function arrived(){
-    backToHome();state='outro';
+    bot.classList.remove('is-angry');restLevel=0;state='outro';atHome=true;
     clearTimers();vx=vy=0;
     pose('standing');fx('');say('flustered','Ahh... sorry na 😳');
-    later(function(){pose('hugging');fx('breathe');hearts(true);say('love','Love kita! 💕');},1500);
+    later(function(){arms([['hugging',0],['hugging',0]],900);fx('breathe');hearts(true);say('love','Love kita! 💕');},1500);
     later(function(){hearts(false);fx('');pose('standing');say(null,null);state='idle';lastTouch=Date.now();},4600);
   }
 
@@ -23294,7 +23353,11 @@ body.christmas-theme .xmas-snow{display:block}
     if(state!=='angry')return;
     pose('standing');fx('');say('confused','Saan ka pumunta?');lastCursorMove=Date.now()+4000;
   });
-  window.addEventListener('resize',function(){if(state==='idle')return;var s=size();x=clamp(x,0,Math.max(0,innerWidth-s.w));y=clamp(y,40,Math.max(40,innerHeight-s.h));});
+  window.addEventListener('resize',function(){
+    var s=size();roamTarget=null;
+    if(atHome&&(state==='idle'||state==='outro')){var h=homeTarget();x=h.x;y=h.y;}
+    x=clamp(x,0,Math.max(0,innerWidth-s.w));y=clamp(y,MIN_Y,Math.max(MIN_Y,innerHeight-s.h));applyPos();
+  });
 })();
 </script>
 
