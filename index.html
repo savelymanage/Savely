@@ -9983,6 +9983,98 @@ function savelyTrendBlink(canvas,point,days){
  el.style.left=(canvas.offsetLeft+point.x)+'px';
  el.style.top=(canvas.offsetTop+point.y)+'px';
 }
+function savelyBuildHourly(e){
+ // "Time" view: one day drawn hour by hour (12am -> 12am, 24 hours). No previous-month line here.
+ const {canvas,ctx,width,height,dpr,hists,days,monthStart,last,isCurrentMonth,nowTs,color,candleColor,textColor,lineColor,surface,tip,sel,dayLabel}=e;
+ const DAY=864e5,HR=36e5,TZ='Asia/Manila';
+ const pk=window.savelyPickedDay?window.savelyPickedDay(monthStart):null;
+ const dI=(pk!==null&&days[pk])?pk:days.length-1;
+ const dayStart=monthStart+dI*DAY;
+ const live=isCurrentMonth&&dI===last;
+ const balAt=t=>hists.reduce((sum,x)=>{let v=0;for(const p of x.h){if(p.at<=t)v=p.amount;else break;}return sum+v;},0);
+ const samples=[];
+ for(let h=0;h<=24;h++){
+  const t=h===24?dayStart+DAY-1:dayStart+h*HR;
+  if(live&&t>nowTs)break;
+  samples.push({h,t,bal:balAt(t),evs:[]});
+ }
+ if(live){const l=samples[samples.length-1];if(!l||l.t<nowTs)samples.push({h:Math.min(24,(nowTs-dayStart)/HR),t:nowTs,bal:balAt(nowTs),evs:[]});}
+ // every recorded change that day, attached to the first hour point that includes it
+ const evs=[];
+ hists.forEach(x=>{let before=0;x.h.forEach(p=>{if(p.at>=dayStart&&p.at<dayStart+DAY&&Math.abs(p.amount-before)>=.005)evs.push({at:p.at,name:x.name,delta:p.amount-before});before=p.amount;});});
+ evs.sort((a,b)=>a.at-b.at);
+ evs.forEach(ev=>{let i=samples.findIndex(s=>s.t>=ev.at);if(i<0)i=samples.length-1;samples[i].evs.push(ev);});
+ samples.forEach((s,i)=>{s.delta=i>0?s.bal-samples[i-1].bal:s.evs.reduce((a,x)=>a+x.delta,0);});
+ // y-axis fitted to this day's own range so small hourly changes are visible
+ const vals=samples.map(s=>s.bal);
+ const lo=Math.min(...vals),hi=Math.max(...vals),span=hi-lo;
+ const ex=span>0?span*.35:Math.max(Math.abs(hi)*.01,1);
+ const a=Math.max(0,lo-ex),b=hi+ex;
+ const nice=r=>{const m=Math.pow(10,Math.floor(Math.log10(r)));return [1,2,2.5,5,10].map(k=>k*m).find(v=>v>=r-1e-12)||10*m;};
+ let st=nice((b-a)/4),aMin=Math.floor(a/st)*st,g=0;
+ while(aMin+4*st<b-1e-9&&g++<12){st=nice(st*1.01);aMin=Math.floor(a/st)*st;}
+ const aMax=aMin+4*st,dec=Math.abs(st-Math.round(st))>1e-9?2:0;
+ const lab=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+ ctx.font='11px system-ui,sans-serif';
+ const lw=Math.max(...[0,1,2,3,4].map(j=>ctx.measureText(lab(aMin+st*j)).width));
+ const pad={l:Math.max(54,Math.ceil(lw)+20),r:24,t:34,b:40},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
+ const xOf=h=>pad.l+(h/24)*plotW,yOf=v=>pad.t+plotH-((v-aMin)/(aMax-aMin))*plotH;
+ const hourLabel=h=>{const x=h%24;return (x%12===0?12:x%12)+(x<12?'am':'pm');};
+ const every=[1,2,3,4,6,12].find(n=>n*plotW/24>=40)||12;
+ const coords=samples.map(s=>({x:xOf(s.h),y:yOf(s.bal)}));
+ const rr=(x,y,w,h,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);};
+ const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:TZ});
+ function draw(hover){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+  ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
+  for(let j=0;j<=4;j++){
+   const y=pad.t+plotH*j/4;
+   ctx.save();ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.globalAlpha=j===4?1:.7;ctx.setLineDash(j===4?[]:[3,6]);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();ctx.restore();
+   ctx.fillStyle=textColor;ctx.fillText(lab(aMax-st*j),pad.l-10,y);
+  }
+  ctx.textAlign='center';ctx.textBaseline='top';ctx.font='600 11px system-ui,sans-serif';
+  for(let h=0;h<=24;h+=every){ctx.fillStyle=textColor;ctx.fillText(hourLabel(h),xOf(h),height-pad.b+12);}
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=textColor;ctx.font='600 11px system-ui,sans-serif';
+  ctx.fillText(dayLabel(dayStart)+' · balance by hour',pad.l+4,12);
+  if(hover>=0&&samples[hover]){
+   const gx=xOf(samples[hover].h);ctx.save();ctx.strokeStyle=color+'66';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(gx,pad.t);ctx.lineTo(gx,pad.t+plotH);ctx.stroke();ctx.restore();
+  }
+  if(coords.length>1){
+   const gr=ctx.createLinearGradient(0,pad.t,0,pad.t+plotH);gr.addColorStop(0,color+'46');gr.addColorStop(.55,color+'1c');gr.addColorStop(1,color+'03');
+   ctx.beginPath();ctx.moveTo(coords[0].x,pad.t+plotH);ctx.lineTo(coords[0].x,coords[0].y);savelySmoothTo(ctx,coords);ctx.lineTo(coords[coords.length-1].x,pad.t+plotH);ctx.closePath();ctx.fillStyle=gr;ctx.fill();
+   ctx.save();ctx.strokeStyle=color;ctx.lineWidth=3.2;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor=color+'66';ctx.shadowBlur=12;ctx.shadowOffsetY=4;ctx.beginPath();ctx.moveTo(coords[0].x,coords[0].y);savelySmoothTo(ctx,coords);ctx.stroke();ctx.restore();
+  }
+  samples.forEach((s,i)=>{
+   if(!s.evs.length||Math.abs(s.delta)<.005)return;
+   const cx=coords[i].x,cy=coords[i].y,c=candleColor(s.delta,s.bal-s.delta),bodyH=11,bw=9;
+   ctx.save();ctx.strokeStyle=c;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,cy-13);ctx.lineTo(cx,cy+13);ctx.stroke();
+   rr(cx-bw/2,cy-bodyH/2,bw,bodyH,3);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=surface;ctx.stroke();ctx.restore();
+  });
+  const lp=coords[coords.length-1],ls=samples[samples.length-1];
+  ctx.save();ctx.beginPath();ctx.arc(lp.x,lp.y,6,0,7);ctx.fillStyle=surface;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+  savelyTrendBlink(canvas,lp,live?days:null);
+  const label='₱'+Number(ls.bal).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+  ctx.save();ctx.font='700 11px system-ui,sans-serif';const pw=ctx.measureText(label).width+18,ph=22;
+  const px=Math.max(pad.l+pw/2,Math.min(width-pad.r-pw/2,lp.x)),py=lp.y-36<pad.t?lp.y+16:lp.y-36;
+  ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=8;ctx.shadowOffsetY=2;ctx.fillStyle=color;rr(px-pw/2,py,pw,ph,11);ctx.fill();ctx.shadowColor='transparent';
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,px,py+ph/2+.5);ctx.restore();
+ }
+ function hover(ev){
+  const r=canvas.getBoundingClientRect(),x=ev.clientX-r.left;
+  let bi=-1,bd=Infinity;
+  samples.forEach((s,i)=>{const d=Math.abs(xOf(s.h)-x);if(d<bd){bd=d;bi=i;}});
+  if(bi<0||bd>plotW/48+6){draw(-1);tip.style.display='none';return;}
+  draw(bi);
+  const s=samples[bi],c=Math.abs(s.delta)<.005?'#64748b':candleColor(s.delta,s.bal-s.delta);
+  const rows=s.evs.slice(0,4).map(x=>'<div style="display:flex;justify-content:space-between;gap:14px"><span style="font-weight:700">'+tm(x.at)+' · '+esc(x.name)+'</span><span style="font-weight:800;color:'+(x.delta>0?'#16a34a':'#dc2626')+'">'+(x.delta>0?'+':'−')+peso(Math.abs(x.delta))+'</span></div>').join('')+(s.evs.length>4?'<div style="font-size:11px;color:var(--muted)">+'+(s.evs.length-4)+' more</div>':'');
+  tip.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">'+(sel?esc(sel)+' balance':'Total savings')+'</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px">'+peso(s.bal)+'</div><div style="border-top:1px solid var(--line);padding-top:7px"><div style="font-weight:800;color:'+c+';margin-bottom:5px">'+(Math.abs(s.delta)<.005?'No change this hour':(s.delta>0?'+':'−')+peso(Math.abs(s.delta))+' · '+(s.delta>0?'Increased':'Decreased'))+'</div>'+rows+'<div style="font-size:11px;color:var(--muted);margin-top:4px">'+dayLabel(dayStart)+' · '+tm(s.t)+'</div></div>';
+  tip.style.display='block';
+  const tr=tip.getBoundingClientRect();let left=ev.clientX+16;if(left+tr.width>innerWidth-8)left=ev.clientX-tr.width-16;left=Math.max(8,Math.min(innerWidth-tr.width-8,left));
+  let top=ev.clientY+16;if(top+tr.height>innerHeight-8)top=ev.clientY-tr.height-16;top=Math.max(8,Math.min(innerHeight-tr.height-8,top));
+  tip.style.left=left+'px';tip.style.top=top+'px';
+ }
+ return {draw,hover};
+}
 function savelyDrawModernTrend(o){
  const {canvas,legend,allSavingsItems,monthStart,monthEnd,prevStart,isCurrentMonth,nowTs,bankColor,height}=o;
  const DAY=864e5,sel=savingsTrendSelectedBank;
@@ -10093,9 +10185,10 @@ function savelyDrawModernTrend(o){
   }
   if(prevSeries){ctx.save();ctx.strokeStyle=textColor;ctx.globalAlpha=.6;ctx.setLineDash([2,4]);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pad.l+4,12);ctx.lineTo(pad.l+24,12);ctx.stroke();ctx.restore();ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Previous month',pad.l+30,12);}
  }
- draw(-1);
- canvas._savM={hists,monthStart,days,step,pad,xOf,draw,tip,dayLabel,color,candleColor,last,yOf,D,isCurrentMonth};
- if(window.savelyDrawForecast)window.savelyDrawForecast();
+ const H=(window.savelyTrendView==='time'&&any)?savelyBuildHourly({canvas,ctx,width,height,dpr,hists,days,monthStart,last,isCurrentMonth,nowTs,color,candleColor,textColor,lineColor,surface,tip,sel,dayLabel}):null;
+ if(H)H.draw(-1);else draw(-1);
+ canvas._savM={hists,monthStart,days,step,pad,xOf,draw:H?H.draw:draw,tip,dayLabel,color,candleColor,last,yOf,D,isCurrentMonth,mode:H?'time':'day',hoverTime:H?H.hover:null};
+ if(!H&&window.savelyDrawForecast)window.savelyDrawForecast();
  if(window.savelyDayDetails)window.savelyDayDetails();
  if(!canvas.dataset.modern){
   canvas.dataset.modern='1';
@@ -10111,7 +10204,7 @@ function savelyDrawModernTrend(o){
    let top=e.clientY+16;if(top+r.height>innerHeight-8)top=e.clientY-r.height-16;top=Math.max(8,Math.min(innerHeight-r.height-8,top));
    m.tip.style.left=left+'px';m.tip.style.top=top+'px';
   };
-  const move=e=>{const m=canvas._savM;if(!m)return;const i=idxOf(e);m.draw(i);showTip(e,i);};
+  const move=e=>{const m=canvas._savM;if(!m)return;if(m.mode==='time'){m.hoverTime(e);return;}const i=idxOf(e);m.draw(i);showTip(e,i);};
   canvas.addEventListener('pointermove',move);
   canvas.addEventListener('pointerdown',move);
   canvas.addEventListener('pointerleave',()=>{const m=canvas._savM;if(!m)return;m.draw(-1);m.tip.style.display='none';});
@@ -22329,6 +22422,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
    const panel=$('savingsTrendPanel'),h2=panel.querySelector('h2'),sub=h2.nextElementSibling;
    h2.textContent=n?'Savings prediction':'Savings growth by bank';
    sub.textContent=n?'Estimated balance with daily interest, after 20% tax.':'Live comparison of current savings balances across your banks and digital wallets.';
+   if(n&&window.savelyTrendView==='time'&&typeof renderSavingsTrend==='function'){window.savelyTrendView='day';try{renderSavingsTrend();}finally{window.savelyTrendView='time';}}
    if(n){draw();heading();}else if(typeof renderSavingsTrend==='function'&&$('savingsTrendChart')._savM)renderSavingsTrend();
    fit();
    const tip=$('savingsCandleTooltip');if(tip)tip.style.display='none';
@@ -22365,6 +22459,8 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
 <script id="savely-day-time-details">
 (function(){
  let view='day',picked=null;
+ window.savelyTrendView='day';
+ window.savelyPickedDay=ms=>(picked&&picked.month===ms)?picked.d:null;
  const DAY=864e5,TZ='Asia/Manila';
  const money=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
  const signed=v=>(v>0?'+':v<0?'−':'')+money(Math.abs(v));
@@ -22393,11 +22489,11 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
  }
  window.savelyDayDetails=show;
  document.getElementById('savDetails').addEventListener('click',e=>{const b=e.target.closest('.sv-bank');if(b&&!savingsTrendSelectedBank){savingsTrendSelectedBank=b.dataset.bank;renderSavingsTrend();}});
- document.querySelectorAll('.sv-view button').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('.sv-view button').forEach(x=>x.setAttribute('aria-pressed',x===b));show();});
+ document.querySelectorAll('.sv-view button').forEach(b=>b.onclick=()=>{view=b.dataset.view;window.savelyTrendView=view;document.querySelectorAll('.sv-view button').forEach(x=>x.setAttribute('aria-pressed',x===b));show();if(typeof renderSavingsTrend==='function')renderSavingsTrend();});
  // click or tap a day on the graph to see its details
  const wrap=document.getElementById('savingsTrendCanvasWrap');
  if(wrap)wrap.addEventListener('click',e=>{
-  const cv=document.getElementById('savingsTrendChart'),m=cv&&cv._savM;if(!m)return;
+  const cv=document.getElementById('savingsTrendChart'),m=cv&&cv._savM;if(!m||m.mode==='time')return;
   const d=Math.floor((e.clientX-cv.getBoundingClientRect().left-m.pad.l)/m.step);
   if(d>=0&&m.days[d]){picked={month:m.monthStart,d};show();}
  },true);
