@@ -23358,7 +23358,7 @@ body.christmas-theme .xmas-snow{display:block}
   };
 
   /* ---------- temper: spin her twice -> angry idle, keep clicking -> stomp, more clicks -> full rage ---------- */
-  var CLICKS_TO_STOMP=5,CLICKS_TO_RAGE=9,CALM_AFTER_MS=10000,SPIN_WINDOW_MS=40000;
+  var CLICKS_TO_STOMP=6,CLICKS_TO_RAGE=10,CALM_AFTER_MS=10000,SPIN_WINDOW_MS=40000;
   function aseq(p){return [1,2,3,4,5,6].map(function(n){return 'a_'+p+n;});}
   var A_IDLE=aseq('idle'),A_STOMP=aseq('stomp'),A_RAGE=aseq('rage');
   var IDLE_MS=[450,350,450,350,450,450],STOMP_MS=[320,280,240,280,280,320];
@@ -23397,7 +23397,7 @@ body.christmas-theme .xmas-snow{display:block}
   function startTemper(firstClicks){
     clearTimers();hearts(false);fx('');hovered=false;roamTarget=null;restLevel=0;
     bot.classList.remove('show-detail');
-    state='temper';tStage=1;tClicks=firstClicks||2;tI=0;tPeekUntil=0;
+    state='temper';tStage=1;tClicks=firstClicks||3;tI=0;tPeekUntil=0;
     if(firstClicks){tPeekUntil=Date.now()+650;setPose('a_idle2',0);say('angry',pick(CLICK1));}
     else say('angry','Hoy! Tama na ang ikot-ikot ng cursor! 😠');
     tTalkAt=Date.now();
@@ -23695,7 +23695,7 @@ body.christmas-theme .xmas-snow{display:block}
     later(function(){hearts(false);fx('');pose(REST);say(null,null);state='idle';lastTouch=Date.now();},4600);
   }
 
-  var CLICKS_TO_ANGRY=3,POKE_RESET_MS=6000,pokes=0,lastPoke=0;
+  var CLICKS_TO_ANGRY=4,POKE_RESET_MS=6000,pokes=0,lastPoke=0;
   function poke(){
     var now=Date.now();
     if(now-lastPoke>POKE_RESET_MS)pokes=0;
@@ -23704,8 +23704,9 @@ body.christmas-theme .xmas-snow{display:block}
     clearTimers();hovered=false;roamTarget=null;restLevel=0;vx=vy=0;actBusy=true;
     hearts(pokes===1);fx('hop');
     if(pokes===1){emo('happy');say('happy','Hihi! Hello! 💕');}
-    else{emo('surprised');say('surprised','Uy, isa pa talaga? 👀');}
-    later(function(){endAct(true);},2500);
+    else if(pokes===2){emo('surprised');say('surprised','Uy, isa pa talaga? 👀');}
+    else{emo('pouting');say('pouting','Hmp... isa na lang, magagalit na ako!');}
+    later(function(){endAct(false);},2500);   // stays put after a poke
   }
   function clickCherry(){
     lastTouch=Date.now();
