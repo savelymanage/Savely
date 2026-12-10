@@ -7155,7 +7155,7 @@ function openDebtCollectionDeposit(id){
 }
 
 function setDebtFilter(filter){debtDirectionFilter=filter;renderDebtPage();}
-function changeDebtMonth(delta){debtCalendarCursor.setMonth(debtCalendarCursor.getMonth()+delta);debtSelectedDate=debtLocalISO(new Date(debtCalendarCursor.getFullYear(),debtCalendarCursor.getMonth(),1));renderDebtPage();}
+function changeDebtMonth(delta){const now=new Date();if(delta<0&&debtCalendarCursor<=new Date(now.getFullYear(),now.getMonth(),1))return;debtCalendarCursor.setMonth(debtCalendarCursor.getMonth()+delta);debtSelectedDate=debtLocalISO(new Date(debtCalendarCursor.getFullYear(),debtCalendarCursor.getMonth(),1));renderDebtPage();}
 function goToDebtToday(){const now=new Date();debtCalendarCursor=new Date(now.getFullYear(),now.getMonth(),1);debtSelectedDate=debtLocalISO(now);renderDebtPage();}
 function selectDebtDate(iso){
  debtSelectedDate=iso;
@@ -7200,6 +7200,10 @@ function renderDebtPage(){
 function renderDebtCalendar(){
  const grid=document.getElementById('debtCalendarGrid'),label=document.getElementById('debtCalendarMonthLabel');
  if(!grid||!label)return;
+ const minMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+ if(debtCalendarCursor<minMonth)debtCalendarCursor=new Date(minMonth);
+ const prevBtn=document.querySelector('[onclick="changeDebtMonth(-1)"]');
+ if(prevBtn){const atMin=debtCalendarCursor<=minMonth;prevBtn.disabled=atMin;prevBtn.style.opacity=atMin?'.35':'';prevBtn.style.cursor=atMin?'default':'';}
  const year=debtCalendarCursor.getFullYear(),month=debtCalendarCursor.getMonth();
  label.textContent=debtCalendarCursor.toLocaleDateString('en-PH',{month:'long',year:'numeric'});
  const first=new Date(year,month,1),offset=first.getDay(),days=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate();
@@ -7844,8 +7848,9 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
       <p class="savely-auto-rate-note">This is an existing scheduled installment. Its amount already includes any interest recorded when it was created. Editing this amount will not apply interest a second time.</p>
       ${Array.isArray(current.shopeeProducts)&&current.shopeeProducts.length?`<div class="savely-shopee-saved-products"><strong>SPayLater products</strong>${current.shopeeProducts.map(product=>`<div><span>${esc(product.name||'Product')}</span><b>${peso(product.amount)}</b></div>`).join('')}</div>`:''}
      </div>`:''}
-    ${!(isOwed&&!current)?`<div class="field"><label for="debtTotalAmount">${current?'Scheduled amount (₱)':isOwed?'Total amount to pay (₱)':'Total amount to collect (₱)'}</label><input id="debtTotalAmount" type="number" min="0.01" step="0.01" required value="${current?Number(current.amount).toFixed(2):''}" placeholder="e.g. 3500"></div>`:''}
+    ${!(isOwed&&!current)?`<div class="field"><label for="debtTotalAmount">${current?'Scheduled amount (₱)':isOwed?'Total amount to pay (₱)':'Amount lent (₱)'}</label><input id="debtTotalAmount" type="number" min="0.01" step="0.01" required value="${current?Number(current.amount).toFixed(2):''}" placeholder="e.g. 3500"></div>`:''}
     <div class="field"><label for="debtFirstDue">${isOwed?'First due date':'Expected collection date'}</label><input id="debtFirstDue" type="date" required value="${current?esc(current.dueDate):(defaultDate||debtLocalISO(new Date()))}"></div>
+    ${!isOwed&&!current?`<div class="field full"><label for="debtAddedInterest">Added interest (₱) · optional</label><input id="debtAddedInterest" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 100"><small class="muted">Added on top of the amount lent.</small></div>`:''}
     <div class="savely-debt-plan-card field full">
      <div class="savely-debt-plan-heading"><div><strong>Repayment plan</strong><span>Choose how often the payment or collection should happen.</span></div><span class="savely-debt-plan-badge">SCHEDULE</span></div>
      <div class="savely-debt-plan-grid">
@@ -8017,7 +8022,7 @@ function initSavelyDebtFormWizard(modal){
   const raw=String(installments.value||'').trim();
   const count=Number(raw);
   const start=dueField.value;
-  const amount=Number(amountField.value);
+  const amount=Number(amountField.value)+(Number(modal.querySelector('#debtAddedInterest')?.value)||0);
   const repeat=frequency.value;
   if(!raw||!Number.isInteger(count)||count<1||count>48){
    preview.innerHTML='<span class="savely-debt-preview-muted">Enter a whole number from 1 to 48.</span>';
@@ -8153,6 +8158,7 @@ function initSavelyDebtFormWizard(modal){
   current.shopeeProducts.forEach(product=>addShopeeProductRow(product));
  }
  syncShopeeProductVisibility();
+ modal.querySelector('#debtAddedInterest')?.addEventListener('input',()=>updateSchedulePreview());
  updateSchedulePreview();
  modal.querySelector('#savelyDebtForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -8169,14 +8175,16 @@ function initSavelyDebtFormWizard(modal){
   const interestAmount=autoQuote?Math.round(autoQuote.interest*100)/100:Math.max(0,Number(current&&current.interestAmount)||0);
   const interestCharges=autoQuote?Math.round(autoQuote.fees*100)/100:Math.max(0,Number(current&&current.interestCharges)||0);
   const shopeeProducts=isOwed&&String(kind).toLowerCase().includes('shopee spaylater')?collectShopeeProducts():[];
-  const amount=principalField?Math.round(autoQuote.total*100)/100:Number(modal.querySelector('#debtTotalAmount').value);
+  const addedInterest=Math.round(Math.max(0,Number(modal.querySelector('#debtAddedInterest')?.value)||0)*100)/100;
+  const baseAmount=principalField?0:Math.round(Number(modal.querySelector('#debtTotalAmount').value)*100)/100;
+  const amount=principalField?Math.round(autoQuote.total*100)/100:Math.round((baseAmount+addedInterest)*100)/100;
   const dueDate=modal.querySelector('#debtFirstDue').value;
   let repeat=frequency.value;
   const enteredCount=Number(installments.value);
   if(!current&&repeat==='once'&&Number.isInteger(enteredCount)&&enteredCount>1){repeat='monthly';frequency.value='monthly';}
   const count=current?1:(repeat==='once'?1:enteredCount);
   if(!title){toast('Enter a name or description.');return;}
-  if(!Number.isFinite(amount)||amount<=0){toast('Enter an amount greater than zero.');return;}
+  if(!Number.isFinite(amount)||amount<=0||(!principalField&&baseAmount<=0)){toast('Enter an amount greater than zero.');return;}
   if(autoPreset&&autoPreset.shopeeSpayLater&&(!Number.isFinite(spaylaterProcessingFeeRate)||spaylaterProcessingFeeRate<0||spaylaterProcessingFeeRate>7)){toast('Enter the SPayLater processing fee from 0% to 7%.');if(shopeeProcessingFeeRate)shopeeProcessingFeeRate.focus();return;}
   if(!dueDate){toast('Choose a date.');return;}
   if(!current&&(!Number.isInteger(count)||count<1||count>48)){toast('Enter a whole number of payments from 1 to 48.');installments.focus();return;}
@@ -8197,8 +8205,8 @@ function initSavelyDebtFormWizard(modal){
    closeDebtForm();if(dir==='lent')render();else renderDebtPage();toast('Debt record updated.');return;
   }
   const seriesId='debt-'+uid(),base=Math.floor((amount/count)*100)/100,created=[];
-  const principalTotal=principalField&&autoQuote?Math.round(principalAmount*100)/100:amount;
-  const totalInterest=principalField&&autoQuote?Math.round(interestAmount*100)/100:0;
+  const principalTotal=principalField&&autoQuote?Math.round(principalAmount*100)/100:Math.round((amount-addedInterest)*100)/100;
+  const totalInterest=principalField&&autoQuote?Math.round(interestAmount*100)/100:addedInterest;
   const totalFees=principalField&&autoQuote?Math.round(interestCharges*100)/100:0;
   const principalBase=Math.floor((principalTotal/count)*100)/100;
   const interestBase=Math.floor((totalInterest/count)*100)/100;
@@ -8218,7 +8226,7 @@ function initSavelyDebtFormWizard(modal){
   let lentBankItem=null,lentBankBackup=null;
   if(dir==='lent'&&lentBank){
    lentBankItem=savelyFindFinancialBankItem(lentBank);
-   const totalOut=Math.round(created.reduce((sum,record)=>sum+Number(record.amount||0),0)*100)/100;
+   const totalOut=principalTotal;
    if(!lentBankItem){toast(`${lentBank} is not in your Savings yet. Add it first, or clear the bank selection.`);return;}
    if(totalOut>(Number(lentBankItem.amount)||0)+0.000001){toast(`${lentBankItem.name} only has ${peso(lentBankItem.amount)}. Lower the amount or choose another bank.`);return;}
    lentBankBackup=JSON.stringify(lentBankItem);
@@ -10577,6 +10585,19 @@ function financialItemTrendIndicator(item){
  if(delta< -0.004)return `<span title="Decreased by ${peso(Math.abs(delta))}" style="display:inline-flex;width:18px;justify-content:center;color:var(--red);font-size:15px;font-weight:900">↓</span>`;
  return '<span title="No balance change" style="display:inline-flex;width:18px;justify-content:center;color:var(--muted);font-weight:900">•</span>';
 }
+function savelyHideLentTip(){document.getElementById('savelyLentTip')?.remove();}
+function savelyShowLentTip(row,members){
+ savelyHideLentTip();
+ const tip=document.createElement('div');tip.id='savelyLentTip';tip.setAttribute('role','tooltip');
+ tip.style.cssText='position:fixed;z-index:40000;min-width:220px;max-width:calc(100vw - 24px);max-height:50vh;overflow:auto;padding:10px 12px;border-radius:12px;background:#243b33;color:#fff;font-size:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);pointer-events:none';
+ tip.innerHTML=members.map(m=>`<div style="display:flex;justify-content:space-between;gap:20px;padding:3px 0"><span>${esc(String(m.name||'').replace(/^Money lent · /,''))}</span><strong class="savely-private-number">${peso(m.amount)}</strong></div>`).join('');
+ document.body.appendChild(tip);
+ const r=row.cells[0].getBoundingClientRect(),h=tip.offsetHeight;
+ tip.style.left=Math.max(12,Math.min(r.left+48,window.innerWidth-tip.offsetWidth-12))+'px';
+ tip.style.top=(r.bottom+h+8>window.innerHeight?Math.max(8,r.top-h-4):r.bottom-6)+'px';
+}
+window.addEventListener('scroll',savelyHideLentTip,true);
+document.addEventListener('click',e=>{if(!e.target.closest('tr[data-financial-item-id="receivable-group"]'))savelyHideLentTip();});
 function renderSavingsList(){
  const items=Array.isArray(data.savingsList)?data.savingsList:[];
  const goalBankItems=(Array.isArray(data.goals)?data.goals:[]).flatMap(goal=>(Array.isArray(goal.banks)?goal.banks:Array.isArray(goal.selectedBanks)?goal.selectedBanks:[]).map((bank,index)=>{const bankName=typeof bank==='string'?bank:(bank.name||bank.bankName||bank.bank||'Bank');const linked=(bank&&typeof bank==='object'&&bank.financialItemId?(data.savingsList||[]).find(item=>String(item.id)===String(bank.financialItemId)):null)||savelyFindFinancialBankItem(bankName);const rawAmount=linked?linked.amount:(typeof bank==='object'?(bank.amount??bank.balance??bank.value??0):0);return {id:`goalalloc-${goal.id}-${encodeURIComponent(bankName)}`,name:`${goal.name||'Savings Goal'} · ${bankName}`,amount:Math.max(0,Number(rawAmount)||0),category:'Savings',date:goal.created||todayISO(),isGoalAllocation:true,goalId:goal.id,bankName,allocationIndex:index,financialItemId:linked?linked.id:null};})).filter(item=>!item.financialItemId);
@@ -10586,6 +10607,15 @@ function renderSavingsList(){
  const orderIndex=new Map(savedOrder.map((id,index)=>[String(id),index]));
  categoryItems.sort((a,b)=>{const ai=orderIndex.has(String(a.id))?orderIndex.get(String(a.id)):Number.MAX_SAFE_INTEGER;const bi=orderIndex.has(String(b.id))?orderIndex.get(String(b.id)):Number.MAX_SAFE_INTEGER;return ai-bi;});
  let selected=[...categoryItems,...(activeFinancialCategory==='Savings'?goalBankItems:[])];
+ const lentMembers=selected.filter(i=>i.isReceivable);
+ savelyHideLentTip();
+ if(lentMembers.length){
+  selected=selected.filter(i=>!i.isReceivable);
+  selected.push({id:'receivable-group',name:'Money lent',category:'Savings',isReceivable:true,isReceivableGroup:true,members:lentMembers,
+   amount:Math.round(lentMembers.reduce((s,i)=>s+(Number(i.amount)||0),0)*100)/100,
+   date:lentMembers.map(i=>i.date).sort().pop(),
+   changeHistory:lentMembers.flatMap(i=>Array.isArray(i.changeHistory)?i.changeHistory:[])});
+ }
  selected.sort((a,b)=>Number(b.amount||0)-Number(a.amount||0));
  if(financialSortMode==='amount-desc')selected.sort((a,b)=>Number(b.amount||0)-Number(a.amount||0));
  else if(financialSortMode==='amount-asc')selected.sort((a,b)=>Number(a.amount||0)-Number(b.amount||0));
@@ -10625,7 +10655,7 @@ function renderSavingsList(){
  renderSavingsTrend();
  renderOverallTrend();
  const target=document.getElementById('savingsListTable');
- target.innerHTML=selected.length?`<table><thead><tr><th>Item / source</th><th>Date added</th><th class="financial-trend-col" aria-label="Balance trend"></th><th style="text-align:right">Amount</th>${activeFinancialCategory==='Savings'?'<th>Interest estimate</th>':''}<th></th></tr></thead><tbody>${selected.map(item=>`<tr data-financial-item-id="${esc(item.id)}" data-trend-bank="${esc(item.isGoalAllocation?item.name:(item.bankName||item.name))}" title="Click to focus this item on the graph" draggable="true" class="financial-draggable-row" style="cursor:pointer"><td><div class="tx-title" style="display:flex;align-items:center;min-width:180px">${financialBankLogo(item.bankName||item.name)}<span>${item.isGoalAllocation?`<span class="goal-linked-item">${esc(item.name)}</span><div class="footer-note">Linked from Savings Goals</div>`:esc(item.name)}</span></div></td><td>${fmtDate(item.date)}</td><td class="financial-trend-col" style="text-align:center;width:42px">${financialItemTrendIndicator(item)}</td><td style="text-align:right;font-weight:800;color:${item.category==='Debt'?'var(--red)':'var(--text)'}"><span style="display:inline-flex;align-items:center;justify-content:flex-end;gap:6px"><span class="savely-private-number">${item.category==='Debt'?'−':'+'}${peso(item.amount)}</span></span></td>${activeFinancialCategory==='Savings'?`<td>${item.isReceivable?'<span class="muted">Receivable · No bank interest</span>':(/^maya$/i.test(String(item.bankName||item.name||'').trim())||/maya savings/i.test(String(item.bankName||item.name||'')))?mayaInterestEstimate(item.amount,item.mayaBonusRate||3):(interestEstimate(item.amount,getInterestRate(item.bankName||item.name,item.category))||'<span class="muted">Rate unavailable</span>')}</td>`:''}<td style="text-align:right"><div class="savings-item-actions"><button type="button" class="savings-item-menu-button" aria-label="Savings item actions" aria-expanded="false" onclick="toggleSavingsItemMenu(event,'${esc(String(item.id))}')">⋯</button><div class="savings-item-menu" id="savings-item-menu-${esc(String(item.id))}">${item.isReceivable?savingsLinkedDebtMenuHTML(item):item.isGoalAllocation?`<button type="button" class="apply-savings-goal-action is-disabled" disabled aria-disabled="true" title="This bank is already linked to a savings goal">Apply to savings goal ✓</button><button type="button" onclick="closeSavingsItemMenus();openGoalAllocationHistory('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">History</button><button type="button" onclick="closeSavingsItemMenus();editGoal('${esc(String(item.goalId))}')">Edit</button><button type="button" class="menu-delete" onclick="closeSavingsItemMenus();removeGoalBankAllocation('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">Delete</button>`:`${activeFinancialCategory==='Savings'?`<button type="button" class="apply-savings-goal-action" data-savings-item-id="${esc(String(item.id))}" onclick="event.preventDefault();event.stopPropagation();closeSavingsItemMenus();askAddSavingsToGoal(this.dataset.savingsItemId)">Apply to savings goal</button><button type="button" onclick="closeSavingsItemMenus();openSavingsTransfer('${esc(String(item.id))}')">Transfer</button>`:''}<button type="button" onclick="closeSavingsItemMenus();openSavingsHistory('${esc(String(item.id))}')">History</button><button type="button" onclick="closeSavingsItemMenus();editFinancialItem('${esc(String(item.id))}')">Edit</button><button type="button" class="menu-delete" onclick="closeSavingsItemMenus();deleteSavingsItem('${esc(String(item.id))}')">Delete</button>`}</div></div></td></tr>`).join('')}</tbody></table><div class="between savely-items-updated-footer" style="margin-top:14px;padding:4px 96px 8px 0;gap:8px;justify-content:flex-end;font-size:13px"><span style="color:var(--muted)">Last updated</span><strong id="savingsItemsLastUpdated" style="font-weight:700">${getSavingsItemsLastUpdatedLabel(selected)}</strong></div>`:`<div class="empty">No ${activeFinancialCategory.toLowerCase()} items yet. Click Add to create one.</div>`;
+ target.innerHTML=selected.length?`<table><thead><tr><th>Item / source</th><th>Date added</th><th class="financial-trend-col" aria-label="Balance trend"></th><th style="text-align:right">Amount</th>${activeFinancialCategory==='Savings'?'<th>Interest estimate</th>':''}<th></th></tr></thead><tbody>${selected.map(item=>`<tr data-financial-item-id="${esc(item.id)}" data-trend-bank="${esc(item.isGoalAllocation?item.name:(item.bankName||item.name))}" title="Click to focus this item on the graph" draggable="true" class="financial-draggable-row" style="cursor:pointer"><td><div class="tx-title" style="display:flex;align-items:center;min-width:180px">${financialBankLogo(item.bankName||item.name)}<span>${item.isGoalAllocation?`<span class="goal-linked-item">${esc(item.name)}</span><div class="footer-note">Linked from Savings Goals</div>`:esc(item.name)}</span></div></td><td>${fmtDate(item.date)}</td><td class="financial-trend-col" style="text-align:center;width:42px">${financialItemTrendIndicator(item)}</td><td style="text-align:right;font-weight:800;color:${item.category==='Debt'?'var(--red)':'var(--text)'}"><span style="display:inline-flex;align-items:center;justify-content:flex-end;gap:6px"><span class="savely-private-number">${item.category==='Debt'?'−':'+'}${peso(item.amount)}</span></span></td>${activeFinancialCategory==='Savings'?`<td>${item.isReceivable?'<span class="muted">Receivable · No bank interest</span>':(/^maya$/i.test(String(item.bankName||item.name||'').trim())||/maya savings/i.test(String(item.bankName||item.name||'')))?mayaInterestEstimate(item.amount,item.mayaBonusRate||3):(interestEstimate(item.amount,getInterestRate(item.bankName||item.name,item.category))||'<span class="muted">Rate unavailable</span>')}</td>`:''}<td style="text-align:right"><div class="savings-item-actions"><button type="button" class="savings-item-menu-button" aria-label="Savings item actions" aria-expanded="false" onclick="toggleSavingsItemMenu(event,'${esc(String(item.id))}')">⋯</button><div class="savings-item-menu" id="savings-item-menu-${esc(String(item.id))}">${item.isReceivableGroup?`<button type="button" onclick="closeSavingsItemMenus();showPage('debt')">Open Debt page</button>`:item.isReceivable?savingsLinkedDebtMenuHTML(item):item.isGoalAllocation?`<button type="button" class="apply-savings-goal-action is-disabled" disabled aria-disabled="true" title="This bank is already linked to a savings goal">Apply to savings goal ✓</button><button type="button" onclick="closeSavingsItemMenus();openGoalAllocationHistory('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">History</button><button type="button" onclick="closeSavingsItemMenus();editGoal('${esc(String(item.goalId))}')">Edit</button><button type="button" class="menu-delete" onclick="closeSavingsItemMenus();removeGoalBankAllocation('${esc(String(item.goalId))}','${esc(String(item.bankName))}')">Delete</button>`:`${activeFinancialCategory==='Savings'?`<button type="button" class="apply-savings-goal-action" data-savings-item-id="${esc(String(item.id))}" onclick="event.preventDefault();event.stopPropagation();closeSavingsItemMenus();askAddSavingsToGoal(this.dataset.savingsItemId)">Apply to savings goal</button><button type="button" onclick="closeSavingsItemMenus();openSavingsTransfer('${esc(String(item.id))}')">Transfer</button>`:''}<button type="button" onclick="closeSavingsItemMenus();openSavingsHistory('${esc(String(item.id))}')">History</button><button type="button" onclick="closeSavingsItemMenus();editFinancialItem('${esc(String(item.id))}')">Edit</button><button type="button" class="menu-delete" onclick="closeSavingsItemMenus();deleteSavingsItem('${esc(String(item.id))}')">Delete</button>`}</div></div></td></tr>`).join('')}</tbody></table><div class="between savely-items-updated-footer" style="margin-top:14px;padding:4px 96px 8px 0;gap:8px;justify-content:flex-end;font-size:13px"><span style="color:var(--muted)">Last updated</span><strong id="savingsItemsLastUpdated" style="font-weight:700">${getSavingsItemsLastUpdatedLabel(selected)}</strong></div>`:`<div class="empty">No ${activeFinancialCategory.toLowerCase()} items yet. Click Add to create one.</div>`;
  // Clicking a savings row focuses the growth graph on that bank; clicking it again restores all banks.
  const tbody=target.querySelector('tbody');
  if(tbody){
@@ -10642,6 +10672,14 @@ function renderSavingsList(){
      actions.insertBefore(badge,actions.firstChild);
      actions.classList.add('has-linked-badge');
     }
+   }
+   if(row.dataset.financialItemId==='receivable-group'){
+    const group=selected.find(i=>i.isReceivableGroup);
+    row.removeAttribute('title');
+    row.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')savelyShowLentTip(row,group.members);});
+    row.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')savelyHideLentTip();});
+    row.addEventListener('click',e=>{if(e.target.closest('button,.savings-item-menu'))return savelyHideLentTip();savelyShowLentTip(row,group.members);});
+    return;
    }
    row.addEventListener('click',event=>{
     if(event.target.closest('button,a,input,select,textarea,.drag-handle'))return;
@@ -11016,14 +11054,14 @@ function editFinancialItem(id){
  if(item.isReceivable)return toast('Money lent is managed from the Debt page.');
  document.getElementById('editFinancialId').value=item.id;
  document.getElementById('editFinancialName').value=item.name||'';
- document.getElementById('editFinancialAmount').value=Number(item.amount)||0;
+ document.getElementById('editFinancialAmount').value=(Number(item.amount)||0).toFixed(2);
  document.getElementById('financialEditBackdrop').style.display='flex';
 }
 function closeFinancialEdit(){document.getElementById('financialEditBackdrop').style.display='none'}
 function saveFinancialEdit(){
  const id=document.getElementById('editFinancialId').value;
  const name=document.getElementById('editFinancialName').value.trim();
- const amount=Number(document.getElementById('editFinancialAmount').value);
+ const amount=Math.round(Number(document.getElementById('editFinancialAmount').value)*100)/100;
  if(!name){toast('Enter a bank, wallet, or item name.');return;}
  if(!Number.isFinite(amount)||amount<0){toast('Enter a valid amount.');return;}
  const item=(data.savingsList||[]).find(x=>String(x.id)===String(id));
@@ -12028,7 +12066,7 @@ function updateMariBankLivePanel(){
  const amountEl=panel.querySelector('#mariBankLiveInterestAmount');
  const balanceEl=panel.querySelector('#mariBankLiveBalance');
  const timestampEl=panel.querySelector('#mariBankLiveTimestamp');
- if(amountEl)amountEl.textContent='+'+new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:6,maximumFractionDigits:6}).format(accruedToday);
+ if(amountEl)amountEl.textContent='+'+new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:2,maximumFractionDigits:2}).format(accruedToday);
  if(balanceEl)balanceEl.textContent=peso(balance);
  const fullDayEl=panel.querySelector('#mariBankFullDayEstimate');
  if(fullDayEl)fullDayEl.textContent=peso(dailyNet);
@@ -17823,7 +17861,7 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     const page=activePage();
     if(page==='page-financial-list')return {label:'Add Savings',icon:'＋',run:()=>document.getElementById('topbarAddSavingsButton')?.click()};
     if(page==='page-salary')return {label:'Add Salary Amount',icon:'＋',run:()=>document.getElementById('salaryDetailsOpenButton')?.click()};
-    if(page==='page-debt')return {label:'Add Debt',icon:'＋',run:()=>document.getElementById('topbarAddDebtButton')?.click()};
+    if(page==='page-debt')return {label:debtDirectionFilter==='owed'?'Add Payment Schedule':debtDirectionFilter==='lent'?'Add Collection':'Add Debt',icon:'＋',run:()=>document.getElementById('topbarAddDebtButton')?.click()};
     if(page==='page-budget')return {label:'Add Expense',icon:'＋',run:()=>window.openExpenseEntry?.()};
     if(page==='page-goals')return {label:'Create Savings Goal',icon:'＋',run:()=>window.openModal?.('goal')};
     if(page==='page-holidays'&&document.getElementById('page-holidays')?.classList.contains('personal-events-mode'))return {label:'Add Event',icon:'＋',run:()=>window.openPersonalEventForm?.()};
@@ -22498,6 +22536,39 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   if(d>=0&&m.days[d]){picked={month:m.monthStart,d};show();}
  },true);
  show();
+})();
+</script>
+<script id="savely-swipe-and-decimals">
+(function(){
+ const grid=document.getElementById('debtCalendarGrid');
+ if(grid){
+  let start=null,swiped=false,wheelAt=0;
+  grid.style.touchAction='pan-y';grid.style.userSelect='none';
+  grid.addEventListener('pointerdown',e=>{swiped=false;start=(e.pointerType==='mouse'&&(e.button!==0||e.target.closest('[data-debt-drag]')))?null:{x:e.clientX,y:e.clientY};});
+  window.addEventListener('pointerup',e=>{
+   if(!start)return;
+   const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
+   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+   swiped=true;setTimeout(()=>{swiped=false;},50);
+   changeDebtMonth(dx<0?1:-1);
+  });
+  window.addEventListener('pointercancel',()=>{start=null;});
+  grid.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();swiped=false;}},true);
+  grid.addEventListener('wheel',e=>{
+   if(Math.abs(e.deltaX)<30||Math.abs(e.deltaX)<Math.abs(e.deltaY))return;
+   e.preventDefault();
+   const quiet=Date.now()-wheelAt>250;wheelAt=Date.now();
+   if(quiet)changeDebtMonth(e.deltaX>0?1:-1);
+  },{passive:false});
+ }
+ document.addEventListener('focusout',e=>{
+  const el=e.target;
+  if(!el.matches||!el.matches('input[type="number"]')||el.value==='')return;
+  const label=(el.labels&&el.labels[0]&&el.labels[0].textContent)||'';
+  if(!label.includes('₱'))return;
+  const fixed=Number(el.value).toFixed(2);
+  if(el.value!==fixed){el.value=fixed;el.dispatchEvent(new Event('input',{bubbles:true}));}
+ });
 })();
 </script>
 </body>
