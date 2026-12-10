@@ -4939,8 +4939,10 @@ html body .savely-debt-direction-banner .savely-debt-direction-icon{background:v
 html body .savely-debt-form-dialog .savely-debt-wizard-top{background:transparent!important;border-color:var(--line,#e2e8f0)!important}
 html body .savely-debt-form-dialog .savely-debt-wizard-step-chip{background:transparent!important}
 html body .savely-debt-form-dialog .savely-debt-wizard-step-chip.active{background:transparent!important;border-color:#128765!important}
-html body #savelyDebtSideModal #debtSideOwe{background:transparent!important}
-html body #savelyDebtSideModal #debtSideLent{background:transparent!important}
+html body #savelyDebtSideModal #debtSideOwe{background:#fdf0f1!important}
+html body #savelyDebtSideModal #debtSideLent{background:#eaf8f1!important}
+html body.dark-theme #savelyDebtSideModal #debtSideOwe{background:#2a1a20!important}
+html body.dark-theme #savelyDebtSideModal #debtSideLent{background:#12261f!important}
 html body #savelyDebtSideModal #debtSideOwe:hover{border-color:#e07b86!important}
 html body #savelyDebtSideModal #debtSideLent:hover{border-color:#12a577!important}
 html body .ddm-stat-owe{background:#fdf0f1!important;border-color:#f4c9ce!important}
@@ -5561,7 +5563,7 @@ html body .sv-range button{padding:0 16px!important}
 <button type="button" class="financial-tab" data-settings-tab="backup">Data Backup</button>
 <button type="button" class="financial-tab" data-settings-tab="security">Local Security</button>
 <button type="button" class="financial-tab" data-settings-tab="account">Account</button><button type="button" class="financial-tab" data-settings-tab="themes">Themes</button><button type="button" class="financial-tab" data-settings-tab="version-history">Version History</button>
-</div><div class="section-grid"><div class="panel" id="settingsDateTimePanel" data-settings-panel="datetime"><div class="panel-head"><div><h2>Live date &amp; time</h2><div class="panel-sub">Current local time in the Philippines, updated every second.</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openDateTimeSettings()">✎ Edit</button><span class="pill">LIVE</span></div><div id="settingsLiveDateTime" aria-live="off" style="padding:18px 0 8px"><div style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums">Loading time…</div><div class="muted">Loading date…</div></div><div class="panel-sub" id="dateTimeZoneLabel">Timezone: Asia/Manila (UTC+8)</div><div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)" id="weatherLocationSettings"><div class="panel-head" style="margin-bottom:8px"><div><h3 style="margin:0;font-size:14px">Weather location</h3><div class="panel-sub">Choose a Philippine region, province, city/municipality, and barangay.</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openWeatherLocationSettings()">✎ Edit location</button></div><div id="weatherLocationSummary" class="muted" style="font-size:13px">Using device location when available</div></div></div><div class="panel" id="settingsBackupPanel" data-settings-panel="backup"><div class="panel-head"><div><h2>Data backup</h2><div class="panel-sub">Save a copy of your records or restore a backup.</div></div></div><p class="muted">Your data is stored locally and synced to your signed-in account when Supabase database setup is complete. Export a backup regularly.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-primary" onclick="backupJSON()">↓ Download backup</button><label class="btn btn-light">↑ Restore backup<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label><button class="btn btn-danger" type="button" onclick="deleteAllRecords()">Delete all your records</button></div></div><div class="panel" id="settingsRecurringPanel" data-settings-panel="recurring"><div class="panel-head"><div><h2>Recurring deposits</h2><div class="panel-sub">Track planned deposits. This file does not execute bank transfers.</div></div><button class="btn btn-primary" onclick="openModal('recurring')">＋ Add schedule</button></div><div id="recurringList"></div></div><div class="panel" id="settingsSecurityPanel" data-settings-panel="security"><div class="panel-head"><div><h2>Local security</h2></div></div><p class="muted">Savely uses Supabase email one-time-code authentication. Cloud financial-data sync requires the savely_user_data table and row-level security policies to be configured.</p><button class="btn btn-danger" onclick="resetData()">Reset all local data</button></div><div class="panel" id="settingsThemesPanel" data-settings-panel="themes"><div class="panel-head"><div><h2>Themes</h2><div class="panel-sub">Personalize the appearance of Savely on this device.</div></div></div><div class="theme-choice-card"><div class="theme-choice-copy"><div class="theme-choice-icon" id="themeModeIcon">🌗</div><div><strong>Day &amp; night mode</strong><p class="muted" style="margin:4px 0 0">Automatically switches to a dark UI at night and returns to the white UI in the morning.</p></div></div><div class="field" style="min-width:180px;max-width:220px"><label for="themeModeSelect">Theme mode</label><select id="themeModeSelect" aria-label="Theme mode"><option value="auto">Automatic (Day &amp; Night)</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div></div><div class="panel-sub" id="themeStatus" style="margin-top:12px">Automatic mode: light from 6:00 AM to 5:59 PM, dark from 6:00 PM to 5:59 AM.</div></div><div class="panel" id="settingsVersionHistoryPanel" data-settings-panel="version-history"><div class="panel-head"><div><h2>Version history</h2><div class="panel-sub">Review Savely updates by version and importance.</div></div></div><div id="savelyVersionHistory"></div></div><div class="panel" id="settingsAccountPanel" data-settings-panel="account"><div class="panel-head"><div><h2>Account &amp; session</h2><div class="panel-sub">Manage your current Savely session.</div></div><span class="pill">ACCOUNT</span></div><p class="muted">Log out to return to the Savely welcome screen. Your locally saved savings data will remain in this browser unless you reset or clear it.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-danger" type="button" id="settingsLogoutButton">↪ Log out</button></div></div></div></div></section>
+</div><div class="section-grid"><div class="panel" id="settingsDateTimePanel" data-settings-panel="datetime"><div class="panel-head"><div><h2>Live date &amp; time</h2><div class="panel-sub">Current local time in the Philippines, updated every second.</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openDateTimeSettings()">✎ Edit</button><span class="pill">LIVE</span></div><div id="settingsLiveDateTime" aria-live="off" style="padding:18px 0 8px"><div style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums">Loading time…</div><div class="muted">Loading date…</div></div><div class="panel-sub" id="dateTimeZoneLabel">Timezone: Asia/Manila (UTC+8)</div><div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)" id="weatherLocationSettings"><div class="panel-head" style="margin-bottom:8px"><div><h3 style="margin:0;font-size:14px">Weather location</h3><div class="panel-sub">Choose a Philippine region, province, city/municipality, and barangay.</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openWeatherLocationSettings()">✎ Edit location</button></div><div id="weatherLocationSummary" class="muted" style="font-size:13px">Using device location when available</div></div></div><div class="panel" id="settingsBackupPanel" data-settings-panel="backup"><div class="panel-head"><div><h2>Data backup</h2><div class="panel-sub">Save a copy of your records or restore a backup.</div></div></div><p class="muted">Your data is stored locally and synced to your signed-in account when Supabase database setup is complete. Export a backup regularly.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-primary" onclick="backupJSON()">↓ Download backup</button><label class="btn btn-light">↑ Restore backup<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label><button class="btn btn-danger" type="button" onclick="deleteAllRecords()">Delete all your records</button></div></div><div class="panel" id="settingsRecurringPanel" data-settings-panel="recurring"><div class="panel-head"><div><h2>Recurring deposits</h2><div class="panel-sub">Track planned deposits. This file does not execute bank transfers.</div></div><button class="btn btn-primary" onclick="openModal('recurring')">＋ Add schedule</button></div><div id="recurringList"></div></div><div class="panel" id="settingsSecurityPanel" data-settings-panel="security"><div class="panel-head"><div><h2>Local security</h2></div></div><p class="muted">Savely uses Supabase email one-time-code authentication. Cloud financial-data sync requires the savely_user_data table and row-level security policies to be configured.</p><div class="theme-choice-card" id="savelyFpSetting" style="margin:14px 0"><div class="theme-choice-copy"><div class="theme-choice-icon">🔐</div><div><strong>Fingerprint to show figures</strong><div class="panel-sub" id="savelyFpNote">On phones, tapping the eye icon to show hidden amounts asks for your fingerprint or face unlock.</div></div></div><label style="display:inline-flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="savelyFpToggle" style="width:20px;height:20px"> On</label></div><button class="btn btn-danger" onclick="resetData()">Reset all local data</button></div><div class="panel" id="settingsThemesPanel" data-settings-panel="themes"><div class="panel-head"><div><h2>Themes</h2><div class="panel-sub">Personalize the appearance of Savely on this device.</div></div></div><div class="theme-choice-card"><div class="theme-choice-copy"><div class="theme-choice-icon" id="themeModeIcon">🌗</div><div><strong>Day &amp; night mode</strong><p class="muted" style="margin:4px 0 0">Automatically switches to a dark UI at night and returns to the white UI in the morning.</p></div></div><div class="field" style="min-width:180px;max-width:220px"><label for="themeModeSelect">Theme mode</label><select id="themeModeSelect" aria-label="Theme mode"><option value="auto">Automatic (Day &amp; Night)</option><option value="light">Light mode</option><option value="dark">Dark mode</option><option value="christmas">🎄 Christmas</option></select></div></div><div class="panel-sub" id="themeStatus" style="margin-top:12px">Automatic mode: light from 6:00 AM to 5:59 PM, dark from 6:00 PM to 5:59 AM.</div></div><div class="panel" id="settingsVersionHistoryPanel" data-settings-panel="version-history"><div class="panel-head"><div><h2>Version history</h2><div class="panel-sub">Review Savely updates by version and importance.</div></div></div><div id="savelyVersionHistory"></div></div><div class="panel" id="settingsAccountPanel" data-settings-panel="account"><div class="panel-head"><div><h2>Account &amp; session</h2><div class="panel-sub">Manage your current Savely session.</div></div><span class="pill">ACCOUNT</span></div><p class="muted">Log out to return to the Savely welcome screen. Your locally saved savings data will remain in this browser unless you reset or clear it.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-danger" type="button" id="settingsLogoutButton">↪ Log out</button></div></div></div></div></section>
 
   
 
@@ -10147,6 +10149,40 @@ function savelyBuildHourly(e){
   let top=ev.clientY+16;if(top+tr.height>innerHeight-8)top=ev.clientY-tr.height-16;top=Math.max(8,Math.min(innerHeight-tr.height-8,top));
   tip.style.left=left+'px';tip.style.top=top+'px';
  }
+ // Live crawl: once every minute the end of the line slides smoothly to the new time.
+ if(live&&samples.length>1){
+  const li=samples.length-1,S=samples[li],C=coords[li];
+  const ST=window.__savelyCrawl||(window.__savelyCrawl={});
+  const minuteH=()=>Math.min(24,(Math.floor(Date.now()/60000)*60000-dayStart)/HR);
+  const setEnd=h=>{S.h=h;S.t=dayStart+h*HR;S.bal=balAt(Date.now());C.x=xOf(h);C.y=yOf(S.bal);};
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shown=minuteH();
+  // If the graph is rebuilt, continue from where the old line ended instead of jumping.
+  if(ST.day===dayStart&&Number.isFinite(ST.h)&&ST.h<shown&&shown-ST.h<0.25)shown=ST.h;
+  setEnd(shown);ST.day=dayStart;ST.h=shown;
+  cancelAnimationFrame(ST.raf);clearInterval(ST.timer);
+  const crawlTo=target=>{
+   const from=S.h,d=target-from;if(d<=1e-6)return;
+   if(calm){setEnd(target);ST.h=target;if(tip.style.display!=='block')draw(-1);return;}
+   const t0=performance.now(),dur=1600;
+   cancelAnimationFrame(ST.raf);
+   const stepFn=now=>{
+    if(!canvas.isConnected)return;
+    const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3),h=from+d*e;
+    setEnd(h);ST.h=h;
+    if(tip.style.display!=='block')draw(-1);
+    if(p<1)ST.raf=requestAnimationFrame(stepFn);
+   };
+   ST.raf=requestAnimationFrame(stepFn);
+  };
+  ST.min=Math.floor(Date.now()/60000);
+  if(minuteH()-shown>1e-6)requestAnimationFrame(()=>crawlTo(minuteH()));
+  ST.timer=setInterval(()=>{
+   if(!canvas.isConnected){clearInterval(ST.timer);cancelAnimationFrame(ST.raf);return;}
+   const m=Math.floor(Date.now()/60000);
+   if(m!==ST.min){ST.min=m;crawlTo(minuteH());}
+  },1000);
+ }
  return {draw,hover};
 }
 function savelyDrawModernTrend(o){
@@ -11975,6 +12011,14 @@ function updateOverviewPrivacyState(){
  if(label)label.textContent=hidden?'Show figures':'Hide figures';
 }
 function toggleOverviewFigures(){
+ // Showing hidden figures on a phone asks for fingerprint / face unlock first.
+ if(!savelyOverviewFiguresVisible&&typeof window.savelyFingerprintGate==='function'){
+  window.savelyFingerprintGate().then(ok=>{if(ok)savelyDoToggleFigures();});
+  return;
+ }
+ savelyDoToggleFigures();
+}
+function savelyDoToggleFigures(){
  savelyOverviewFiguresVisible=!savelyOverviewFiguresVisible;
  try{localStorage.setItem('savelyOverviewFiguresVisible',String(savelyOverviewFiguresVisible));}catch(e){}
  updateOverviewPrivacyState();
@@ -12852,7 +12896,7 @@ accrueRealtimeInterest();
    const hour=new Date().getHours();
    return (hour>=18 || hour<6) ? 'dark' : 'light';
   }
-  return mode==='dark'?'dark':'light';
+  return mode==='dark'?'dark':'light'; // 'christmas' uses the light base
  }
  function applyTheme(mode){
   const actual=effectiveTheme(mode);
@@ -12866,16 +12910,18 @@ accrueRealtimeInterest();
    window.__savelyThemeTransitionTimer=window.setTimeout(()=>root.classList.remove('theme-transitioning'),500);
   }
   document.body.classList.toggle('dark-theme',willBeDark);
+  document.body.classList.toggle('christmas-theme',mode==='christmas');
   if(select && select.value!==mode) select.value=mode;
-  if(icon) icon.textContent=mode==='auto'?'🌗':(actual==='dark'?'☾':'☀️');
+  if(icon) icon.textContent=mode==='christmas'?'🎄':(mode==='auto'?'🌗':(actual==='dark'?'☾':'☀️'));
   if(status){
    if(mode==='auto') status.textContent='Automatic mode is on. '+(actual==='dark'?'Night theme is active. It will return to the white theme at 6:00 AM.':'Day theme is active. Dark theme will turn on at 6:00 PM.');
+   else if(mode==='christmas') status.textContent='Christmas theme is on. Merry Christmas! 🎄';
    else status.textContent=actual==='dark'?'Dark mode is enabled on this device.':'Light mode is enabled on this device.';
   }
  }
  let saved='auto';
  try{saved=localStorage.getItem(key)||'auto'}catch(e){}
- if(!['auto','light','dark'].includes(saved)) saved='auto';
+ if(!['auto','light','dark','christmas'].includes(saved)) saved='auto';
  if(select) select.value=saved;
  applyTheme(saved);
  if(select) select.addEventListener('change',()=>{
@@ -22894,6 +22940,72 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
  }
  check();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+})();
+</script>
+<style id="savely-christmas-theme">
+body.christmas-theme{--bg:#f8f3ea}
+html body.christmas-theme .app > .sidebar,html body.christmas-theme .app > aside.sidebar{background:linear-gradient(180deg,#8f1d26 0%,#6b141c 52%,#0f4a30 100%)!important}
+.xmas-lights{position:fixed;top:0;left:0;right:0;height:16px;z-index:60;pointer-events:none;display:none}
+body.christmas-theme .xmas-lights{display:block}
+.xmas-lights::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 9px 8px,#ff4d5e 0 4px,transparent 5px) 0 0/54px 16px repeat-x,radial-gradient(circle at 27px 8px,#ffd23f 0 4px,transparent 5px) 0 0/54px 16px repeat-x,radial-gradient(circle at 45px 8px,#3ddc84 0 4px,transparent 5px) 0 0/54px 16px repeat-x;animation:xLights 1.6s ease-in-out infinite}
+.xmas-lights::after{content:"";position:absolute;left:0;right:0;top:3px;height:2px;background:#1b3d2b;opacity:.55}
+@keyframes xLights{0%,100%{opacity:1;filter:drop-shadow(0 0 4px rgba(255,255,255,.7))}50%{opacity:.45;filter:none}}
+.xmas-tree-wrap{display:none;flex:0 0 auto;justify-content:center;margin:6px 0 10px;pointer-events:none}
+body.christmas-theme .xmas-tree-wrap{display:flex}
+.app.sidebar-collapsed .xmas-tree-wrap{display:none!important}
+.xmas-tree-fixed{display:none;position:fixed;left:8px;bottom:8px;z-index:55;pointer-events:none;opacity:.95}
+.xmas-tree-fixed svg{width:58px;height:78px}
+@media(max-width:760px){body.christmas-theme .xmas-tree-wrap{display:none!important}body.christmas-theme .xmas-tree-fixed{display:block}}
+.xb{animation:xBlink 1.4s ease-in-out infinite}.xb.b2{animation-delay:.35s}.xb.b3{animation-delay:.7s}.xb.b4{animation-delay:1.05s}
+@keyframes xBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.xmas-snow{position:fixed;inset:0;z-index:58;pointer-events:none;overflow:hidden;display:none}
+body.christmas-theme .xmas-snow{display:block}
+.xmas-snow i{position:absolute;top:-20px;color:#fff;text-shadow:0 0 4px rgba(120,150,190,.7);font-style:normal;animation:xFall linear infinite}
+@keyframes xFall{to{transform:translate3d(30px,108vh,0) rotate(300deg)}}
+@media(prefers-reduced-motion:reduce){.xmas-snow i,.xb,.xmas-lights::before{animation:none}}
+</style>
+<script id="savely-christmas-theme-js">
+(function(){
+ const TREE=`<svg viewBox="0 0 120 160" width="112" height="150" aria-hidden="true"><defs><radialGradient id="xGlow"><stop offset="0" stop-color="#fff6b0"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="14" r="16" fill="url(#xGlow)"/><polygon points="60,2 64,12 75,12 66,19 70,30 60,23 50,30 54,19 45,12 56,12" fill="#ffd23f"/><polygon points="60,18 88,58 32,58" fill="#1f8a4c"/><polygon points="60,40 98,92 22,92" fill="#17743f"/><polygon points="60,66 108,128 12,128" fill="#115f33"/><rect x="52" y="128" width="16" height="16" rx="2" fill="#7a4a24"/><ellipse cx="60" cy="146" rx="46" ry="6" fill="#fff" opacity=".9"/><circle class="xb b1" cx="52" cy="42" r="3.4" fill="#ff4d5e"/><circle class="xb b2" cx="68" cy="52" r="3.4" fill="#ffd23f"/><circle class="xb b3" cx="44" cy="70" r="3.6" fill="#59b7ff"/><circle class="xb b4" cx="76" cy="78" r="3.6" fill="#ff4d5e"/><circle class="xb b2" cx="58" cy="86" r="3.6" fill="#ffd23f"/><circle class="xb b1" cx="34" cy="108" r="3.8" fill="#ffd23f"/><circle class="xb b3" cx="56" cy="104" r="3.8" fill="#ff4d5e"/><circle class="xb b4" cx="84" cy="110" r="3.8" fill="#59b7ff"/><circle class="xb b2" cx="70" cy="120" r="3.8" fill="#fff"/><circle class="xb b1" cx="46" cy="122" r="3.8" fill="#59b7ff"/><rect x="88" y="134" width="14" height="12" rx="1.5" fill="#d94d5c"/><rect x="94" y="134" width="2.6" height="12" fill="#ffd23f"/><rect x="16" y="136" width="12" height="10" rx="1.5" fill="#4569e8"/><rect x="21" y="136" width="2.4" height="10" fill="#fff"/></svg>`;
+ function build(){
+  if(!document.querySelector('.xmas-lights')){const l=document.createElement('div');l.className='xmas-lights';document.body.appendChild(l);}
+  if(!document.querySelector('.xmas-snow')){
+   const sn=document.createElement('div');sn.className='xmas-snow';sn.setAttribute('aria-hidden','true');
+   for(let i=0;i<38;i++){const f=document.createElement('i');f.textContent=i%3?'❄':'❅';
+    f.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;font-size:'+(10+Math.random()*14).toFixed(0)+'px;opacity:'+(.45+Math.random()*.5).toFixed(2)+';animation-duration:'+(8+Math.random()*10).toFixed(1)+'s;animation-delay:-'+(Math.random()*16).toFixed(1)+'s';sn.appendChild(f);}
+   document.body.appendChild(sn);}
+  if(!document.querySelector('.xmas-tree-fixed')){const t=document.createElement('div');t.className='xmas-tree-fixed';t.innerHTML=TREE;document.body.appendChild(t);}
+  const side=document.querySelector('.sidebar'),bottom=side&&side.querySelector('.side-bottom');
+  if(side&&bottom&&!side.querySelector('.xmas-tree-wrap')){const w=document.createElement('div');w.className='xmas-tree-wrap';w.innerHTML=TREE;side.insertBefore(w,bottom);}
+ }
+ build();
+ // ---- Fingerprint gate for the eye icon (phones only) ----
+ const KEY='savelyFingerprintReveal',CRED='savelyFingerprintCredId';
+ let avail=false;
+ const isPhone=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&(navigator.maxTouchPoints||0)>0);
+ try{if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{avail=!!v;note();}).catch(()=>{});}catch(e){}
+ const enabled=()=>{try{return localStorage.getItem(KEY)!=='off'}catch(e){return true}};
+ const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+ const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ window.savelyFingerprintGate=async function(){
+  if(!enabled()||!isPhone()||!avail||!window.isSecureContext||!navigator.credentials)return true;
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  try{
+   let id=null;try{id=localStorage.getItem(CRED)}catch(e){}
+   if(id){await navigator.credentials.get({publicKey:{challenge,allowCredentials:[{id:unb64(id),type:'public-key',transports:['internal']}],userVerification:'required',timeout:60000}});return true;}
+   const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:'Savely'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'savely-device',displayName:'Savely'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+   try{localStorage.setItem(CRED,b64(cred.rawId));}catch(e){}
+   if(typeof toast==='function')toast('Fingerprint set up for this device.');
+   return true;
+  }catch(err){
+   if(err&&err.name==='NotAllowedError'){if(typeof toast==='function')toast('Fingerprint not verified. Figures stay hidden.');return false;}
+   return true; // unsupported/other errors: do not lock the user out
+  }
+ };
+ function note(){const n=document.getElementById('savelyFpNote');if(!n)return;
+  n.textContent=!isPhone()?'This works on phones. On this device the eye icon shows figures without a fingerprint.':(avail?'Tapping the eye icon to show hidden amounts asks for your fingerprint or face unlock.':'Fingerprint or screen lock is not available on this phone/browser, so figures show normally.');}
+ const tg=document.getElementById('savelyFpToggle');
+ if(tg){tg.checked=enabled();note();tg.addEventListener('change',()=>{try{localStorage.setItem(KEY,tg.checked?'on':'off');if(!tg.checked)localStorage.removeItem(CRED);}catch(e){}});}
 })();
 </script>
 </body>
