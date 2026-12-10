@@ -5436,7 +5436,7 @@ html body.dark-theme .savely-confirm-icon{background:#3a1d24;color:#ff8d9b}
     <div class="cards" id="financialCategoryStats"></div>
         <div class="panel" id="savingsTrendPanel" style="margin-bottom:18px">
       <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><div class="savings-head-right" onclick="event.stopPropagation()"><span class="panel-sub" id="savingsTrendMeta">Savings only</span><div class="savings-month-bar" id="savingsTrendMonthBar"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)" hidden></select><div class="smp" id="savingsMonthPicker"></div><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button></div></div></div>
-      <div class="sv-slider" id="svSlider" data-slide="0"><div class="sv-track"><div class="sv-slide"><div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div></div><div class="sv-slide"><div id="savForecastWrap"><canvas role="img" aria-label="Predicted savings line graph"></canvas></div><div class="sv-view"><button type="button" data-view="day" aria-pressed="true">Day</button><button type="button" data-view="time" aria-pressed="false">Time</button></div><div id="savForecastDetails"></div></div></div></div><div class="sv-dots"><button type="button" aria-label="Actual graph" aria-current="true"></button><button type="button" aria-label="Prediction graph"></button></div>
+      <div class="sv-slider" id="svSlider" data-slide="0"><div class="sv-track"><div class="sv-slide"><div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div><div class="sv-view"><button type="button" data-view="day" aria-pressed="true">Day</button><button type="button" data-view="time" aria-pressed="false">Time</button></div><div id="savDetails"></div></div><div class="sv-slide"><div id="savForecastWrap"><canvas role="img" aria-label="Predicted savings line graph"></canvas></div></div></div></div><div class="sv-dots"><button type="button" aria-label="Actual graph" aria-current="true"></button><button type="button" aria-label="Prediction graph"></button></div>
       <div class="panel-sub" id="savingsTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div><div id="savingsGraphAction" style="display:none;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-primary" id="viewSavingsGraphButton" onclick="toggleSavingsGraphView()">View full savings graph</button></div>
       <div class="footer-note">Updates when you add or edit savings. Balance changes are plotted as history, so decreases and increases appear as dips and rises.</div>
     </div>
@@ -10094,8 +10094,9 @@ function savelyDrawModernTrend(o){
   if(prevSeries){ctx.save();ctx.strokeStyle=textColor;ctx.globalAlpha=.6;ctx.setLineDash([2,4]);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pad.l+4,12);ctx.lineTo(pad.l+24,12);ctx.stroke();ctx.restore();ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Previous month',pad.l+30,12);}
  }
  draw(-1);
- canvas._savM={days,step,pad,xOf,draw,tip,dayLabel,color,candleColor,last,yOf,D,isCurrentMonth};
+ canvas._savM={hists,monthStart,days,step,pad,xOf,draw,tip,dayLabel,color,candleColor,last,yOf,D,isCurrentMonth};
  if(window.savelyDrawForecast)window.savelyDrawForecast();
+ if(window.savelyDayDetails)window.savelyDayDetails();
  if(!canvas.dataset.modern){
   canvas.dataset.modern='1';
   const idxOf=e=>{const m=canvas._savM,r=canvas.getBoundingClientRect(),x=e.clientX-r.left;const i=Math.floor((x-m.pad.l)/m.step);return (i>=0&&i<=m.last)?i:-1;};
@@ -10114,11 +10115,6 @@ function savelyDrawModernTrend(o){
   canvas.addEventListener('pointermove',move);
   canvas.addEventListener('pointerdown',move);
   canvas.addEventListener('pointerleave',()=>{const m=canvas._savM;if(!m)return;m.draw(-1);m.tip.style.display='none';});
-  canvas.addEventListener('click',e=>{
-   const m=canvas._savM;if(!m)return;const i=idxOf(e),x=m.days[i];
-   if(x&&x.banks.length&&!savingsTrendSelectedBank){savingsTrendSelectedBank=x.banks[0].name;m.tip.style.display='none';renderSavingsTrend();}
-   else if(savingsTrendSelectedBank&&(!x||!x.banks.length)){savingsTrendSelectedBank=null;renderSavingsTrend();}
-  });
  }
  if(sel)legend.insertAdjacentHTML('beforeend','<button type="button" class="sv-reset-bank" onclick="savingsTrendSelectedBank=null;renderSavingsTrend()">‹ Show total</button>');
 }
@@ -22263,11 +22259,16 @@ html body .sv-dots button[aria-current="true"]{width:22px!important;background:#
 .sv-view{display:flex;justify-content:center;gap:8px;margin:6px 0 10px}
 html body .sv-view button{height:34px!important;min-height:34px!important;padding:0 22px!important;border:1px solid var(--line,#e2e8f0);border-radius:999px!important;background:transparent;color:var(--muted,#64748b);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 html body .sv-view button[aria-pressed="true"]{background:#15966d!important;border-color:#15966d!important;color:#fff!important}
-#savForecastDetails{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-#savForecastDetails div{padding:9px 12px;border:1px solid var(--line,#e2e8f0);border-radius:10px}
-#savForecastDetails span{display:block;font-size:11px;color:var(--muted,#64748b)}
-#savForecastDetails b{font-size:13px;color:var(--text,#0f172a)}
-body[data-savely-figures="hidden"] #savForecastWrap,body[data-savely-figures="hidden"] #savForecastDetails{filter:blur(8px)}
+#savDetails{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#savDetails div{padding:9px 12px;border:1px solid var(--line,#e2e8f0);border-radius:10px}
+#savDetails span{display:block;font-size:11px;color:var(--muted,#64748b)}
+#savDetails b{font-size:13px;color:var(--text,#0f172a)}
+body[data-savely-figures="hidden"] #savForecastWrap,body[data-savely-figures="hidden"] #savDetails,body[data-savely-figures="hidden"] #savTimes{filter:blur(8px)}
+#savTimes,#savDetails .sv-wide{grid-column:1/-1}
+html body #savDetails .sv-row{grid-column:1/-1;align-items:center;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+#savDetails .sv-row span{display:inline}
+html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;padding:0 12px!important;margin:4px 4px 0 0;border:1px solid var(--line,#e2e8f0);border-radius:999px!important;background:transparent;color:var(--text,#0f172a);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#savDetails .sv-row b.up{color:#16a34a}#savDetails .sv-row b.down{color:#dc2626}
 @media(prefers-reduced-motion:reduce){.sv-track{transition:none}}
 </style>
 <script id="savely-forecast-js">
@@ -22276,80 +22277,42 @@ body[data-savely-figures="hidden"] #savForecastWrap,body[data-savely-figures="hi
  let state=null;
  const $=id=>document.getElementById(id);
  const money=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
- // Prediction graph: zoomed to the predicted range so the interest growth is visible.
- let view='day',sel=null,pts=[],geo=null,slide=0;
- const TZ='Asia/Manila';
- const fmtDate=t=>new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:TZ});
- const fmtTime=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:TZ});
- function project(m){
-  const bank=savingsTrendSelectedBank,mine=x=>!bank||String(x.name||'').trim()===bank||String(x.bankName||'').trim()===bank;
-  const items=(data.savingsList||[]).filter(mine);
-  const earners=items.map(x=>({bal:Math.max(0,Number(x.amount)||0),rate:getTrackedDailyInterestRate(x)})).filter(x=>x.rate&&x.bal);
-  const today=m.isCurrentMonth&&m.days[m.last];
-  const start=today?today.total:items.reduce((n,x)=>n+Math.max(0,Number(x.amount)||0),0);
-  const now=Date.now(),out=[{at:now,total:start,gain:0,step:0}];
-  // same formula as the app's daily accrual: balance × rate ÷ 365, less 20% tax
-  const daily=e=>e.bal*e.rate/100*.8/365;
-  if(view==='time'){
-   const hour=earners.reduce((n,e)=>n+daily(e),0)/24;
-   for(let i=1;i<=24;i++)out.push({at:now+i*36e5,total:start+hour*i,gain:hour*i,step:hour});
-  }else{
-   const d=new Date(now+8*36e5),left=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()-d.getUTCDate();
-   let gain=0;
-   for(let i=1;i<=Math.max(7,left);i++){
-    let step=0;earners.forEach(e=>{const v=daily(e);e.bal+=v;step+=v;});
-    gain+=step;out.push({at:now+i*864e5,total:start+gain,gain,step});
-   }
-  }
-  return out;
- }
- function details(i){
-  const p=pts[i];if(!p)return;
-  const per=view==='day'?'Interest that day':'Interest that hour';
-  $('savForecastDetails').innerHTML=[['Date',fmtDate(p.at)],['Time',fmtTime(p.at)],['Predicted balance',money(p.total)],['Interest from now','+'+money(p.gain)],[per,'+'+money(p.step)]]
-   .map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+ let slide=0;
+ // Same picture as the Actual graph, plus a grey line for the days after today.
+ function heading(){
+  const meta=$('savingsTrendMeta');if(meta)meta.textContent=(savingsTrendSelectedBank||'Total Savings')+' · prediction';
  }
  function draw(hover=-1){
-  const src=$('savingsTrendChart'),wrap=$('savForecastWrap'),m=src&&src._savM;
-  if(!wrap||!m)return;
-  const cv=wrap.firstElementChild,w=parseFloat(src.style.width),h=parseFloat(src.style.height),r=devicePixelRatio||1;
-  wrap.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r);
-  const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);
-  pts=project(m);
-  const n=pts.length-1,start=pts[0].total,end=pts[n].total,range=Math.max(end-start,1);
-  const lo=Math.max(0,start-range*.12),hi=end+range*.22;
-  const css=getComputedStyle(wrap),muted=css.getPropertyValue('--muted').trim()||'#64748b',line=css.getPropertyValue('--line').trim()||'#e2e8f0';
-  const L=78,R=22,T=30,B=40,X=i=>L+(w-L-R)*i/n,Y=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));
-  geo={L,R,w,n};
-  c.font='11px system-ui,sans-serif';c.textBaseline='middle';
-  for(let j=0;j<=4;j++){
-   const v=lo+(hi-lo)*j/4;
-   c.strokeStyle=line;c.lineWidth=1;c.setLineDash(j?[3,6]:[]);c.beginPath();c.moveTo(L,Y(v));c.lineTo(w-R,Y(v));c.stroke();
-   c.fillStyle=muted;c.textAlign='right';c.fillText('₱'+v.toLocaleString('en-PH',{maximumFractionDigits:range<20?2:0}),L-8,Y(v));
-  }
-  c.setLineDash([]);
-  const every=Math.max(1,Math.ceil(n/((w-L-R)/(view==='day'?28:58))));
-  for(let i=0;i<=n;i+=every){
-   c.fillStyle=muted;c.textAlign=i===0?'left':i===n?'right':'center';
-   const t=pts[i].at;
-   c.fillText(view==='day'?String(new Date(t+8*36e5).getUTCDate()):new Date(t).toLocaleTimeString('en-US',{hour:'numeric',timeZone:TZ}),X(i),h-B+18);
-  }
-  const xy=pts.map((p,i)=>({x:X(i),y:Y(p.total)}));
-  const g=c.createLinearGradient(0,T,0,h-B);g.addColorStop(0,GREY+'46');g.addColorStop(1,GREY+'03');
-  c.beginPath();c.moveTo(xy[0].x,h-B);c.lineTo(xy[0].x,xy[0].y);savelySmoothTo(c,xy);c.lineTo(xy[n].x,h-B);c.closePath();c.fillStyle=g;c.fill();
-  c.strokeStyle=GREY;c.lineWidth=3.2;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(xy[0].x,xy[0].y);savelySmoothTo(c,xy);c.stroke();
-  c.fillStyle='#15966d';c.beginPath();c.arc(xy[0].x,xy[0].y,6,0,7);c.fill();
-  const i=Math.min(n,hover>=0?hover:sel===null?n:sel),q=xy[i];
-  c.fillStyle=GREY;c.beginPath();c.arc(q.x,q.y,6,0,7);c.fill();
-  const label=money(pts[i].total);
-  c.font='700 11px system-ui,sans-serif';const pw=c.measureText(label).width+18,px=Math.max(L,Math.min(w-R-pw,q.x-pw/2)),py=q.y-36<4?q.y+16:q.y-36;
-  c.beginPath();if(c.roundRect)c.roundRect(px,py,pw,22,11);else c.rect(px,py,pw,22);c.fill();c.fillStyle='#fff';c.textAlign='left';c.fillText(label,px+9,py+11.5);
-  details(i);
   if(slide===1)heading();
- }
- function heading(){
-  const meta=$('savingsTrendMeta');
-  if(meta)meta.textContent=(savingsTrendSelectedBank||'Total Savings')+' · '+(view==='day'?'daily prediction':'next 24 hours');
+  const src=$('savingsTrendChart'),wrap=$('savForecastWrap'),m=src&&src._savM;
+  if(!wrap||!m||!src.width)return;
+  const cv=wrap.firstElementChild,w=parseFloat(src.style.width),h=parseFloat(src.style.height),r=src.width/w;
+  wrap.style.height=h+'px';
+  if(hover<0){cv.width=src.width;cv.height=src.height;state={snap:document.createElement('canvas')};state.snap.width=src.width;state.snap.height=src.height;state.snap.getContext('2d').drawImage(src,0,0);}
+  if(!state)return;
+  const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(state.snap,0,0);c.setTransform(r,0,0,r,0,0);
+  const today=m.days[m.last];
+  if(!m.isCurrentMonth||!today||m.last>=m.D-1)return;
+  const bank=savingsTrendSelectedBank;
+  const earners=(data.savingsList||[]).filter(x=>!bank||String(x.name||'').trim()===bank||String(x.bankName||'').trim()===bank)
+   .map(x=>({bal:Math.max(0,Number(x.amount)||0),rate:getTrackedDailyInterestRate(x)})).filter(x=>x.rate&&x.bal);
+  let total=today.total;
+  const pts=[{d:m.last,total}];
+  for(let d=m.last+1;d<m.D;d++){
+   // same formula as the app's daily accrual: balance × rate ÷ 365, less 20% tax
+   earners.forEach(e=>{const i=e.bal*e.rate/100*.8/365;e.bal+=i;total+=i;});
+   pts.push({d,total});
+  }
+  const xy=pts.map(p=>({x:m.xOf(p.d),y:m.yOf(p.total)}));
+  c.strokeStyle=GREY;c.lineWidth=3.2;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(xy[0].x,xy[0].y);savelySmoothTo(c,xy);c.stroke();
+  c.lineWidth=1.6;c.beginPath();c.moveTo(m.pad.l+122,12);c.lineTo(m.pad.l+142,12);c.stroke();
+  c.fillStyle=GREY;c.font='10px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('Prediction',m.pad.l+148,12);
+  const i=hover>=0?Math.max(0,Math.min(pts.length-1,hover-m.last)):pts.length-1,p=pts[i],q=xy[i];
+  c.beginPath();c.arc(q.x,q.y,6,0,7);c.fill();
+  const date=new Date(m.days[m.last].at+(p.d-m.last)*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'Asia/Manila'});
+  const label=date+' · '+money(p.total);
+  c.font='700 11px system-ui,sans-serif';const pw=c.measureText(label).width+18,px=Math.max(m.pad.l,Math.min(w-m.pad.r-pw,q.x-pw/2)),py=q.y-36<m.pad.t?q.y+16:q.y-36;
+  c.beginPath();if(c.roundRect)c.roundRect(px,py,pw,22,11);else c.rect(px,py,pw,22);c.fill();c.fillStyle='#fff';c.fillText(label,px+9,py+11.5);
  }
  window.savelyDrawForecast=()=>draw();
  function init(){
@@ -22358,16 +22321,14 @@ body[data-savely-figures="hidden"] #savForecastWrap,body[data-savely-figures="hi
   let at=0,from=null;
   const fit=()=>{const el=track.children[at];if(el.offsetHeight)s.style.height=el.offsetHeight+'px';};
   const ro=new ResizeObserver(fit);[...track.children].forEach(el=>ro.observe(el));
-  document.querySelectorAll('.sv-view button').forEach(b=>b.onclick=()=>{view=b.dataset.view;sel=null;document.querySelectorAll('.sv-view button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
   function go(n){
    at=n;track.style.transition='';track.style.transform='translateX('+(-100*n)+'%)';
    [...track.children].forEach((el,i)=>el.inert=i!==n);
    dots.forEach((b,i)=>b.setAttribute('aria-current',i===n));
    slide=n;
-   const panel=$('savingsTrendPanel'),h2=panel.querySelector('h2'),sub=h2.nextElementSibling,bar=$('savingsTrendMonthBar');
+   const panel=$('savingsTrendPanel'),h2=panel.querySelector('h2'),sub=h2.nextElementSibling;
    h2.textContent=n?'Savings prediction':'Savings growth by bank';
    sub.textContent=n?'Estimated balance with daily interest, after 20% tax.':'Live comparison of current savings balances across your banks and digital wallets.';
-   bar.style.display=n?'none':'';
    if(n){draw();heading();}else if(typeof renderSavingsTrend==='function'&&$('savingsTrendChart')._savM)renderSavingsTrend();
    fit();
    const tip=$('savingsCandleTooltip');if(tip)tip.style.display='none';
@@ -22393,14 +22354,54 @@ body[data-savely-figures="hidden"] #savForecastWrap,body[data-savely-figures="hi
   // two-finger sideways swipe on a laptop touchpad
   let wheel=0;
   s.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();wheel+=e.deltaX;if(Math.abs(wheel)>60){go(wheel>0?1:0);wheel=0;}},{passive:false});
-  const pick=e=>geo?Math.max(0,Math.min(geo.n,Math.round((e.clientX-wrap.getBoundingClientRect().left-geo.L)/(geo.w-geo.L-geo.R)*geo.n))):-1;
-  wrap.addEventListener('pointermove',e=>{if(!from)draw(pick(e));});
-  wrap.addEventListener('click',e=>{sel=pick(e);draw(sel);});
-  wrap.addEventListener('pointerleave',()=>draw());
+  wrap.addEventListener('pointermove',e=>{const m=$('savingsTrendChart')._savM;if(!m||from)return;draw(Math.max(0,Math.floor((e.clientX-wrap.getBoundingClientRect().left-m.pad.l)/m.step)));});
+  wrap.addEventListener('pointerleave',()=>draw(1e9));
   go(0);
   draw();
  }
  init();
+})();
+</script>
+<script id="savely-day-time-details">
+(function(){
+ let view='day',picked=null;
+ const DAY=864e5,TZ='Asia/Manila';
+ const money=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const signed=v=>(v>0?'+':v<0?'−':'')+money(Math.abs(v));
+ const safe=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+ const card=(label,value)=>'<div><span>'+label+'</span><b>'+value+'</b></div>';
+ function show(){
+  const box=document.getElementById('savDetails'),cv=document.getElementById('savingsTrendChart'),m=cv&&cv._savM;
+  if(!box||!m||!m.days.length)return;
+  const d=picked&&picked.month===m.monthStart&&m.days[picked.d]?picked.d:m.days.length-1,day=m.days[d];
+  const date=new Date(day.at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:TZ});
+  // every recorded balance change on that day, with its time
+  const events=[];
+  m.hists.forEach(x=>{let before=0;x.h.forEach(p=>{if(p.at>=day.at&&p.at<day.at+DAY&&Math.abs(p.amount-before)>=.005)events.push({at:p.at,name:x.name,delta:p.amount-before});before=p.amount;});});
+  events.sort((a,b)=>a.at-b.at);
+  if(view==='day'){
+   box.innerHTML=card('Date',date)+card('Balance',money(day.total))+card('Change that day',signed(day.delta))+card('Number of changes',events.length)+
+    '<div class="sv-wide"><span>Banks that changed</span><b>'+(day.banks.map(b=>'<button type="button" class="sv-bank" data-bank="'+safe(b.name)+'">'+safe(b.name)+' '+signed(b.delta)+'</button>').join(' ')||'No change')+'</b></div>';
+   return;
+  }
+  const rows=events.map(e=>{
+   const total=m.hists.reduce((sum,x)=>{let v=0;for(const p of x.h){if(p.at<=e.at)v=p.amount;else break;}return sum+v;},0);
+   const time=new Date(e.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:TZ});
+   return '<div class="sv-row"><span>'+time+' · '+safe(e.name)+'</span><b class="'+(e.delta>0?'up':'down')+'">'+signed(e.delta)+'</b><b>Balance '+money(total)+'</b></div>';
+  }).join('');
+  box.innerHTML='<div class="sv-wide"><span>Date</span><b>'+date+'</b></div>'+(rows||'<div class="sv-wide"><span>Time</span><b>No changes on this day</b></div>');
+ }
+ window.savelyDayDetails=show;
+ document.getElementById('savDetails').addEventListener('click',e=>{const b=e.target.closest('.sv-bank');if(b&&!savingsTrendSelectedBank){savingsTrendSelectedBank=b.dataset.bank;renderSavingsTrend();}});
+ document.querySelectorAll('.sv-view button').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('.sv-view button').forEach(x=>x.setAttribute('aria-pressed',x===b));show();});
+ // click or tap a day on the graph to see its details
+ const wrap=document.getElementById('savingsTrendCanvasWrap');
+ if(wrap)wrap.addEventListener('click',e=>{
+  const cv=document.getElementById('savingsTrendChart'),m=cv&&cv._savM;if(!m)return;
+  const d=Math.floor((e.clientX-cv.getBoundingClientRect().left-m.pad.l)/m.step);
+  if(d>=0&&m.days[d]){picked={month:m.monthStart,d};show();}
+ },true);
+ show();
 })();
 </script>
 </body>
