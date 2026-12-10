@@ -4982,6 +4982,19 @@ html body .savely-photo-logo.savely-maribank-fit img{object-fit:contain;padding:
 html body .brand [data-savely-version]{display:inline!important;font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
 </style>
 <style id="savely-day-steps">html body .sv-view button[hidden]{display:none!important}</style>
+<style id="savely-circle-logos-v1">
+/* Every bank / wallet logo is a circle. */
+html body .bank-logo,
+html body #financialAddBackdrop .bank-option .bank-logo,
+html body .bank-option-wrap .bank-option .bank-logo,
+html body .bank-option-wrap .bank-option .savely-image-logo,
+html body .savely-transfer-review-bank .bank-logo,
+html body .financial-bank-logo{border-radius:50%!important}
+html body .bank-logo{display:inline-flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;line-height:1;text-align:center;letter-spacing:-.4px}
+html body .bank-logo.savely-image-logo{padding:0!important;background:#fff}
+html body .bank-logo.savely-image-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+html body .bank-logo.savely-maribank-fit img{object-fit:contain;padding:4px;box-sizing:border-box}
+</style>
 </head>
 <body>
 
@@ -5451,7 +5464,7 @@ html body .brand [data-savely-version]{display:inline!important;font:inherit!imp
     <div class="cards" id="financialCategoryStats"></div>
         <div class="panel" id="savingsTrendPanel" style="margin-bottom:18px">
       <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><div class="savings-head-right" onclick="event.stopPropagation()"><span class="panel-sub" id="savingsTrendMeta">Savings only</span><div class="savings-month-bar" id="savingsTrendMonthBar"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)" hidden></select><div class="smp" id="savingsMonthPicker"></div><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button></div></div></div>
-      <div class="sv-slider" id="svSlider" data-slide="0"><div class="sv-track"><div class="sv-slide"><div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div><div class="sv-view"><button type="button" data-view="day" aria-pressed="true">Day</button><button type="button" data-view="time" aria-pressed="false">Time</button></div><div id="savDetails"></div></div><div class="sv-slide"><div class="sv-range" id="svRange"><button type="button" data-range="3" aria-pressed="true">3 Months</button><button type="button" data-range="6" aria-pressed="false">6 Months</button><button type="button" data-range="12" aria-pressed="false">Yearly</button></div><div id="savForecastWrap"><canvas role="img" aria-label="Predicted savings line graph"></canvas></div></div></div></div><div class="sv-dots"><button type="button" aria-label="Actual graph" aria-current="true"></button><button type="button" aria-label="Prediction graph"></button></div>
+      <div class="sv-slider" id="svSlider" data-slide="0"><div class="sv-track"><div class="sv-slide"><div style="width:100%;height:280px;position:relative;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain" id="savingsTrendCanvasWrap"><canvas id="savingsTrendChart" role="img" aria-label="Line graph comparing savings balances by bank and digital wallet" style="width:100%;height:100%;display:block"></canvas></div><div class="sv-view"><button type="button" data-view="day" aria-pressed="true">Day</button><button type="button" data-view="time" aria-pressed="false">Time</button></div><div id="savDetails"></div></div><div class="sv-slide"><div id="savForecastWrap"><canvas role="img" aria-label="Predicted savings line graph"></canvas></div><div class="sv-range" id="svRange"><button type="button" data-range="3" aria-pressed="true">3 Months</button><button type="button" data-range="6" aria-pressed="false">6 Months</button><button type="button" data-range="12" aria-pressed="false">Yearly</button></div></div></div></div><div class="sv-dots"><button type="button" aria-label="Actual graph" aria-current="true"></button><button type="button" aria-label="Prediction graph"></button></div>
       <div class="panel-sub" id="savingsTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div><div id="savingsGraphAction" style="display:none;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-primary" id="viewSavingsGraphButton" onclick="toggleSavingsGraphView()">View full savings graph</button></div>
       <div class="footer-note">Updates when you add or edit savings. Balance changes are plotted as history, so decreases and increases appear as dips and rises.</div>
     </div>
@@ -22489,9 +22502,38 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   const meta=$('savingsTrendMeta');if(meta)meta.textContent=(savingsTrendSelectedBank||'Total Savings')+' · prediction';
  }
 
- let range=3;
+
+ let range=3,cache=null;
  const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- // Forward projection for the chosen range (3 / 6 / 12 months). No month picker: it always starts from today.
+ // Same picture as the Savings growth graph (history, green gradient line, change markers),
+ // then a grey curvy line for the next 3 / 6 / 12 months. No month picker.
+ function build(m){
+  const DAY=864e5,TZ=8*36e5,now=Date.now();
+  const base=Math.floor((now+TZ)/DAY),bd=new Date(base*DAY);
+  const endOf=d=>d===0?now:(base+d+1)*DAY-TZ-1;
+  const balAt=t=>m.hists.reduce((sum,x)=>{let v=0;for(const p of x.h){if(p.at<=t)v=p.amount;else break;}return sum+v;},0);
+  // calendar day numbers N months from today
+  const shift=k=>{const mo=bd.getUTCMonth()+k,y=bd.getUTCFullYear()+Math.floor(mo/12),mm=((mo%12)+12)%12,dim=new Date(Date.UTC(y,mm+1,0)).getUTCDate();return Date.UTC(y,mm,Math.min(bd.getUTCDate(),dim))/DAY;};
+  const n=Math.max(1,Math.round(shift(range)-base));
+  // history: back as far as the horizon, but never before the first record
+  const firstAt=Math.min(now,...m.hists.map(x=>x.h.length?x.h[0].at:now));
+  const firstDay=Math.floor((firstAt+TZ)/DAY);
+  const startDay=Math.min(Math.max(Math.round(shift(-range)),firstDay-3),base-14);
+  const back=base-startDay;
+  const days=[];let prev=balAt((startDay)*DAY-TZ-1);
+  for(let d=-back;d<=0;d++){const t=balAt(endOf(d));days.push({d,total:t,delta:t-prev,previous:prev});prev=t;}
+  const startTotal=days[days.length-1].total;
+  const bank=savingsTrendSelectedBank;
+  const earners=(data.savingsList||[]).filter(x=>!bank||String(x.name||'').trim()===bank||String(x.bankName||'').trim()===bank)
+   .map(x=>({bal:Math.max(0,Number(x.amount)||0),rate:getTrackedDailyInterestRate(x)})).filter(x=>x.rate&&x.bal);
+  const fut=[{d:0,total:startTotal}];let total=startTotal;
+  for(let i=1;i<=n;i++){
+   // same formula as the app's daily accrual: balance × rate ÷ 365, less 20% tax
+   earners.forEach(e=>{const inc=e.bal*e.rate/100*.8/365;e.bal+=inc;total+=inc;});
+   fut.push({d:i,total});
+  }
+  return {m,base,back,n,days,fut,startTotal,gain:total-startTotal};
+ }
  function draw(hover=-1){
   if(slide!==1)return;
   heading();
@@ -22503,78 +22545,70 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(r,0,0,r,0,0);
   const css=getComputedStyle(document.body),textColor=css.getPropertyValue('--muted').trim()||'#64748b',lineColor=css.getPropertyValue('--line').trim()||'#e2e8f0',surface=css.getPropertyValue('--surface').trim()||'#fff';
   const color='#15966d';
-  const now=Date.now();
-  const startTotal=m.hists.reduce((sum,x)=>{let v=0;for(const p of x.h){if(p.at<=now)v=p.amount;else break;}return sum+v;},0);
-  const bank=savingsTrendSelectedBank;
-  const earners=(data.savingsList||[]).filter(x=>!bank||String(x.name||'').trim()===bank||String(x.bankName||'').trim()===bank)
-   .map(x=>({bal:Math.max(0,Number(x.amount)||0),rate:getTrackedDailyInterestRate(x)})).filter(x=>x.rate&&x.bal);
-  // calendar days from today (Manila date) to the same date N months later
-  const base=Math.floor((now+8*36e5)/864e5),bd=new Date(base*864e5);
-  const endMonth=bd.getUTCMonth()+range,ey=bd.getUTCFullYear()+Math.floor(endMonth/12),em=((endMonth%12)+12)%12;
-  const dim=new Date(Date.UTC(ey,em+1,0)).getUTCDate();
-  const endDay=Date.UTC(ey,em,Math.min(bd.getUTCDate(),dim))/864e5,n=Math.max(1,Math.round(endDay-base));
-  const pts=[{i:0,total:startTotal}];let total=startTotal;
-  for(let i=1;i<=n;i++){
-   // same formula as the app's daily accrual: balance × rate ÷ 365, less 20% tax
-   earners.forEach(e=>{const inc=e.bal*e.rate/100*.8/365;e.bal+=inc;total+=inc;});
-   pts.push({i,total});
-  }
-  const dateOf=i=>new Date((base+i)*864e5);
-  const fmtDate=i=>dateOf(i).toLocaleDateString('en-US',{month:'short',day:'numeric',year:range>=12?'numeric':undefined,timeZone:'UTC'});
-  const gain=total-startTotal;
-  // y-axis fitted to the projected range so the real rise is visible (no enlarging)
-  const lo=startTotal,hi=Math.max(total,startTotal),span=hi-lo;
-  const ex=span>0?span*.35:Math.max(Math.abs(hi)*.01,1);
-  const a0=Math.max(0,lo-ex),b0=hi+ex;
-  const nice=q=>{const mg=Math.pow(10,Math.floor(Math.log10(q)));return [1,2,2.5,5,10].map(k=>k*mg).find(v=>v>=q-1e-12)||10*mg;};
-  let st=nice((b0-a0)/4),aMin=Math.floor(a0/st)*st,g=0;
-  while(aMin+4*st<b0-1e-9&&g++<12){st=nice(st*1.01);aMin=Math.floor(a0/st)*st;}
-  const aMax=aMin+4*st,dec=Math.abs(st-Math.round(st))>1e-9?2:0;
-  const lab=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:dec,maximumFractionDigits:dec});
-  c.font='11px system-ui,sans-serif';
-  const lw=Math.max(...[0,1,2,3,4].map(j=>c.measureText(lab(aMin+st*j)).width));
-  const pad={l:Math.max(54,Math.ceil(lw)+20),r:26,t:34,b:40},plotW=w-pad.l-pad.r,plotH=h-pad.t-pad.b;
-  const xOf=i=>pad.l+(i/n)*plotW,yOf=v=>pad.t+plotH-((v-aMin)/(aMax-aMin))*plotH;
-  const xy=pts.map(p=>({x:xOf(p.i),y:yOf(p.total)}));
+  if(!(hover>=0&&cache&&cache.m===m&&cache.range===range))cache=Object.assign(build(m),{range});
+  const {base,back,n,days,fut,startTotal,gain}=cache;
+  const span=back+n,pad={l:54,r:18,t:30,b:40},plotW=w-pad.l-pad.r,plotH=h-pad.t-pad.b;
+  const endTotal=fut[fut.length-1].total;
+  const rawMax=Math.max(1,startTotal,endTotal,...days.map(x=>x.total))*1.12;
+  const mag=Math.pow(10,Math.floor(Math.log10(rawMax/4))),cand=[1,2,2.5,5,10].map(k=>k*mag).find(st=>st*4>=rawMax)||mag*10,axisMax=cand*4;
+  const yOf=v=>pad.t+plotH-(Math.max(0,v)/axisMax)*plotH;
+  const xOf=d=>pad.l+((d+back)/span)*plotW;
+  const short=v=>{v=Number(v)||0;if(v>=1e6)return '₱'+(v/1e6).toFixed(v%1e6?1:0)+'M';if(v>=1e3)return '₱'+(v/1e3).toFixed(v%1e3?1:0)+'k';return '₱'+v.toFixed(0);};
   const rr=(x,y,ww,hh,rad)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,ww,hh,rad);else c.rect(x,y,ww,hh);};
+  const dateOf=d=>new Date((base+d)*864e5);
+  const fmtDate=d=>dateOf(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:range>=12?'numeric':undefined,timeZone:'UTC'});
+  const candleColor=(delta,previous)=>{const pct=Math.abs(delta)/Math.max(Math.abs(previous),1);return delta>0?(pct>=.01?'#16a34a':'#eab308'):(pct>=.01?'#dc2626':'#f97316');};
   // grid + y labels
-  c.textBaseline='middle';c.textAlign='right';
+  c.font='11px system-ui,sans-serif';c.textBaseline='middle';c.textAlign='right';
   for(let j=0;j<=4;j++){
-   const y=pad.t+plotH*j/4;
+   const y=pad.t+plotH*j/4,val=axisMax*(4-j)/4;
    c.save();c.strokeStyle=lineColor;c.lineWidth=1;c.globalAlpha=j===4?1:.7;c.setLineDash(j===4?[]:[3,6]);c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();c.restore();
-   c.fillStyle=textColor;c.fillText(lab(aMax-st*j),pad.l-10,y);
+   c.fillStyle=textColor;c.fillText(short(val),pad.l-10,y);
   }
-  // x labels: Today + the 1st of each month, skipping any that would overlap
+  // x labels: first of each month, plus Today
   c.textAlign='center';c.textBaseline='top';c.font='600 11px system-ui,sans-serif';
-  const marks=[{i:0,t:'Today'}];
-  for(let i=1;i<=n;i++){const d=dateOf(i);if(d.getUTCDate()===1)marks.push({i,t:MONS[d.getUTCMonth()]+(d.getUTCMonth()===0&&range>=12?' '+d.getUTCFullYear():'')});}
-  let lastX=-1e9;
-  marks.forEach((mk,idx)=>{
-   const x=xOf(mk.i),tw=c.measureText(mk.t).width;
-   if(idx>0&&(x-lastX<tw+18||x+tw/2>w-4))return;
-   c.fillStyle=idx===0?color:textColor;c.fillText(mk.t,Math.max(pad.l,x),h-pad.b+12);lastX=x+tw/2;
-  });
-  c.textAlign='left';c.textBaseline='middle';c.fillStyle=textColor;c.font='600 11px system-ui,sans-serif';
-  c.fillText(gain>0?('Estimated +'+money(gain)+' interest in '+(range>=12?'1 year':range+' months')+' (after 20% tax)'):'No interest rate set on your banks, so the balance stays flat',pad.l+4,12);
+  const marks=[];
+  for(let d=-back;d<=n;d++){const dt=dateOf(d);if(dt.getUTCDate()===1&&d!==0)marks.push({d,t:MONS[dt.getUTCMonth()]+(dt.getUTCMonth()===0?' '+dt.getUTCFullYear():'')});}
+  const todayX=xOf(0);let lastX=-1e9;
+  marks.forEach(mk=>{const x=xOf(mk.d),tw=c.measureText(mk.t).width;if(x-tw/2<pad.l-4||x+tw/2>w-4||x-lastX<tw+20||Math.abs(x-todayX)<tw/2+34)return;c.fillStyle=textColor;c.fillText(mk.t,x,h-pad.b+12);lastX=x+tw/2;});
+  c.fillStyle=color;c.font='800 11px system-ui,sans-serif';c.fillText('Today',Math.max(pad.l+14,Math.min(w-pad.r-14,todayX)),h-pad.b+12);
+  // legend
+  c.save();c.strokeStyle=GREY;c.lineWidth=1.6;c.beginPath();c.moveTo(pad.l+4,12);c.lineTo(pad.l+24,12);c.stroke();c.restore();
+  c.fillStyle=textColor;c.font='10px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';
+  c.fillText(gain>0?('Prediction (rise enlarged) · +'+money(gain)+' in '+(range>=12?'1 year':range+' months')+', after 20% tax'):'Prediction (no interest rate set)',pad.l+30,12);
   // hover guide
-  let hi_=pts.length-1;
-  if(hover>=0)hi_=Math.max(0,Math.min(n,Math.round((hover-pad.l)/plotW*n)));
-  if(hover>=0){c.save();c.strokeStyle=color+'66';c.setLineDash([3,4]);c.beginPath();c.moveTo(xy[hi_].x,pad.t);c.lineTo(xy[hi_].x,pad.t+plotH);c.stroke();c.restore();}
-  // area + gradient line
-  const gr=c.createLinearGradient(0,pad.t,0,pad.t+plotH);gr.addColorStop(0,color+'46');gr.addColorStop(.55,color+'1c');gr.addColorStop(1,color+'03');
-  c.beginPath();c.moveTo(xy[0].x,pad.t+plotH);c.lineTo(xy[0].x,xy[0].y);
-  if(xy.length>2)savelySmoothTo(c,xy);else c.lineTo(xy[xy.length-1].x,xy[xy.length-1].y);
-  c.lineTo(xy[xy.length-1].x,pad.t+plotH);c.closePath();c.fillStyle=gr;c.fill();
-  c.save();c.strokeStyle=savelyLineGradient(c,pad.l,w-pad.r,color);c.lineWidth=3.2;c.lineJoin='round';c.lineCap='round';c.shadowColor=color+'55';c.shadowBlur=10;c.shadowOffsetY=3;
-  c.beginPath();c.moveTo(xy[0].x,xy[0].y);if(xy.length>2)savelySmoothTo(c,xy);else c.lineTo(xy[xy.length-1].x,xy[xy.length-1].y);c.stroke();c.restore();
-  // start dot (today)
-  c.beginPath();c.arc(xy[0].x,xy[0].y,5,0,7);c.fillStyle=surface;c.fill();c.lineWidth=3;c.strokeStyle='#0b7a59';c.stroke();
-  // end / hovered dot + pill
-  const q=xy[hi_],p=pts[hi_];
-  c.beginPath();c.arc(q.x,q.y,6,0,7);c.fillStyle=surface;c.fill();c.lineWidth=3;c.strokeStyle=color;c.stroke();
-  const label=(hi_===0?'Today':fmtDate(hi_))+' · '+money(p.total);
+  let hd=null;
+  if(hover>=0)hd=Math.max(-back,Math.min(n,Math.round((hover-pad.l)/plotW*span)-back));
+  if(hd!==null){c.save();c.strokeStyle=(hd>0?GREY:color)+'88';c.setLineDash([3,4]);c.beginPath();c.moveTo(xOf(hd),pad.t);c.lineTo(xOf(hd),pad.t+plotH);c.stroke();c.restore();}
+  // history: area + gradient line (same as the growth graph)
+  const coords=days.map(x=>({x:xOf(x.d),y:yOf(x.total)}));
+  if(coords.length>1){
+   const gr=c.createLinearGradient(0,pad.t,0,pad.t+plotH);gr.addColorStop(0,color+'46');gr.addColorStop(.55,color+'1c');gr.addColorStop(1,color+'03');
+   c.beginPath();c.moveTo(coords[0].x,pad.t+plotH);c.lineTo(coords[0].x,coords[0].y);savelySmoothTo(c,coords);c.lineTo(coords[coords.length-1].x,pad.t+plotH);c.closePath();c.fillStyle=gr;c.fill();
+   c.save();c.strokeStyle=savelyLineGradient(c,pad.l,xOf(0),color);c.lineWidth=3.2;c.lineJoin='round';c.lineCap='round';c.shadowColor=color+'66';c.shadowBlur=12;c.shadowOffsetY=4;c.beginPath();c.moveTo(coords[0].x,coords[0].y);savelySmoothTo(c,coords);c.stroke();c.restore();
+  }
+  // change markers
+  const step=plotW/span;
+  days.forEach(x=>{
+   if(Math.abs(x.delta)<0.005)return;
+   const cx=xOf(x.d),cy=yOf(x.total),col=candleColor(x.delta,x.previous);
+   const bodyH=Math.max(9,Math.min(18,Math.abs(yOf(x.previous)-cy)||9)),bw=Math.max(5,Math.min(11,step*.55));
+   c.save();c.strokeStyle=col;c.lineWidth=2;c.lineCap='round';c.beginPath();c.moveTo(cx,cy-13);c.lineTo(cx,cy+13);c.stroke();
+   rr(cx-bw/2,cy-bodyH/2,bw,bodyH,3);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=surface;c.stroke();c.restore();
+  });
+  // prediction: grey, curvy. The rise is drawn enlarged; the labels keep the real amounts.
+  const y0=yOf(startTotal),lift=Math.max(24,Math.min(90,y0-pad.t-8));
+  const waves=Math.max(1,Math.round(n/30)),curve=t=>t+.9*Math.sin(2*Math.PI*waves*t)/(2*Math.PI*waves);
+  const fxy=fut.map(p=>({x:xOf(p.d),y:y0-(gain>0?lift*curve((p.total-startTotal)/gain):0)}));
+  c.save();c.strokeStyle=GREY;c.lineWidth=3.2;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(fxy[0].x,fxy[0].y);savelySmoothTo(c,fxy);c.stroke();c.restore();
+  // today ring
+  c.beginPath();c.arc(coords[coords.length-1].x,coords[coords.length-1].y,6,0,7);c.fillStyle=surface;c.fill();c.lineWidth=3;c.strokeStyle=color;c.stroke();
+  // pill + dot: end of the prediction by default, or the hovered point
+  let q,label,pc;
+  if(hd!==null&&hd<=0){const i=hd+back;q=coords[i];label=fmtDate(hd)+' · '+money(days[i].total);pc=color;}
+  else{const i=hd!==null?hd:n;q=fxy[i];label=fmtDate(i)+' · '+money(fut[i].total);pc=GREY;c.beginPath();c.arc(q.x,q.y,6,0,7);c.fillStyle=surface;c.fill();c.lineWidth=3;c.strokeStyle=GREY;c.stroke();}
   c.save();c.font='700 11px system-ui,sans-serif';const pw=c.measureText(label).width+18,px=Math.max(pad.l,Math.min(w-pad.r-pw,q.x-pw/2)),py=q.y-36<pad.t?q.y+16:q.y-36;
-  c.shadowColor='rgba(0,0,0,.18)';c.shadowBlur=8;c.shadowOffsetY=2;c.fillStyle=color;rr(px,py,pw,22,11);c.fill();c.shadowColor='transparent';
+  c.shadowColor='rgba(0,0,0,.18)';c.shadowBlur=8;c.shadowOffsetY=2;c.fillStyle=pc;rr(px,py,pw,22,11);c.fill();c.shadowColor='transparent';
   c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(label,px+9,py+11.5);c.restore();
  }
  window.savelyDrawForecast=()=>draw();
