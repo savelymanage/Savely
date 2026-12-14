@@ -6415,15 +6415,14 @@ function salaryCalendarCurrentMonthStart(){
 function changeSalaryCalendarMonth(delta){
  const now=new Date(),selectedYear=salaryCalendarCursor.getFullYear();
  const minimum=new Date(now.getFullYear(),now.getMonth(),1);
- const yearStart=new Date(selectedYear,0,1),yearEnd=new Date(selectedYear,11,1);
+ const lastMonth=new Date(now.getFullYear()+10,11,1);
  let candidate=new Date(selectedYear,salaryCalendarCursor.getMonth()+Number(delta||0),1);
  if(candidate<minimum)candidate=minimum;
- if(candidate<yearStart)candidate=yearStart;
- if(candidate>yearEnd)candidate=yearEnd;
+ if(candidate>lastMonth)candidate=lastMonth;
  salaryCalendarCursor=candidate;
  salaryCalendarSelectedDate=null;
  renderSalaryCalendar();
- refreshPhilippineHolidays([selectedYear]);
+ refreshPhilippineHolidays([candidate.getFullYear()]);
 }
 function setSalaryCalendarView(mode){
  salaryCalendarViewMode=mode==='year'?'year':'month';
@@ -6612,7 +6611,7 @@ function renderSalaryCalendarYearTabs(){
  if(!salaryYearPickerOpen) salaryYearPickerPageStart=Math.floor(selectedIndex/9)*9;
  salaryYearPickerPageStart=Math.max(0,Math.min(Math.floor((years.length-1)/9)*9,salaryYearPickerPageStart));
  const visible=years.slice(salaryYearPickerPageStart,salaryYearPickerPageStart+9);
- root.innerHTML=`<div class="salary-year-picker">
+ root.innerHTML=`${salaryCalendarDisplayMode==='history'?`<button type="button" class="btn btn-light salary-history-clear" style="color:var(--red)" onclick="deleteAllSalaryHistory(${selectedYear})">Delete all</button>`:''}<div class="salary-year-picker">
   <button type="button" class="salary-year-picker-trigger" aria-haspopup="dialog" aria-expanded="${salaryYearPickerOpen?'true':'false'}" onclick="toggleSalaryYearPicker()"><span>${selectedYear}</span><span class="salary-year-picker-caret" aria-hidden="true">${salaryYearPickerOpen?'⌃':'⌄'}</span></button>
   <div class="salary-year-picker-popover" role="dialog" aria-label="Choose salary calendar year" ${salaryYearPickerOpen?'':'hidden'}>
    <div class="salary-year-picker-grid">${visible.map(year=>`<button type="button" ${year===selectedYear?'aria-current="true"':''} onclick="selectSalaryCalendarYear(${year})">${year}</button>`).join('')}</div>
@@ -6673,7 +6672,7 @@ function renderSalaryCalendar(){
  const previous=document.getElementById('salaryCalendarPrev');
  const next=document.getElementById('salaryCalendarNext');
  const isAtCurrent=year===now.getFullYear()&&month===now.getMonth();
- const isAtEnd=month===11;
+ const isAtEnd=month===11&&year>=now.getFullYear()+10;
  if(previous)previous.disabled=isAtCurrent;
  if(next)next.disabled=isAtEnd;
  if(next)next.setAttribute('aria-label','Next month');
@@ -6827,6 +6826,17 @@ function renderSalaryHistory(){
   const monthContent=months || `<div class="empty">No remaining months in ${year}. Completed months are hidden from this history view.</div>`;
   return `<div class="salary-history-months" aria-label="${year} remaining monthly salary records">${monthContent}</div>`;
  }).join('');
+}
+function deleteAllSalaryHistory(year){
+ const target=Number(year);if(!Number.isFinite(target))return;
+ if(!savelyGate(`Delete all cutoff history for ${target}, including its deductions and transfer notes? Your salary rate and Savings balances stay.`,()=>deleteAllSalaryHistory(target)))return;
+ const dates=new Set(Object.keys(data.salaryCutoffRecords||{}).filter(iso=>Number(iso.slice(0,4))===target));
+ const schedule=salarySettingsForYear(target).salaryPayDay;
+ for(let m=0;m<12;m++)getSalaryPaydayEntries(schedule,target,m).forEach(e=>dates.add(e.date));
+ data.salaryCutoffHistoryDeleted=[...new Set([...(data.salaryCutoffHistoryDeleted||[]),...dates])];
+ dates.forEach(iso=>{if(data.salaryCutoffRecords)delete data.salaryCutoffRecords[iso];});
+ save();renderSalaryHistory();renderSalaryPage();
+ toast(`All salary history for ${target} deleted.`);
 }
 function deleteSalaryCutoffHistory(iso){
  const [y,m,d]=String(iso||'').split('-').map(Number);
@@ -9552,21 +9562,35 @@ function renderCashflowChart(){
  try{window.cfDotsUpdate&&window.cfDotsUpdate();}catch(e){}
 }
 
-// Cash flow: swipe left/right to change the year (no arrow buttons).
+// Cash flow: drag or swipe the graph to slide between years (current year to 2099).
 (function(){
- const v=document.getElementById('cashflowView');if(!v||v.dataset.swipe)return;v.dataset.swipe='1';
- v.style.touchAction='pan-y';
- let sx=0,sy=0,on=false;
- v.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;on=true;});
- v.addEventListener('pointercancel',()=>{on=false;});
- v.addEventListener('pointerup',e=>{
-  if(!on)return;on=false;
-  const dx=e.clientX-sx,dy=e.clientY-sy;
-  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ const v=document.getElementById('cashflowView'),c=document.getElementById('chart');if(!v||!c||v.dataset.swipe)return;v.dataset.swipe='1';
+ v.style.touchAction='pan-y';v.style.userSelect='none';v.style.webkitUserSelect='none';v.style.cursor='grab';
+ v.addEventListener('selectstart',e=>e.preventDefault());
+ v.addEventListener('dragstart',e=>e.preventDefault());
+ let from=null;
+ const reset=()=>{c.style.transition='transform .25s ease,opacity .25s ease';c.style.transform='';c.style.opacity='';v.style.cursor='grab';};
+ v.addEventListener('pointerdown',e=>{
+  if(e.button||e.target.closest('button'))return;
+  if(e.pointerType==='mouse')e.preventDefault();
+  window.getSelection&&window.getSelection().removeAllRanges();
+  from={x:e.clientX,y:e.clientY,id:e.pointerId};c.style.transition='none';v.style.cursor='grabbing';
+ });
+ window.addEventListener('pointermove',e=>{
+  if(!from||e.pointerId!==from.id)return;
+  const dx=e.clientX-from.x;
+  if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-from.y)){c.style.transform='translateX('+dx*.5+'px)';c.style.opacity=String(Math.max(.4,1-Math.abs(dx)/600));}
+ });
+ window.addEventListener('pointercancel',e=>{if(from&&e.pointerId===from.id){from=null;reset();}});
+ window.addEventListener('pointerup',e=>{
+  if(!from||e.pointerId!==from.id)return;
+  const dx=e.clientX-from.x,dy=e.clientY-from.y;from=null;
   const ny=cashflowYear+(dx<0?1:-1);
-  if(ny<CASHFLOW_YEAR_MIN||ny>CASHFLOW_YEAR_MAX)return;
+  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5||ny<CASHFLOW_YEAR_MIN||ny>CASHFLOW_YEAR_MAX){reset();return;}
   cashflowYear=ny;cashflowYearPickerOpen=false;
   try{renderCashflowChart();}catch(err){console.error(err);}
+  c.style.transition='none';c.style.transform='translateX('+(dx<0?60:-60)+'px)';c.style.opacity='0';
+  void c.offsetWidth;reset();
  });
 })();
 
