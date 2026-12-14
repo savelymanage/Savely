@@ -22757,7 +22757,8 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
    c.beginPath();c.moveTo(fxy[0].x,pad.t+plotH);c.lineTo(fxy[0].x,fxy[0].y);savelySmoothTo(c,fxy);c.lineTo(fxy[fxy.length-1].x,pad.t+plotH);c.closePath();c.fillStyle=gg;c.fill();}
   c.save();{const lg=c.createLinearGradient(fxy[0].x,0,Math.max(fxy[fxy.length-1].x,fxy[0].x+1),0);lg.addColorStop(0,'#6b7a90');lg.addColorStop(.55,'#94a3b8');lg.addColorStop(1,'#b8c3d3');c.strokeStyle=lg;}c.lineWidth=3.2;c.lineCap='round';c.lineJoin='round';c.shadowColor='rgba(100,116,139,.35)';c.shadowBlur=10;c.shadowOffsetY=3;c.beginPath();c.moveTo(fxy[0].x,fxy[0].y);savelySmoothTo(c,fxy);c.stroke();c.restore();
   // upcoming salary days
-  fut.forEach((pt,i)=>{if(pt.sal>0&&fxy[i]){const q=fxy[i];c.beginPath();c.arc(q.x,q.y,4.5,0,7);c.fillStyle=color;c.fill();c.lineWidth=2;c.strokeStyle=surface;c.stroke();}});
+  fut.forEach((pt,i)=>{if(pt.sal>0&&fxy[i]){const q=fxy[i];c.beginPath();c.arc(q.x,q.y,4.5,0,7);c.fillStyle=color;c.fill();c.lineWidth=2;c.strokeStyle=surface;c.stroke();
+   if(range<=3){c.save();c.font='800 11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle=color;c.fillText('+'+money(pt.sal),Math.min(q.x,w-pad.r-32),q.y-9);c.restore();}}});
   // today ring
   c.beginPath();c.arc(coords[coords.length-1].x,coords[coords.length-1].y,6,0,7);c.fillStyle=surface;c.fill();c.lineWidth=3;c.strokeStyle=color;c.stroke();
   // pill + dot: end of the prediction by default, or the hovered point
@@ -23115,6 +23116,55 @@ html body .expense-section-heading h3{letter-spacing:-.01em!important;word-spaci
 html body .app>.sidebar .brand span{letter-spacing:-.02em!important}
 html body .stat-value,html body .goal-amount{letter-spacing:-.025em!important}
 html body .side-bottom p,html body .panel-sub,html body .page-description{word-spacing:.04em}
+</style>
+
+<style id="savely-debt-countdown">
+html body #cfDots#cfDots button{width:8px!important;height:8px!important;min-width:0!important;min-height:0!important;max-width:8px!important;padding:0!important;aspect-ratio:auto!important}
+html body #cfDots#cfDots button[aria-current="true"]{width:24px!important;max-width:24px!important}
+#page-debt .dcd{position:absolute;right:28px;top:20px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:12px;color:#fff}
+#page-debt .dcd-title{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);font-size:12px;white-space:nowrap}
+#page-debt .dcd-grid{display:grid;grid-template-columns:repeat(4,92px);gap:22px;margin:auto 0}
+#page-debt .dcd-grid div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24)}
+html body #page-debt .dcd .dcd-grid strong{font-size:32px!important;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+#page-debt .dcd-grid span{font-size:11px;font-weight:750;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+@media(max-width:1000px){#page-debt .dcd{position:static;align-self:stretch;align-items:stretch}#page-debt .dcd-title{align-self:flex-start;white-space:normal}#page-debt .dcd-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#page-debt .dcd-grid div{padding:10px 0}html body #page-debt .dcd .dcd-grid strong{font-size:22px!important}#page-debt .dcd-grid span{font-size:9px}}
+</style>
+<script id="savely-debt-countdown-js">
+(function(){
+ const items=[['red','owed','Next payment','No upcoming payment'],['green','lent','Next collection','No upcoming collection']].map(([tone,dir,label,none])=>{
+  const slide=document.querySelector('#page-debt .dcar-slide[data-tone="'+tone+'"]');if(!slide)return null;
+  const el=document.createElement('div');el.className='dcd';
+  el.innerHTML='<div class="dcd-title"></div><div class="dcd-grid">'+['Days','Hours','Minutes','Seconds'].map(u=>'<div><strong>—</strong><span>'+u+'</span></div>').join('')+'</div>';
+  slide.appendChild(el);return {el,dir,label,none};
+ }).filter(Boolean);
+ function tick(){
+  const today=debtLocalISO(new Date());
+  items.forEach(it=>{
+   const next=(data.debtRecords||[]).filter(x=>x&&x.direction===it.dir&&debtRemaining(x)>0.005&&String(x.dueDate||'')>=today).map(x=>String(x.dueDate)).sort()[0];
+   const title=it.el.firstChild,nums=it.el.querySelectorAll('strong');
+   if(!next){title.textContent=it.none;nums.forEach(n=>n.textContent='—');return;}
+   const d=new Date(next+'T00:00:00');
+   title.textContent=it.label+' · '+d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+(next===today?' (today)':'');
+   let t=Math.max(0,Math.floor((d-new Date())/1000));
+   [Math.floor(t/86400),Math.floor(t%86400/3600),Math.floor(t%3600/60),t%60].forEach((v,i)=>nums[i].textContent=String(v).padStart(2,'0'));
+  });
+ }
+ tick();setInterval(tick,1000);
+})();
+</script>
+<style id="savely-clock-xmas-v2">
+html body #settingsDateTimePanel #settingsLiveDateTime .dt-time{font-size:clamp(32px,3.4vw,44px)!important}
+html body #settingsDateTimePanel .dt-hero{align-items:center}
+@media(max-width:600px){html body #settingsDateTimePanel .dt-hero{align-items:flex-start}}
+html body #xmasCard.xmas-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:12px 28px;padding:22px 24px;border:0;color:#fff;background:radial-gradient(circle,rgba(255,255,255,.55) 1.5px,transparent 2px) 0 0/46px 46px,radial-gradient(circle,rgba(255,255,255,.35) 1px,transparent 1.6px) 23px 17px/34px 34px,linear-gradient(120deg,#8f1d2c 0%,#a92b35 42%,#14603f 100%)}
+html body #xmasCard .xmas-top{grid-area:1/1;justify-content:flex-start;opacity:1}
+html body #xmasCard .xmas-top :is(strong,p){color:#fff!important}
+html body #xmasCard .xmas-cd{grid-area:1/2/3/3;grid-template-columns:repeat(4,76px);margin:0}
+html body #xmasCard .xmas-box{padding:12px 4px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28)}
+html body #xmasCard .xmas-box b{color:#fff!important;font-size:26px!important}
+html body #xmasCard .xmas-box span{color:#fff}
+html body #xmasCard #xmasNote{grid-area:2/1;color:rgba(255,255,255,.88)!important}
+@media(max-width:900px){html body #xmasCard.xmas-card{grid-template-columns:minmax(0,1fr)}html body #xmasCard .xmas-cd{grid-area:auto;grid-template-columns:repeat(4,minmax(0,1fr))}html body #xmasCard .xmas-top,html body #xmasCard #xmasNote{grid-area:auto}}
 </style>
 </body>
 </html>
