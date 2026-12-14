@@ -8499,7 +8499,7 @@ function initSummaryCarousel(){
 }
 function renderDashboard(){const bal=totalBalance(),goal=data.goals[0];const month=todayISO().slice(0,7);const inc=data.transactions.filter(t=>(t.type==='deposit'||t.type==='interest')&&t.date.slice(0,7)===month).reduce((s,t)=>s+ +t.amount,0);const out=data.transactions.filter(t=>(t.type==='expense'||t.type==='withdrawal')&&t.date.slice(0,7)===month).reduce((s,t)=>s+ +t.amount,0);
 const financialItems=Array.isArray(data.savingsList)?data.savingsList:[];
-const financialSum=cat=>financialItems.filter(item=>!item.isReceivable&&(item.category||'Savings')===cat).reduce((sum,item)=>sum+Number(item.amount||0),0);
+const financialSum=cat=>financialItems.filter(item=>(item.category||'Savings')===cat).reduce((sum,item)=>sum+Number(item.amount||0),0);
 const savingsTotal=financialSum('Savings'),salaryTotal=financialSum('Salary'),debtTotal=getOutstandingOwedTotal();
 const categoryDelta=cat=>financialItems.filter(i=>(i.category||'Savings')===cat).reduce((sum,item)=>{const hist=Array.isArray(item.changeHistory)?item.changeHistory:[];if(!hist.length)return sum;const latest=hist.reduce((a,b)=>(Number(b.at)||0)>(Number(a.at)||0)?b:a,hist[0]);return sum+Number(latest.newAmount||0)-Number(latest.oldAmount||0);},0);
 const savingsDelta=categoryDelta('Savings'),salaryDelta=categoryDelta('Salary'),debtDelta=categoryDelta('Debt'),overallDelta=savingsDelta+salaryDelta-debtDelta;
@@ -9499,8 +9499,8 @@ function renderSavingsTrend(){
  }));
  const uniqueGoalGraphItems=goalGraphItems.filter(goalItem=>!savelyFindFinancialBankItem(goalItem.bankName));
  const archivedSavingsItems=(Array.isArray(data.deletedSavings)?data.deletedSavings:[]).filter(x=>x&&(x.category||'Savings')==='Savings');
- const allSavingsItems=[...realSavingsItems,...uniqueGoalGraphItems,...archivedSavingsItems.filter(x=>!x.isReceivable)];
- // Money lent has left the account: it returns to the total only when collected.
+ const allSavingsItems=[...realSavingsItems,...receivableSavingsItems,...uniqueGoalGraphItems,...archivedSavingsItems];
+ // Money lent is still part of the user's savings: include its receivable balance in the total and graph.
  // Include real Savings items and bank allocations linked from Savings Goals.
  const items=allSavingsItems;
  panel.style.display=activeFinancialCategory==='Savings'?'block':'none';
@@ -10211,7 +10211,7 @@ function renderOverallTrend(){
   {key:'Debt',label:'Debt',color:'#e64b5b',sign:1}
  ];
  const allEvents=[];
- items.filter(x=>!x.isReceivable).forEach((item,idx)=>{
+ items.forEach((item,idx)=>{
   const cat=item.category||'Savings';
   const hist=Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.parse(item.date)||Date.now(),amount:Number(item.amount)||0}];
   hist.forEach((p,j)=>allEvents.push({at:Number(p.at)||Date.now(),category:cat,id:item.id,amount:Math.max(0,Number(p.amount)||0),order:idx*100000+j}));
@@ -10232,7 +10232,7 @@ function renderOverallTrend(){
   series.Debt.push({at:ev.at,amount:totals.Debt});
  });
  // Make sure latest points reflect current balances, including entries without history.
- const sum=cat=>items.filter(x=>!x.isReceivable&&(x.category||'Savings')===cat).reduce((n,x)=>n+Number(x.amount||0),0);
+ const sum=cat=>items.filter(x=>(x.category||'Savings')===cat).reduce((n,x)=>n+Number(x.amount||0),0);
  const current={Savings:sum('Savings'),Salary:sum('Salary'),Debt:sum('Debt')};
  const now=Date.now();
  categories.forEach(c=>{
@@ -10502,7 +10502,7 @@ function renderSavingsList(){
  else if(financialSortMode==='banks-first')selected.sort((a,b)=>Number(isDigitalFinancialItem(a))-Number(isDigitalFinancialItem(b))||String(a.name).localeCompare(String(b.name)));
  else if(financialSortMode==='digital-first')selected.sort((a,b)=>Number(isDigitalFinancialItem(b))-Number(isDigitalFinancialItem(a))||String(a.name).localeCompare(String(b.name)));
  
- const sumCategory=cat=>items.filter(i=>!i.isReceivable&&(i.category||'Savings')===cat).reduce((s,i)=>s+Number(i.amount||0),0);
+ const sumCategory=cat=>items.filter(i=>(i.category||'Savings')===cat).reduce((s,i)=>s+Number(i.amount||0),0);
  const income=sumCategory('Salary'), savings=sumCategory('Savings'), debt=sumCategory('Debt');
  const overallTotal=savings+income-debt;
  const overallTotalEl=document.getElementById('financialOverallTotal');
