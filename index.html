@@ -5527,6 +5527,13 @@ const seed=()=>({debtRecords:[],accounts:[{id:'main',name:'Main Savings',type:'S
 let data;
 try{data=JSON.parse(localStorage.getItem(STORE))||seed();if(!Array.isArray(data.savingsList))data.savingsList=[];if(!Array.isArray(data.debtRecords))data.debtRecords=[];if(!Array.isArray(data.personalEvents))data.personalEvents=[];if(!data.salaryCutoffRecords||typeof data.salaryCutoffRecords!=='object')data.salaryCutoffRecords={}}catch(e){data=seed()}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){toast('Browser storage is unavailable. Export a backup to keep your data safe.')}render()}
+// One-time reset: 2027 starts at zero until its salary is added again.
+if(!data.salary2027Reset){
+ data.salaryYearSettings={...(data.salaryYearSettings||{}),'2027':{monthlySalary:0,salaryPayDay:'custom',salaryNotes:'',salaryUpdatedAt:null,salaryRateExplicit:true}};
+ Object.keys(data.salaryCutoffRecords||{}).forEach(iso=>{if(iso.startsWith('2027')&&!(data.salaryCutoffRecords[iso].transfers||[]).length)delete data.salaryCutoffRecords[iso];});
+ data.salary2027Reset=true;
+ try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){}
+}
 
 function getTrackedDailyInterestRate(item){
  if(!item || item.isReceivable || (item.category||'Savings')!=='Savings')return null;
@@ -5727,7 +5734,7 @@ function openSavingsTransfer(sourceId){
    <button type="button" class="bank-picker-tab" data-transfer-filter="Other">Other</button>
   </div>
   <div class="bank-picker" id="savelyTransferBankPicker" style="max-height:260px"></div>
-  <form id="savelyTransferForm" style="border-top:1px solid var(--line);padding-top:14px;margin-top:10px">
+  <form id="savelyTransferForm" novalidate style="border-top:1px solid var(--line);padding-top:14px;margin-top:10px">
    <div class="form-grid" style="grid-template-columns:minmax(0,420px)">
     <div class="field"><label for="savelyTransferAmount">Transfer amount (₱)</label><input id="savelyTransferAmount" type="number" min="0.01" max="${Math.max(0,Number(source.amount)||0)}" step="0.01" placeholder="Choose destination first" required disabled style="width:100%"><div class="panel-sub" id="savelyTransferAvailable" style="margin-top:5px">Available: ${peso(source.amount)}</div></div>
    </div>
@@ -5916,13 +5923,23 @@ function openSavingsTransfer(sourceId){
   toast(createdDestination?`Transferred ${peso(amount)}. ${destination.name} was added to Savings.`:`Transferred ${peso(amount)} to ${destination.name}.`);
  }
  const transferForm=modal.querySelector('#savelyTransferForm');
- function handleTransferReview(event){
+ function amountError(message){
+   let note=modal.querySelector('#savelyTransferAmountError');
+   if(!note){note=document.createElement('div');note.id='savelyTransferAmountError';note.setAttribute('role','alert');note.style.cssText='color:#dc2626;font-weight:700;font-size:13px;margin-top:6px';amountInput.insertAdjacentElement('afterend',note);}
+   note.textContent=message;note.hidden=!message;amountInput.setAttribute('aria-invalid',message?'true':'false');
+   if(message){amountInput.style.setProperty('border-color','#dc2626','important');amountInput.style.setProperty('background-color','rgba(220,38,38,.08)','important');amountInput.focus({preventScroll:true});}
+   else{amountInput.style.removeProperty('border-color');amountInput.style.removeProperty('background-color');}
+  }
+  amountInput.addEventListener('input',()=>amountError(''));
+  function handleTransferReview(event){
   if(event)event.preventDefault();
   const amount=Number(amountInput.value);
   const available=Math.max(0,Number(source.amount)||0);
   if(!selectedDestinationName){toast('Please choose a destination bank.');return;}
-  if(!Number.isFinite(amount)||amount<=0){toast('Enter a transfer amount greater than zero.');return;}
-  if(amount>available+0.000001){toast('Transfer amount exceeds the available balance.');return;}
+  if(!String(amountInput.value).trim()){amountError('Please fill up the transfer amount.');return;}
+  if(!Number.isFinite(amount)||amount<=0){amountError('Enter an amount greater than zero.');return;}
+  if(amount>available+0.000001){amountError('The amount is more than the available balance.');return;}
+  amountError('');
   showTransferReview(amount);
  }
  // Use an explicit button click instead of relying only on native form submission.
@@ -6293,40 +6310,25 @@ function getSalaryPaydayEntries(schedule,year,monthIndex){
 }
 
 function salaryCutoffRemoved(iso){return (data.salaryCutoffHistoryDeleted||[]).includes(iso)&&!(data.salaryCutoffRecords||{})[iso];}
-// 2027 cutoffs start at zero until an amount is saved for each one.
-function salaryDefaultCutoff(dateOrYear,monthly){return String(dateOrYear).slice(0,4)==='2027'?0:monthly/2;}
 function getSalaryRemainingProjection(year){
  const targetYear=Number(year)||new Date().getFullYear();
  const settings=salarySettingsForYear(targetYear);
  const amount=Math.max(0,Number(settings.monthlySalary)||0);
- if(!amount||!settings.salaryUpdatedAt)return {amount:0,count:0,description:`No salary rate saved for ${targetYear} yet.`};
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(!amount||!settings.salaryUpdatedAt)return {amount:0,annual:0,count:0,description:`No salary rate saved for ${targetYear} yet.`};
+ const now=new Date(),today=salaryCalendarISO(now.getFullYear(),now.getMonth(),now.getDate());
  const raw=String(settings.salaryPayDay||'custom');
  const schedule=({'1':'5-20','5':'5-20','10':'10-25','15':'15-30','20':'5-20','25':'10-25','30':'15-30'})[raw]||raw;
- const firstMonth=targetYear===now.getFullYear()?now.getMonth():0;
  if(schedule==='custom'){
-  const months=Math.max(0,12-firstMonth);
-  return {amount:Math.round(amount*months*100)/100,count:months,description:`Approx. ${months} monthly period${months===1?'':'s'} remaining · payday varies`};
+  const months=12-(targetYear===now.getFullYear()?now.getMonth():0);
+  return {amount:Math.round(amount*months*100)/100,annual:amount*12,count:months,description:`Approx. ${months} monthly period${months===1?'':'s'} remaining · payday varies`};
  }
- let remaining=0,count=0;
- for(let month=firstMonth;month<12;month++){
-  const lastDay=new Date(targetYear,month+1,0).getDate();
-  const scheduled=schedule==='15-30'?[15,lastDay]:schedule==='10-25'?[10,25]:[5,20];
-  for(const day of scheduled){
-   const payoutDate=new Date(targetYear,month,Math.min(day,lastDay));
-   let guard=0;
-   while(guard++<20){
-    const iso=salaryCalendarISO(payoutDate.getFullYear(),payoutDate.getMonth(),payoutDate.getDate());
-    const isWeekend=payoutDate.getDay()===0||payoutDate.getDay()===6;
-    const isHoliday=getPhilippineHolidays(payoutDate.getFullYear()).has(iso);
-    if(!isWeekend&&!isHoliday)break;
-    payoutDate.setDate(payoutDate.getDate()-1);
-   }
-   if(salaryCutoffRemoved(salaryCalendarISO(payoutDate.getFullYear(),payoutDate.getMonth(),payoutDate.getDate())))continue;
-   if(targetYear>now.getFullYear()||payoutDate>=today){remaining+=salaryDefaultCutoff(targetYear,amount);count++;}
-  }
- }
- return {amount:Math.round(remaining*100)/100,count,description:`${count} scheduled cutoff payout${count===1?'':'s'} remaining in ${targetYear}`};
+ let annual=0,remaining=0,count=0;
+ salaryCutoffHistoryEntries(targetYear,{...settings,salaryPayDay:schedule}).forEach(entry=>{
+  if(salaryCutoffRemoved(entry.date))return;
+  annual+=entry.net;
+  if(entry.date>=today){remaining+=entry.net;count++;}
+ });
+ return {amount:Math.round(remaining*100)/100,annual:Math.round(annual*100)/100,count,description:`${count} scheduled cutoff payout${count===1?'':'s'} remaining in ${targetYear}`};
 }
 function updateSalaryAnnualRemainingCard(year){
  const targetYear=Number(year)||salaryCalendarCursor.getFullYear()||new Date().getFullYear();
@@ -6340,7 +6342,7 @@ function updateSalaryAnnualRemainingCard(year){
  if(!value||!foot)return;
  const projection=getSalaryRemainingProjection(targetYear);
  if(monthly)monthly.textContent=peso(amount);
- if(annual)annual.textContent=peso(amount*12);
+ if(annual)annual.textContent=peso(projection.annual);
  value.childNodes[0].textContent=peso(projection.amount)+' ';
  foot.textContent=projection.description;
  const raw=String(settings.salaryPayDay||'custom');
@@ -6450,7 +6452,7 @@ function renderSalaryCalendar(){
   }
   const day=i-firstDay+1,iso=salaryCalendarISO(year,month,day);
   const isToday=iso===todayISOString;
-  const paydayEntries=hasSchedule?getSalaryPaydayEntries(payday,year,month):[];
+  const paydayEntries=hasSchedule?getSalaryPaydayEntries(payday,year,month).filter(entry=>!salaryCutoffRemoved(entry.date)):[];
   const paydayEntry=paydayEntries.find(entry=>entry.date===iso);
   const paydayIndex=paydayEntry?paydayEntry.index:-1;
   const isPayday=!!paydayEntry;
@@ -6459,7 +6461,7 @@ function renderSalaryCalendar(){
   const isHoliday=!!holiday&&holiday.type!=='special_working';
   const selected=salaryCalendarSelectedDate===iso;
   const accessibleDate=new Date(year,month,day).toLocaleDateString('en-PH',{dateStyle:'full'});
-  cells.push(`<button type="button" role="gridcell" aria-label="${accessibleDate}${isPayday?', payday':''}${holiday?', '+holiday.name:''}" title="${holiday?esc(holiday.name)+' · '+(holiday.type==='regular'?'REGULAR HOLIDAY':holiday.type==='special_working'?'SPECIAL WORKING DAY':holiday.type==='special_non_working'?'SPECIAL NON-WORKING HOLIDAY':'LOCAL HOLIDAY'):''}" class="salary-calendar-day${isToday?' is-today':''}${isPayday?' is-payday':''}${isPastCutoff?' is-paid-out':''}${isHoliday?' is-holiday':''}${holiday&&holiday.type==='special_non_working'?' is-special-non-working':''}${selected?' is-selected':''}" onclick="selectSalaryCalendarDate('${iso}')"><span class="salary-calendar-day-number">${day}</span>${isPayday?`<span class="salary-calendar-event">${paydayIndex===0?'1st cutoff':'2nd cutoff'}${paydayEntry.reason?' · moved':''}</span><span class="salary-calendar-event-amount">${peso(salaryDefaultCutoff(iso,amount))}</span>`:''}${holiday?`<span class="salary-calendar-holiday${holiday.type==='special_non_working'?' is-special-non-working':''}"><b>${holiday.type==='regular'?'REGULAR':holiday.type==='special_non_working'?'SPECIAL NON-WORKING':holiday.type==='special_working'?'SPECIAL WORKING':'LOCAL'}</b><span class="sc-sep"> · </span><span class="sc-name">${esc(holiday.name)}</span></span>`:''}</button>`);
+  cells.push(`<button type="button" role="gridcell" aria-label="${accessibleDate}${isPayday?', payday':''}${holiday?', '+holiday.name:''}" title="${holiday?esc(holiday.name)+' · '+(holiday.type==='regular'?'REGULAR HOLIDAY':holiday.type==='special_working'?'SPECIAL WORKING DAY':holiday.type==='special_non_working'?'SPECIAL NON-WORKING HOLIDAY':'LOCAL HOLIDAY'):''}" class="salary-calendar-day${isToday?' is-today':''}${isPayday?' is-payday':''}${isPastCutoff?' is-paid-out':''}${isHoliday?' is-holiday':''}${holiday&&holiday.type==='special_non_working'?' is-special-non-working':''}${selected?' is-selected':''}" onclick="selectSalaryCalendarDate('${iso}')"><span class="salary-calendar-day-number">${day}</span>${isPayday?`<span class="salary-calendar-event">${paydayIndex===0?'1st cutoff':'2nd cutoff'}${paydayEntry.reason?' · moved':''}</span><span class="salary-calendar-event-amount">${peso((amount/2))}</span>`:''}${holiday?`<span class="salary-calendar-holiday${holiday.type==='special_non_working'?' is-special-non-working':''}"><b>${holiday.type==='regular'?'REGULAR':holiday.type==='special_non_working'?'SPECIAL NON-WORKING':holiday.type==='special_working'?'SPECIAL WORKING':'LOCAL'}</b><span class="sc-sep"> · </span><span class="sc-name">${esc(holiday.name)}</span></span>`:''}</button>`);
  }
  grid.innerHTML=cells.join('');
  const selectedParts=String(salaryCalendarSelectedDate||'').split('-').map(Number);
@@ -6499,7 +6501,7 @@ function renderSalaryCalendarDetails(iso){
  const paydayIndex=paydayEntry?paydayEntry.index:-1;
  if(hasSchedule&&paydayEntry){
   const movedNote=paydayEntry.reason?`<div style="margin-top:4px;color:var(--green)">Moved earlier from the ${paydayEntry.scheduledDay}${paydayEntry.scheduledDay===1?'st':paydayEntry.scheduledDay===2?'nd':paydayEntry.scheduledDay===3?'rd':'th'} because the scheduled payday falls on a ${esc(paydayEntry.reason)}.</div>`:'';
-  details.innerHTML=`<div class="salary-calendar-detail-icon" aria-hidden="true">₱</div><div><strong>${paydayIndex===0?'1st cutoff':'2nd cutoff'} · ${esc(dateLabel)}</strong><div>Estimated payout: ${peso(salaryDefaultCutoff(iso,amount))} (monthly salary: ${peso(amount)}).</div>${movedNote}${yearSettings.salaryNotes?`<div style="margin-top:4px">Note: ${esc(yearSettings.salaryNotes)}</div>`:''}</div>`;
+  details.innerHTML=`<div class="salary-calendar-detail-icon" aria-hidden="true">₱</div><div><strong>${paydayIndex===0?'1st cutoff':'2nd cutoff'} · ${esc(dateLabel)}</strong><div>Estimated payout: ${peso((amount/2))} (monthly salary: ${peso(amount)}).</div>${movedNote}${yearSettings.salaryNotes?`<div style="margin-top:4px">Note: ${esc(yearSettings.salaryNotes)}</div>`:''}</div>`;
  }else if(amount>0&&payday==='custom'){
   details.innerHTML=`<div class="salary-calendar-detail-icon" aria-hidden="true">📅</div><div><strong>${esc(dateLabel)}</strong><div>Your payday is set to “Varies / not fixed,” so no automatic payday is scheduled on this date.</div></div>`;
  }else if(amount<=0||!yearSettings.salaryUpdatedAt){
@@ -6524,7 +6526,7 @@ function salaryCutoffHistoryEntries(year,settings){
  for(let month=0;month<12;month++){
   for(const entry of getSalaryPaydayEntries(schedule,Number(year),month)){
    const saved=(data.salaryCutoffRecords||{})[entry.date]||null;
-   const gross=saved&&Number.isFinite(Number(saved.grossAmount))?Math.max(0,Number(saved.grossAmount)):salaryDefaultCutoff(entry.date,monthly);
+   const gross=saved&&Number.isFinite(Number(saved.grossAmount))?Math.max(0,Number(saved.grossAmount)):(monthly/2);
    const deductions=Array.isArray(saved?.deductions)?saved.deductions:[];
    const deductionTotal=deductions.reduce((sum,item)=>sum+Math.max(0,Number(item.amount)||0),0);
    entries.push({
@@ -6608,13 +6610,14 @@ function deleteAllSalaryHistory(year){
 function deleteSalaryCutoffHistory(iso){
  const [y,m,d]=String(iso||'').split('-').map(Number);
  if(!y||!m||!d)return;
- if(!savelyGate('Delete this cutoff from Monthly History? It will also be removed from the savings prediction.',()=>deleteSalaryCutoffHistory(iso)))return;
+ if(!savelyGate('Delete this cutoff? It will be removed from the calendar, yearly total and savings prediction.',()=>deleteSalaryCutoffHistory(iso)))return;
  if(!Array.isArray(data.salaryCutoffHistoryDeleted))data.salaryCutoffHistoryDeleted=[];
  if(!data.salaryCutoffHistoryDeleted.includes(iso))data.salaryCutoffHistoryDeleted.push(iso);
  if(data.salaryCutoffRecords&&Object.prototype.hasOwnProperty.call(data.salaryCutoffRecords,iso))delete data.salaryCutoffRecords[iso];
  save();
  if(typeof renderSalaryHistory==='function')renderSalaryHistory();
- toast('Cutoff removed from Monthly History.');
+ window.closeSalaryCutoffEditor?.();renderSalaryPage();
+  toast('Cutoff deleted. Save the salary again to restore it.');
 }
 function toggleSalaryHistoryView(){
  salaryCalendarDisplayMode=salaryCalendarDisplayMode==='history'?'calendar':'history';
@@ -10473,7 +10476,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('tr[data-financial-it
 function renderSavingsList(){
  const items=Array.isArray(data.savingsList)?data.savingsList:[];
  const goalBankItems=(Array.isArray(data.goals)?data.goals:[]).flatMap(goal=>(Array.isArray(goal.banks)?goal.banks:Array.isArray(goal.selectedBanks)?goal.selectedBanks:[]).map((bank,index)=>{const bankName=typeof bank==='string'?bank:(bank.name||bank.bankName||bank.bank||'Bank');const linked=(bank&&typeof bank==='object'&&bank.financialItemId?(data.savingsList||[]).find(item=>String(item.id)===String(bank.financialItemId)):null)||savelyFindFinancialBankItem(bankName);const rawAmount=linked?linked.amount:(typeof bank==='object'?(bank.amount??bank.balance??bank.value??0):0);return {id:`goalalloc-${goal.id}-${encodeURIComponent(bankName)}`,name:`${goal.name||'Savings Goal'} · ${bankName}`,amount:Math.max(0,Number(rawAmount)||0),category:'Savings',date:goal.created||todayISO(),isGoalAllocation:true,goalId:goal.id,bankName,allocationIndex:index,financialItemId:linked?linked.id:null};})).filter(item=>!item.financialItemId);
- const categoryItems=items.filter(i=>(i.category||'Savings')===activeFinancialCategory && (!i.isReceivable || Number(i.amount)>0.005));
+ const categoryItems=items.filter(i=>(i.category||'Savings')===activeFinancialCategory && (!i.isReceivable || Number(i.amount)>0.005) && !(Number(i.amount)<=0.005 && (i.changeHistory||[]).slice(-1)[0]?.type==='transfer_out'));
  const selectedOrderKey='savelyFinancialListOrder_'+activeFinancialCategory;
  let savedOrder=[];try{savedOrder=JSON.parse(localStorage.getItem(selectedOrderKey)||'[]');if(!Array.isArray(savedOrder))savedOrder=[];}catch(e){}
  const orderIndex=new Map(savedOrder.map((id,index)=>[String(id),index]));
@@ -17845,7 +17848,7 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
   </div>
   <div class="sc-inline-note">The net payout is calculated automatically and saved to this specific cutoff.</div>
   <div class="sc-inline-note sc-transfer-note" id="salaryCutoffTransferNote" style="display:none"></div>
-  <div class="sc-actions"><button type="button" class="btn btn-light" onclick="closeSalaryCutoffEditor()">Cancel</button><button type="button" class="btn btn-light sc-transfer-btn" id="salaryCutoffTransferButton" onclick="openSalaryCutoffTransfer()">Transfer</button><button type="button" class="btn btn-primary" onclick="saveSalaryCutoff()">Save cutoff</button></div>
+  <div class="sc-actions"><button type="button" class="btn btn-light" onclick="closeSalaryCutoffEditor()">Cancel</button><button type="button" class="btn btn-light" style="color:#dc2626;margin-right:auto;order:-1" onclick="deleteOpenSalaryCutoff()">Delete</button><button type="button" class="btn btn-light sc-transfer-btn" id="salaryCutoffTransferButton" onclick="openSalaryCutoffTransfer()">Transfer</button><button type="button" class="btn btn-primary" onclick="saveSalaryCutoff()">Save cutoff</button></div>
  </div>
 </div>
 <script id="savely-cutoff-deductions-script">
@@ -17859,9 +17862,9 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
  function cutoffInfo(iso){
   const [y,m]=isoDate(iso),settings=salarySettingsForYear(y);
   const entries=(Number(settings.monthlySalary)>0&&settings.salaryPayDay!=='custom')?getSalaryPaydayEntries(settings.salaryPayDay,y,m-1):[];
-  const entry=entries.find(x=>x.date===iso);
+  const entry=entries.find(x=>x.date===iso&&!salaryCutoffRemoved(x.date));
   if(!entry)return null;
-  const saved=record(iso),gross=saved&&Number.isFinite(Number(saved.grossAmount))?Math.max(0,Number(saved.grossAmount)):salaryDefaultCutoff(iso,Math.max(0,Number(settings.monthlySalary)||0));
+  const saved=record(iso),gross=saved&&Number.isFinite(Number(saved.grossAmount))?Math.max(0,Number(saved.grossAmount)):Math.max(0,Number(settings.monthlySalary)||0)/2;
   const deductions=saved&&Array.isArray(saved.deductions)?saved.deductions:[];
   const total=deductions.reduce((sum,d)=>sum+Math.max(0,Number(d.amount)||0),0);
   return {entry,index:entry.index,gross,deductions,total,net:Math.max(0,gross-total)};
@@ -18129,7 +18132,8 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
   if(info.deductions.length)info.deductions.forEach(x=>addRow(x.name||'',x.amount||0));else addRow();
   document.getElementById('salaryCutoffBackdrop').style.display='flex';updateTotals();
  };
- window.saveSalaryCutoff=function(){
+ window.deleteOpenSalaryCutoff=function(){if(activeISO)deleteSalaryCutoffHistory(activeISO);};
+  window.saveSalaryCutoff=function(){
   if(!activeISO)return;
   const gross=Math.max(0,Number(document.getElementById('salaryCutoffGross').value)||0);
   const deductions=[...document.querySelectorAll('#salaryCutoffDeductionRows .sc-deduction-row')].map(row=>({
@@ -18181,30 +18185,7 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
    details.appendChild(block);
   };
  }
- const originalUpdate=window.updateSalaryAnnualRemainingCard;
- if(typeof originalUpdate==='function'){
-  window.updateSalaryAnnualRemainingCard=function(year){
-   originalUpdate(year);
-   const target=Number(year)||new Date().getFullYear(),settings=salarySettingsForYear(target);
-   const thisYear=new Date().getFullYear();
-   // Monthly take-home salary remains the configured monthly salary.
-   // Cutoff deductions reduce the remaining annual salary projection instead.
-   let deductionTotal=0;
-   Object.keys(data.salaryCutoffRecords||{}).forEach(iso=>{
-    const [y,m,d]=isoDate(iso);if(y!==target)return;
-    const r=record(iso),gross=Math.max(0,Number(r?.grossAmount)||0);
-    const deductions=(r?.deductions||[]).reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0);
-    deductionTotal+=Math.min(gross,deductions);
-   });
-   const projection=document.getElementById('salaryAnnualRemainingDisplay');
-   if(projection&&target===thisYear){
-    const base=getSalaryRemainingProjection(target);
-    projection.childNodes[0].textContent=money(Math.max(0,base.amount-deductionTotal))+' ';
-    const foot=document.getElementById('salaryAnnualRemainingFoot');
-    if(foot)foot.textContent=base.description+(deductionTotal>0?' · '+money(deductionTotal)+' total deductions subtracted':'');
-   }
-  };
- }
+ 
 })();
 </script>
 
@@ -21911,7 +21892,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
      getSalaryPaydayEntries(st.salaryPayDay,y,mo).forEach(en=>{
       const r=(data.salaryCutoffRecords||{})[en.date];
       if(salaryCutoffRemoved(en.date))return;
-      const gross=r&&Number.isFinite(Number(r.grossAmount))?Math.max(0,Number(r.grossAmount)):salaryDefaultCutoff(en.date,monthly);
+      const gross=r&&Number.isFinite(Number(r.grossAmount))?Math.max(0,Number(r.grossAmount)):(monthly/2);
       const ded=r&&Array.isArray(r.deductions)?r.deductions.reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0):0;
       const paid=r&&Array.isArray(r.transfers)?r.transfers.reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0):0;
       const left=Math.round(Math.max(0,gross-ded-paid)*100)/100;
