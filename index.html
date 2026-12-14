@@ -7562,7 +7562,7 @@ function calculateSavelyDebtQuote(principal,preset,frequency,count,options={}){
 function savelyShopeeRowsFromModal(modal){
  return [...modal.querySelectorAll('.savely-shopee-product-row')].map(row=>{
   const p=Math.round(Number(row.querySelector('[data-shopee-product-payments]')?.value)||1);
-  return {name:String(row.querySelector('[data-shopee-product-name]')?.value||'').trim(),amount:Math.max(0,Number(row.querySelector('[data-shopee-product-amount]')?.value)||0),payments:Math.max(1,Math.min(48,p))};
+  return {name:String(row.querySelector('[data-shopee-product-name]')?.value||'').trim(),amount:Math.max(0,Number(row.querySelector('[data-shopee-product-amount]')?.value)||0),payments:Math.max(1,Math.min(48,p)),paid:Math.max(0,Math.min(p,Math.round(Number(row.querySelector('[data-shopee-product-paid]')?.value)||0)))};
  });
 }
 function termButton(step){
@@ -7630,7 +7630,31 @@ function updateSavelyDebtAutoQuote(modal){
  return quote;
 }
 
+function savelyBuildSpayItemRecords(products,o){
+ const preset=getSavelyDebtAutoPreset('Shopee SPayLater',o.counterparty||'');
+ const created=[];
+ const rm=v=>Math.round((Number(v)||0)*100)/100;
+ products.forEach(p=>{
+  const price=rm(p.amount),fee=rm(price*(Number(o.feeRate)||0)/100),total=rm(price+fee);
+  const count=Math.max(1,Math.min(48,Math.round(Number(p.payments)||1)));
+  const paidN=Math.max(0,Math.min(count,Math.round(Number(p.paid)||0)));
+  const seriesId='debt-'+uid();
+  const base=Math.floor(total/count*100)/100,pBase=Math.floor(price/count*100)/100,fBase=Math.floor(fee/count*100)/100;
+  for(let i=0;i<count;i++){
+   let date=o.dueDate;
+   if(o.repeat==='weekly'||o.repeat==='biweekly'){const dt=debtDateFromISO(o.dueDate);dt.setDate(dt.getDate()+i*(o.repeat==='weekly'?7:14));date=debtLocalISO(dt);}
+   else if(o.repeat==='monthly')date=debtAddMonths(o.dueDate,i);
+   const last=i===count-1;
+   const part=last?rm(total-base*(count-1)):base,pPart=last?rm(price-pBase*(count-1)):pBase,fPart=last?rm(fee-fBase*(count-1)):fBase;
+   const rec={id:uid(),seriesId,direction:'owed',kind:o.kind,title:p.name||'SPayLater item',counterparty:o.counterparty,shopeeProducts:[{name:p.name,amount:price,payments:count}],spaylaterProcessingFeeRate:Number(o.feeRate)||0,spaylaterProcessingFee:fPart,interestRate:0,interestBasis:'monthly',interestAmount:0,interestCharges:fPart,principalAmount:pPart,ratePresetLabel:preset?preset.label:null,loanDisclosure:null,amount:part,remainingAmount:part,dueDate:date,frequency:o.repeat,installmentNumber:i+1,totalInstallments:count,status:'unpaid',payments:[],createdAt:Date.now()};
+   if(i<paidN){rec.payments=[{id:uid(),amount:part,date:date,at:Date.now(),note:'Paid before adding to Savely'}];rec.remainingAmount=0;rec.status='paid';rec.paidAt=Date.now();}
+   created.push(rec);
+  }
+ });
+ return created;
+}
 function openDebtForm(id=null,defaultDate=null,directionChoice=null){
+ if(typeof closeDebtDateModal==='function')closeDebtDateModal();
  ensureDebtReceivableLinks();
  const current=id?(data.debtRecords||[]).find(x=>String(x.id)===String(id)):null;
  if(id&&!current){toast('Debt record not found.');return;}
@@ -7671,6 +7695,7 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
       <div class="savely-auto-rate-head"><strong>Automatic interest &amp; repayment estimate</strong><span class="savely-auto-rate-pill">AUTO RATE</span></div>
       <div class="savely-shopee-products field full" id="savelyShopeeProductsPanel" hidden>
        <div class="savely-shopee-products-head"><div><strong>Products purchased</strong><small>Add the items charged to your Shopee SPayLater account.</small></div><button type="button" class="btn btn-primary savely-shopee-add-product" id="savelyShopeeAddProduct">＋ Add product</button></div>
+       <div class="savely-shopee-product-cols" aria-hidden="true"><span>Product</span><span>Price (₱)</span><span>Payments</span><span>Paid</span><span></span></div>
        <div class="savely-shopee-product-list" id="savelyShopeeProductList"></div>
        <div class="savely-shopee-processing-fee">
         <div><label for="savelyShopeeProcessingFeeRate">One-time processing fee (%)</label><small>Use the exact percentage shown on your SPayLater checkout (0%–7%).</small></div>
@@ -7687,6 +7712,13 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
       <div class="savely-auto-rate-head"><strong>Recorded loan details</strong><span class="savely-auto-rate-pill neutral">SAVED</span></div>
       <p class="savely-auto-rate-note">This is an existing scheduled installment. Its amount already includes any interest recorded when it was created. Editing this amount will not apply interest a second time.</p>
       ${Array.isArray(current.shopeeProducts)&&current.shopeeProducts.length?`<div class="savely-shopee-saved-products"><strong>SPayLater products</strong>${current.shopeeProducts.map(product=>`<div><span>${esc(product.name||'Product')}</span><b>${peso(product.amount)}</b></div>`).join('')}</div>`:''}
+      ${String(current.kind||'').toLowerCase().includes('shopee spaylater')?`<div class="savely-shopee-products savely-shopee-edit-add" id="savelyShopeeEditAdd">
+       <div class="savely-shopee-products-head"><div><strong>Add more items</strong><small>Bought something else on SPayLater? Add it here. Each new item gets its own payment schedule.</small></div><button type="button" class="btn btn-primary savely-shopee-add-product" id="savelyShopeeEditAddBtn">＋ Add item</button></div>
+       <div class="savely-shopee-product-cols" aria-hidden="true"><span>Product</span><span>Price (₱)</span><span>Payments</span><span>Paid</span><span></span></div>
+       <div class="savely-shopee-product-list" id="savelyShopeeEditList"></div>
+       <div class="savely-shopee-processing-fee"><div><label for="savelyShopeeEditFirstDue">First due date for new items</label><small>Usually the next due date shown on your SPayLater account.</small></div><div class="savely-shopee-processing-input" style="width:auto"><input id="savelyShopeeEditFirstDue" type="date" value="${debtLocalISO(new Date())}"></div></div>
+       <div class="savely-shopee-processing-fee"><div><label for="savelyShopeeEditFee">One-time processing fee (%)</label><small>Applied once to each new item (0%–7%).</small></div><div class="savely-shopee-processing-input"><input id="savelyShopeeEditFee" type="number" min="0" max="7" step="0.01" inputmode="decimal" value="${Number(current.spaylaterProcessingFeeRate)||0}"><span>%</span></div></div>
+      </div>`:''}
      </div>`:''}
     ${!(isOwed&&!current)?`<div class="field"><label for="debtTotalAmount">${current?'Scheduled amount (₱)':isOwed?'Total amount to pay (₱)':'Amount lent (₱)'}</label><input id="debtTotalAmount" type="number" min="0.01" step="0.01" required value="${current?Number(current.amount).toFixed(2):''}" placeholder="e.g. 3500"></div>`:''}
     <div class="field"><label for="debtFirstDue">${isOwed?'First due date':'Expected collection date'}</label><input id="debtFirstDue" type="date" required value="${current?esc(current.dueDate):(defaultDate||debtLocalISO(new Date()))}"></div>
@@ -7696,6 +7728,7 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
      <div class="savely-debt-plan-grid">
       <div class="field"><label for="debtFrequency">Payment frequency</label><select id="debtFrequency"${current?' disabled':''}><option value="once">One-time</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></div>
       <div class="field"><label for="debtInstallments">Number of ${isOwed?'payments':'collections'}</label><div class="savely-debt-count-control"><button type="button" class="savely-debt-count-step" data-debt-count-step="-1" aria-label="Decrease number of payments"${current?' disabled':''}>−</button><input id="debtInstallments" type="number" inputmode="numeric" min="1" max="48" step="1" value="${current?Number(current.totalInstallments||1):1}" required${current?' disabled':''} aria-describedby="debtInstallmentHelp"><button type="button" class="savely-debt-count-step" data-debt-count-step="1" aria-label="Increase number of payments"${current?' disabled':''}>+</button></div><div class="debt-series-help" id="debtInstallmentHelp">Enter 12 for 12 payments. If One-time is selected, Savely switches to Monthly automatically.</div></div>
+      ${isOwed&&!current?`<div class="field" id="debtPaidWrap"><label for="debtPaidInstallments">Payments already made</label><input id="debtPaidInstallments" type="number" inputmode="numeric" min="0" max="48" step="1" value="0"><div class="debt-series-help">Already paid some? Set the first due date to the original date, then enter how many are done. Example: 12 payments with 1 already paid leaves 11 to pay.</div></div>`:''}
      </div>
      <div class="savely-debt-schedule-preview" id="debtSchedulePreview" aria-live="polite"></div>
     </div>
@@ -7866,7 +7899,7 @@ function initSavelyDebtFormWizard(modal){
    const rep0=frequency.value==='once'?'monthly':frequency.value;
    const fmt=d=>new Intl.DateTimeFormat('en-PH',{year:'numeric',month:'short',day:'numeric'}).format(debtDateFromISO(d));
    const feeRate=Math.min(7,Math.max(0,Number(modal.querySelector('#savelyShopeeProcessingFeeRate')?.value)||0));
-   const lines=rows.map((r,i)=>{const total=r.amount+Math.round(r.amount*feeRate)/100;const last=scheduleDateAt(startDate,rep0,r.payments-1);return `<small>${esc(r.name||('Product '+(i+1)))} · ${r.payments} payment${r.payments===1?'':'s'} · ${peso(Math.floor(total/r.payments*100)/100)} each · ${r.payments>1?`${fmt(startDate)} to ${fmt(last)}`:`due ${fmt(startDate)}`}</small>`;}).join('');
+   const lines=rows.map((r,i)=>{const total=r.amount+Math.round(r.amount*feeRate)/100;const last=scheduleDateAt(startDate,rep0,r.payments-1);return `<small>${esc(r.name||('Product '+(i+1)))} · ${r.payments} payment${r.payments===1?'':'s'}${r.paid>0?` (${r.paid} paid, ${Math.max(0,r.payments-r.paid)} left)`:''} · ${peso(Math.floor(total/r.payments*100)/100)} each · ${r.payments>1?`${fmt(startDate)} to ${fmt(last)}`:`due ${fmt(startDate)}`}</small>`;}).join('');
    preview.innerHTML=`<span class="savely-debt-preview-icon">✓</span><span><strong>${rows.length} product${rows.length===1?'':'s'} · ${rep0==='weekly'?'weekly':rep0==='biweekly'?'every 2 weeks':'monthly'}</strong>${lines}</span>`;
    return;
   }
@@ -7885,10 +7918,12 @@ function initSavelyDebtFormWizard(modal){
   }
   const lastDate=scheduleDateAt(start,repeat,count-1);
   const dateLabel=date=>new Intl.DateTimeFormat('en-PH',{year:'numeric',month:'short',day:'numeric'}).format(debtDateFromISO(date));
-  const each=Number.isFinite(amount)&&amount>0?Math.floor((amount/count)*100)/100:0;
+  const each=Number.isFinite(amount)&&amount>0?(current?amount:Math.floor((amount/count)*100)/100):0;
   const frequencyLabel=repeat==='once'?'one-time':repeat==='weekly'?'weekly':repeat==='biweekly'?'every 2 weeks':'monthly';
   const countLabel=count===1?'1 scheduled payment':`${count} ${isOwed?'payments':'collections'}`;
-  preview.innerHTML=`<span class="savely-debt-preview-icon">✓</span><span><strong>${countLabel} · ${frequencyLabel}</strong><small>${count>1?`From ${dateLabel(start)} to ${dateLabel(lastDate)}${each?` · About ${peso(each)} each`:''}`:`Due ${dateLabel(start)}${amount>0?` · ${peso(amount)}`:''}`}</small></span>`;
+  const paidN=Math.max(0,Math.min(count,Math.round(Number(modal.querySelector('#debtPaidInstallments')?.value)||0)));
+  const paidNote=paidN>0?` · ${paidN} already paid, ${count-paidN} left`:'';
+  preview.innerHTML=`<span class="savely-debt-preview-icon">✓</span><span><strong>${countLabel} · ${frequencyLabel}${paidNote}</strong><small>${count>1?`From ${dateLabel(start)} to ${dateLabel(lastDate)}${each?` · About ${peso(each)} each`:''}`:`Due ${dateLabel(start)}${amount>0?` · ${peso(amount)}`:''}`}</small></span>`;
  };
  const syncInstallmentInput=()=>{
   if(current){updateSchedulePreview();return;}
@@ -7917,7 +7952,7 @@ function initSavelyDebtFormWizard(modal){
    installments.value=String(value);
    syncInstallmentInput();
   }));
-  [amountField,dueField].forEach(field=>field.addEventListener('input',updateSchedulePreview));
+  [amountField,dueField,modal.querySelector('#debtPaidInstallments')].filter(Boolean).forEach(field=>field.addEventListener('input',updateSchedulePreview));
  }
  modal.addEventListener('click',event=>{
    const button=event.target.closest('[data-term-step]');
@@ -7964,7 +7999,8 @@ function initSavelyDebtFormWizard(modal){
   return [...shopeeProductList.querySelectorAll('.savely-shopee-product-row')].map(row=>({
    name:String(row.querySelector('[data-shopee-product-name]')?.value||'').trim(),
    amount:Math.max(0,Number(row.querySelector('[data-shopee-product-amount]')?.value)||0),
-   payments:Math.max(1,Math.min(48,Math.round(Number(row.querySelector('[data-shopee-product-payments]')?.value)||1)))
+   payments:Math.max(1,Math.min(48,Math.round(Number(row.querySelector('[data-shopee-product-payments]')?.value)||1))),
+   paid:Math.max(0,Math.min(48,Math.round(Number(row.querySelector('[data-shopee-product-paid]')?.value)||0)))
   })).filter(product=>product.name||product.amount>0);
  }
  function syncShopeeProductsToPrincipal(){
@@ -7988,10 +8024,11 @@ function initSavelyDebtFormWizard(modal){
   if(!shopeeProductList)return;
   const row=document.createElement('div');
   row.className='savely-shopee-product-row';
-  row.innerHTML=`<input type="text" maxlength="100" data-shopee-product-name required placeholder="Product name" aria-label="Shopee product name"><input type="number" min="0.01" step="0.01" inputmode="decimal" data-shopee-product-amount required placeholder="Price (₱)" aria-label="Shopee product price"><input type="number" min="1" max="48" step="1" inputmode="numeric" data-shopee-product-payments required placeholder="Payments" aria-label="Number of payments for this product" title="Number of payments for this product"><button type="button" class="savely-shopee-remove-product" aria-label="Remove product" title="Remove product">×</button>`;
+  row.innerHTML=`<input type="text" maxlength="100" data-shopee-product-name required placeholder="Product name" aria-label="Shopee product name"><input type="number" min="0.01" step="0.01" inputmode="decimal" data-shopee-product-amount required placeholder="Price (₱)" aria-label="Shopee product price"><input type="number" min="1" max="48" step="1" inputmode="numeric" data-shopee-product-payments required placeholder="Payments" aria-label="Number of payments for this product" title="Number of payments for this product"><input type="number" min="0" max="48" step="1" inputmode="numeric" data-shopee-product-paid placeholder="Paid" aria-label="Payments already made for this product" title="Payments already made"><button type="button" class="savely-shopee-remove-product" aria-label="Remove product" title="Remove product">×</button>`;
   row.querySelector('[data-shopee-product-name]').value=String(product.name||'');
   row.querySelector('[data-shopee-product-amount]').value=Number(product.amount)>0?Number(product.amount).toFixed(2):'';
   row.querySelector('[data-shopee-product-payments]').value=String(Math.max(1,Math.min(48,Math.round(Number(product.payments)||1))));
+  row.querySelector('[data-shopee-product-paid]').value=String(Math.max(0,Math.min(48,Math.round(Number(product.paid)||0))));
   row.querySelector('.savely-shopee-remove-product').addEventListener('click',()=>{row.remove();if(!shopeeProductList.children.length&&!current)addShopeeProductRow({},false);else syncShopeeProductsToPrincipal();});
   row.addEventListener('input',syncShopeeProductsToPrincipal);
   shopeeProductList.appendChild(row);
@@ -8007,6 +8044,7 @@ function initSavelyDebtFormWizard(modal){
   if(principalWrap)principalWrap.style.display=show?'none':'';
   if(principalField){if(show)principalField.removeAttribute('required');else principalField.setAttribute('required','');}
   if(countWrap&&!current)countWrap.style.display=show?'none':'';
+  const paidWrap=modal.querySelector('#debtPaidWrap');if(paidWrap)paidWrap.style.display=show?'none':'';
   if(show&&!current&&frequency&&frequency.value==='once')frequency.value='monthly';
   if(show&&!current&&shopeeProductList&&shopeeProductList.children.length===0&&!(current&&Array.isArray(current.shopeeProducts)))addShopeeProductRow({},false);
   if(!show&&principalField){
@@ -8026,6 +8064,18 @@ function initSavelyDebtFormWizard(modal){
  if(current&&Array.isArray(current.shopeeProducts)&&shopeeProductList){
   current.shopeeProducts.forEach(product=>addShopeeProductRow(product));
  }
+ (function(){
+  const editList=modal.querySelector('#savelyShopeeEditList'),editBtn=modal.querySelector('#savelyShopeeEditAddBtn');
+  if(!editList||!editBtn)return;
+  const addEditRow=focusIt=>{
+   const row=document.createElement('div');row.className='savely-shopee-product-row';
+   row.innerHTML=`<input type="text" maxlength="100" data-shopee-product-name required placeholder="Product name" aria-label="Product name"><input type="number" min="0.01" step="0.01" inputmode="decimal" data-shopee-product-amount required placeholder="Price (₱)" aria-label="Product price"><input type="number" min="1" max="48" step="1" inputmode="numeric" data-shopee-product-payments required placeholder="Payments" value="1" aria-label="Number of payments"><input type="number" min="0" max="48" step="1" inputmode="numeric" data-shopee-product-paid placeholder="Paid" value="0" aria-label="Payments already made"><button type="button" class="savely-shopee-remove-product" aria-label="Remove item" title="Remove item">×</button>`;
+   row.querySelector('.savely-shopee-remove-product').addEventListener('click',()=>row.remove());
+   editList.appendChild(row);
+   if(focusIt)row.querySelector('[data-shopee-product-name]').focus({preventScroll:false});
+  };
+  editBtn.addEventListener('click',()=>addEditRow(true));
+ })();
  syncShopeeProductVisibility();
  modal.querySelector('#debtAddedInterest')?.addEventListener('input',()=>updateSchedulePreview());
  updateSchedulePreview();
@@ -8062,6 +8112,20 @@ function initSavelyDebtFormWizard(modal){
    if(amount+0.000001<paid){toast('Scheduled amount cannot be lower than amounts already recorded.');return;}
    const editSnapshot=JSON.stringify(data);
    const previousRemaining=debtRemaining(current);
+   const newItems=[...modal.querySelectorAll('#savelyShopeeEditList .savely-shopee-product-row')].map(row=>{
+    const pay=Math.max(1,Math.min(48,Math.round(Number(row.querySelector('[data-shopee-product-payments]')?.value)||1)));
+    return {name:String(row.querySelector('[data-shopee-product-name]')?.value||'').trim(),amount:Math.max(0,Number(row.querySelector('[data-shopee-product-amount]')?.value)||0),payments:pay,paid:Math.max(0,Math.min(pay,Math.round(Number(row.querySelector('[data-shopee-product-paid]')?.value)||0)))};
+   }).filter(x=>x.name||x.amount>0);
+   let addedItems=0;
+   if(newItems.length){
+    const feeRate=Math.min(7,Math.max(0,Number(modal.querySelector('#savelyShopeeEditFee')?.value)||0));
+    const newDue=modal.querySelector('#savelyShopeeEditFirstDue')?.value||debtLocalISO(new Date());
+    if(newItems.some(x=>!(x.amount>0))){toast('Enter a price for each new item.');return;}
+    const rep2=(current.frequency&&current.frequency!=='once')?current.frequency:'monthly';
+    const extra=savelyBuildSpayItemRecords(newItems,{kind:current.kind,counterparty:current.counterparty,dueDate:newDue,repeat:rep2,feeRate});
+    if(!Array.isArray(data.debtRecords))data.debtRecords=[];
+    data.debtRecords.push(...extra);addedItems=newItems.length;
+   }
    current.direction=dir;current.kind=kind;current.title=title;current.counterparty=counterparty;if(!isOwed)current.lentBank=lentBank;current.interestRate=interestRate;current.interestBasis=interestBasis;current.interestCharges=interestCharges;if(shopeeProducts.length)current.shopeeProducts=shopeeProducts;current.amount=amount;current.remainingAmount=Math.max(0,amount-paid);current.dueDate=dueDate;
    current.status=current.remainingAmount<=0.005?'paid':(paid>0?'partial':'unpaid');
    const updatedReceivable=current.direction==='lent'?debtFindReceivableItem(current):null;
@@ -8071,7 +8135,7 @@ function initSavelyDebtFormWizard(modal){
     });
    }
    if(!saveDebtRecords()){try{data=JSON.parse(editSnapshot);}catch(error){}return;}
-   closeDebtForm();if(dir==='lent')render();else renderDebtPage();toast('Debt record updated.');return;
+   closeDebtForm();if(dir==='lent')render();else renderDebtPage();toast(addedItems?`Debt record updated · ${addedItems} new item${addedItems===1?'':'s'} added.`:'Debt record updated.');return;
   }
   const seriesId='debt-'+uid(),base=Math.floor((amount/count)*100)/100,created=[];
   const principalTotal=principalField&&autoQuote?Math.round(principalAmount*100)/100:Math.round((amount-addedInterest)*100)/100;
@@ -8082,11 +8146,11 @@ function initSavelyDebtFormWizard(modal){
   const feeBase=Math.floor((totalFees/count)*100)/100;
   const spayMode=isOwed&&!current&&autoPreset&&autoPreset.shopeeSpayLater&&shopeeProducts.length>0;
   const makeGroups=()=>{
-   if(!spayMode)return [{seriesId,title,products:shopeeProducts,count,amount,principalTotal,totalInterest,totalFees,principalBase,interestBase,feeBase,base}];
+   if(!spayMode)return [{seriesId,title,products:shopeeProducts,count,amount,principalTotal,totalInterest,totalFees,principalBase,interestBase,feeBase,base,paid:current?0:Math.max(0,Math.min(count,Math.round(Number(modal.querySelector('#debtPaidInstallments')?.value)||0)))}];
    return shopeeProducts.map(p=>{
     const price=Math.round(p.amount*100)/100,fee=Math.round(price*spaylaterProcessingFeeRate)/100,gAmount=Math.round((price+fee)*100)/100,gCount=Math.max(1,Math.min(48,Number(p.payments)||1));
     return {seriesId:'debt-'+uid(),title:(modal.querySelector('#debtTitle').value.trim()?modal.querySelector('#debtTitle').value.trim()+' · ':'')+(p.name||'SPayLater product'),products:[p],count:gCount,amount:gAmount,principalTotal:price,totalInterest:0,totalFees:Math.round(fee*100)/100,
-     principalBase:Math.floor((price/gCount)*100)/100,interestBase:0,feeBase:Math.floor((fee/gCount)*100)/100,base:Math.floor((gAmount/gCount)*100)/100};
+     principalBase:Math.floor((price/gCount)*100)/100,interestBase:0,feeBase:Math.floor((fee/gCount)*100)/100,base:Math.floor((gAmount/gCount)*100)/100,paid:Math.max(0,Math.min(gCount,Number(p.paid)||0))};
    });
   };
   const groups=makeGroups();
@@ -8106,6 +8170,7 @@ function initSavelyDebtFormWizard(modal){
    const interestPart=i===g.count-1?Math.round((g.totalInterest-g.interestBase*(g.count-1))*100)/100:g.interestBase;
    const feePart=i===g.count-1?Math.round((g.totalFees-g.feeBase*(g.count-1))*100)/100:g.feeBase;
    created.push({id:uid(),seriesId:g.seriesId,direction:dir,kind,title:g.title,counterparty,lentBank:lentBank||undefined,shopeeProducts:g.products.length?g.products:undefined,spaylaterProcessingFeeRate:autoPreset&&autoPreset.shopeeSpayLater?spaylaterProcessingFeeRate:undefined,spaylaterProcessingFee:autoPreset&&autoPreset.shopeeSpayLater?feePart:undefined,interestRate,interestBasis,interestAmount:interestPart,interestCharges:feePart,principalAmount:principalPart,ratePresetLabel:autoPreset?autoPreset.label:null,loanDisclosure:autoQuote&&autoQuote.isMariLoan?{creditFacilityAmount:principalTotal,processingFee:autoQuote.processingFee,documentaryStampTax:autoQuote.documentaryStampTax,amountReceived:autoQuote.amountReceived,monthlyAddOnRate:Number(autoPreset.rate),monthlyContractualRate:autoQuote.monthlyContractualRate,totalInterest:g.totalInterest,totalRepayment:Math.round(autoQuote.total*100)/100,termMonths:autoQuote.months,reference:'User-provided MariLoan computation statement'}:null,amount:part,remainingAmount:part,dueDate:date,frequency:repeat,installmentNumber:i+1,totalInstallments:g.count,status:'unpaid',payments:[],createdAt:Date.now()});
+   if(i<(g.paid||0)){const rec=created[created.length-1];rec.payments=[{id:uid(),amount:part,date:date,at:Date.now(),note:'Paid before adding to Savely'}];rec.remainingAmount=0;rec.status='paid';rec.paidAt=Date.now();}
   }
   }
   if(!Array.isArray(data.debtRecords))data.debtRecords=[];
@@ -22536,6 +22601,25 @@ html body #page-salary .salary-history-month-totals,html body #page-salary .sala
  },true);
 })();
 </script>
+<style id="savely-one-popup">html body .savely-popup-under{visibility:hidden!important}html body .savely-popup-under *{visibility:hidden!important}</style>
+<script id="savely-one-popup-js">
+/* Only the top popup is shown; the one behind returns when it closes */
+(function(){
+ let queued=false;
+ function run(){
+  queued=false;
+  const all=[...document.querySelectorAll('[class*="backdrop"],[class*="overlay"],[id$="Backdrop"],[id$="Modal"]')];
+  all.forEach(el=>el.classList.remove('savely-popup-under'));
+  const open=all.filter(el=>{const c=getComputedStyle(el);if(c.position!=='fixed'||c.display==='none'||c.visibility==='hidden'||+c.opacity===0||c.pointerEvents==='none')return false;const r=el.getBoundingClientRect();return r.width>=innerWidth*.9&&r.height>=innerHeight*.9;});
+  open.sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)||(a.compareDocumentPosition(b)&4?-1:1));
+  const top=open.pop();
+  open.forEach(el=>{if(!el.contains(top))el.classList.add('savely-popup-under');});
+  obs.takeRecords();
+ }
+ const obs=new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(run);}});
+ obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','open']});
+})();
+</script>
 </body>
 </html>
 <style id="savely-metro-snapshot-monitor-v1">
@@ -25339,6 +25423,20 @@ html body #cashflowView .cf-tick:first-child{border-top-style:solid}
 html body #cashflowView .cf-tick span{position:absolute;left:0;top:0;transform:translateY(-50%);width:52px;text-align:right;font-size:11px;font-weight:600;color:var(--muted);background:var(--panel,#fff);padding-right:6px;line-height:1;font-variant-numeric:tabular-nums}
 html body #cashflowView .cf-month[data-cf-proj="1"] .cf-bar-save{opacity:.55!important}
 @media(max-width:560px){html body #cashflowView .chart{padding-left:42px!important}html body #cashflowView .cf-tick span{width:38px;font-size:9px;padding-right:4px}}
+</style>
+<style id="savely-ui-fixes-v3">
+/* No accidental text highlighting while clicking/dragging; inputs stay selectable */
+html body{-webkit-user-select:none;user-select:none}
+html body input,html body textarea,html body select,html body [contenteditable=""],html body [contenteditable="true"],html body .allow-select{-webkit-user-select:text;user-select:text}
+/* Salary calendar dots: small like the other sliders */
+html body #page-salary #salaryCalendarDots .scal-dot{width:8px!important;height:8px!important;min-width:0!important;min-height:0!important;max-width:8px!important;padding:0!important;margin:0!important;aspect-ratio:auto!important;border-radius:99px!important;flex:0 0 auto!important;line-height:0!important;font-size:0!important}
+html body #page-salary #salaryCalendarDots .scal-dot.active{width:24px!important;max-width:24px!important}
+html body #page-salary #salaryCalendarDots{gap:8px!important}
+/* SPayLater item rows: product | price | payments | paid | remove */
+html body .savely-shopee-product-row,html body .savely-shopee-product-cols{grid-template-columns:minmax(0,1fr) minmax(120px,.4fr) minmax(100px,.26fr) minmax(86px,.2fr) 44px!important}
+html body .savely-shopee-product-cols{display:grid;gap:8px;margin:0 0 6px;font-size:12px;font-weight:700;color:var(--muted)}
+html body .savely-shopee-edit-add{margin-top:14px;padding:16px;border:1px solid #dceee5;border-radius:14px;background:#fff}
+@media(max-width:600px){html body .savely-shopee-product-cols{display:none}html body .savely-shopee-product-row{grid-template-columns:minmax(0,1fr) 78px 64px 38px!important}html body .savely-shopee-product-row>[data-shopee-product-name]{grid-column:1/-1}}
 </style>
 <style id="savely-debt-popups-bigger-v2">
 /* SPayLater product rows now have a payments field */
