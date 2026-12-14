@@ -6985,6 +6985,7 @@ function setDebtFilter(filter){
  debtDirectionFilter=debtUpcomingFilter=debtPaidFilter=next;
  renderDebtPage();renderDebtUpcoming();renderDebtPaidRecords();
  document.getElementById('debtSummaryCarousel')?.dcarLock?.(next==='owed'?0:next==='lent'?1:null);
+ window.savelyDebtDots?.(next);
 }
 function changeDebtMonth(delta){const now=new Date();if(delta<0&&debtCalendarCursor<=new Date(now.getFullYear(),now.getMonth(),1))return;debtCalendarCursor.setMonth(debtCalendarCursor.getMonth()+delta);debtSelectedDate=debtLocalISO(new Date(debtCalendarCursor.getFullYear(),debtCalendarCursor.getMonth(),1));renderDebtPage();}
 function goToDebtToday(){const now=new Date();debtCalendarCursor=new Date(now.getFullYear(),now.getMonth(),1);debtSelectedDate=debtLocalISO(now);renderDebtPage();}
@@ -9429,7 +9430,8 @@ function renderCashflowChart(){
    }
    if(changed){try{localStorage.setItem(FK,JSON.stringify(frozen));}catch(e){}}
   }
-  const max=Math.max(1,...endBal.map(v=>v||0),...debt);
+  const peak=Math.max(1,...endBal.map(v=>v||0),...debt);
+  const q=peak/4,pw=Math.pow(10,Math.floor(Math.log10(q))),qf=q/pw,st=(qf<=1?1:qf<=2?2:qf<=2.5?2.5:qf<=5?5:10)*pw,max=Math.ceil(peak/st)*st;
   const h=v=>v===0?3:Math.max(3,Math.abs(v)/max*96);
   el.innerHTML=names.map((label,i)=>{
    const m=cashflowYear+'-'+String(i+1).padStart(2,'0');
@@ -10240,6 +10242,7 @@ function savelyDrawModernTrend(o){
   }
   if(prevSeries){ctx.save();ctx.strokeStyle=textColor;ctx.globalAlpha=.6;ctx.setLineDash([2,4]);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pad.l+4,12);ctx.lineTo(pad.l+24,12);ctx.stroke();ctx.restore();ctx.fillStyle=textColor;ctx.font='500 10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Previous month',pad.l+30,12);}
  }
+ {const bank=savingsTrendSelectedBank||'';if(canvas._savBank!==undefined&&canvas._savBank!==bank&&window.savelyResetDayView)window.savelyResetDayView();canvas._savBank=bank;}
  const H=(window.savelyTrendView==='time'&&any)?savelyBuildHourly({canvas,ctx,width,height,dpr,hists,days,monthStart,last,isCurrentMonth,nowTs,color,candleColor,textColor,lineColor,surface,tip,sel,dayLabel}):null;
  if(H)H.draw(-1);else draw(-1);
  canvas._savM={hists,monthStart,days,step,pad,xOf,draw:H?H.draw:draw,tip,dayLabel,color,candleColor,last,yOf,D,isCurrentMonth,mode:H?'time':'day',hoverTime:H?H.hover:null};
@@ -22237,6 +22240,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   box.innerHTML='<div class="sv-wide"><span>Date</span><b>'+date+'</b></div>'+(rows||'<div class="sv-wide"><span>Time</span><b>No changes on this day</b></div>');
  }
  window.savelyDayDetails=show;
+ window.savelyResetDayView=()=>{view='day';window.savelyTrendView='day';document.querySelectorAll('.sv-view button').forEach(x=>{if(x.dataset.view)x.setAttribute('aria-pressed',x.dataset.view==='day');else x.hidden=true;});};
  document.getElementById('savDetails').addEventListener('click',e=>{const b=e.target.closest('.sv-bank');if(b&&!savingsTrendSelectedBank){savingsTrendSelectedBank=b.dataset.bank;renderSavingsTrend();}});
  const steps=[];
  document.querySelectorAll('.sv-view button').forEach(b=>b.onclick=()=>{view=b.dataset.view;window.savelyTrendView=view;
@@ -22618,6 +22622,25 @@ html body #page-salary .salary-history-month-totals,html body #page-salary .sala
  }
  const obs=new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(run);}});
  obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','open']});
+})();
+</script>
+<style id="savely-debt-filter-dots">
+html body #debtFilterDots{display:flex;justify-content:center;align-items:center;gap:9px;padding:14px 0 4px;touch-action:pan-y;cursor:grab}
+html body #debtFilterDots button{width:10px!important;height:10px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:99px!important;background:#cbd5e1!important;cursor:pointer;transition:width .3s ease,background-color .3s ease}
+html body #debtFilterDots button[aria-current="true"]{width:24px!important;background:#128765!important}
+</style>
+<script id="savely-debt-filter-dots-js">
+(function(){
+ const grid=document.getElementById('debtCalendarGrid');if(!grid)return;
+ const keys=['all','owed','lent'],names=['All','I owe','Owed to me'];let at=0;
+ const box=document.createElement('div');box.id='debtFilterDots';box.setAttribute('role','group');box.setAttribute('aria-label','Choose calendar view');
+ const go=i=>setDebtFilter(keys[(i+3)%3]);
+ const dots=keys.map((k,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show '+names[i]);b.onclick=()=>go(i);box.appendChild(b);return b;});
+ window.savelyDebtDots=k=>{at=Math.max(0,keys.indexOf(k));dots.forEach((b,i)=>b.setAttribute('aria-current',i===at));};
+ let x=null;
+ box.addEventListener('pointerdown',e=>{x=e.clientX;});
+ window.addEventListener('pointerup',e=>{if(x===null)return;const dx=e.clientX-x;x=null;if(Math.abs(dx)>30)go(at+(dx<0?1:-1));});
+ grid.after(box);window.savelyDebtDots('all');
 })();
 </script>
 </body>
@@ -25244,7 +25267,7 @@ html body #page-debt .dcar-dots .dcar-dot:focus-visible{outline:2px solid #16876
   root.dataset.tone=slides[index].dataset.tone;
  }
  function stop(){if(timer){clearInterval(timer);timer=null;}}
- function start(){stop();if(locked!==null)return;timer=setInterval(function(){if(document.hidden||!root.offsetParent||drag||settling)return;show(index+1);},INTERVAL);}
+ function start(){stop();return;timer=setInterval(function(){if(document.hidden||!root.offsetParent||drag||settling)return;show(index+1);},INTERVAL);}
  function clearInline(el){el.style.opacity='';el.style.transform='';el.style.transition='';el.style.visibility='';}
 
  /* ---- drag-follow swipe with cross-fade ---- */
@@ -25320,9 +25343,9 @@ html body #page-debt .dcar-dots .dcar-dot:focus-visible{outline:2px solid #16876
  root.dcarLock=function(n){
    locked=n;drag=null;slides.forEach(clearInline);
    root.querySelector('.dcar-dots').style.visibility=n===null?'':'hidden';
-   show(n===null?index:n);start();
+   show(n===null?2:n);stop();
   };
-  show(0);start();
+  show(2);
 })();
 </script>
 <style id="savely-salary-carousel-history-btn-v1">
