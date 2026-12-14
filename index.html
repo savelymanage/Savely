@@ -2629,6 +2629,7 @@ button.link-btn{
 .savely-auto-interest-summary{margin-top:12px;padding:13px;border:1px solid #deebe3;border-radius:12px;background:#fff}
 .savely-auto-rate-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .savely-auto-rate-metrics>div{padding:9px 10px;border-radius:9px;background:#f7faf8}
+.savely-auto-rate-metrics>div:only-child{grid-column:1/-1}
 .savely-auto-rate-metrics small{display:block;color:#75857c;font-size:10px}
 .savely-auto-rate-metrics strong{display:block;margin-top:3px;color:#1b7554;font-size:12px}
 .savely-auto-rate-breakdown{display:grid;gap:7px}
@@ -7588,7 +7589,7 @@ function updateSavelyDebtAutoQuote(modal){
   if(summary&&quote.isShopeeSpayLater){
    const feeRate=Number(quote.processingFeeRate)||0;
    summary.innerHTML=`<div class="savely-auto-rate-head"><strong>SPayLater · 0% interest estimate</strong><span class="savely-auto-rate-pill">PROCESSING FEE ONLY</span></div>
-    <div class="savely-auto-rate-metrics"><div><small>Monthly interest</small><strong>0.00%</strong></div><div><small>Installment term</small><strong>${quote.months.toFixed(1)} month(s)</strong></div></div>
+    <div class="savely-auto-rate-metrics"><div><small>Monthly interest</small><strong>0.00%</strong></div></div>
     <div class="savely-auto-rate-breakdown">
      <div><span>Product / checkout total</span><strong>${money(quote.principal)}</strong></div>
      <div><span>Monthly interest</span><strong>${money(0)}</strong></div>
@@ -7599,7 +7600,7 @@ function updateSavelyDebtAutoQuote(modal){
     <p class="savely-auto-rate-note">Assumes your Shopee checkout explicitly shows a 0% Interest offer. The processing fee is charged once on the checkout amount and distributed across installments. Shopee's published processing-fee range is 0%–7%; enter the exact percentage shown at checkout. Some SPayLater offers have interest, so confirm your offer before placing the order. ${sourceLink}</p>`;
   }else if(summary&&quote.isMariLoan){
    summary.innerHTML=`<div class="savely-auto-rate-head"><strong>MariLoan repayment computation</strong><span class="savely-auto-rate-pill">STATEMENT-BASED</span></div>
-    <div class="savely-auto-rate-metrics"><div><small>Monthly add-on interest</small><strong>2.95%</strong></div><div><small>Estimated term</small><strong style="display:flex;align-items:center;gap:10px">${termButton(-1)}${quote.months.toFixed(1)} months${termButton(1)}</strong></div></div>
+    <div class="savely-auto-rate-metrics"><div><small>Monthly add-on interest</small><strong>2.95%</strong></div></div>
     <div class="savely-auto-rate-breakdown savely-mariloan-breakdown">
      <div><span>Credit facility amount</span><strong>${money(quote.principal)}</strong></div>
      <div><span>Processing fee</span><strong>${money(quote.processingFee)}</strong></div>
@@ -7613,7 +7614,7 @@ function updateSavelyDebtAutoQuote(modal){
     </div>
     <p class="savely-auto-rate-note">The documentary stamp tax is deducted from the credit facility proceeds; it is not added again to the repayment total. The 5.00% contractual rate is displayed as disclosed in your sample and is not added on top of the 2.95% add-on calculation. ${sourceLink} Reference: the MariLoan statement you provided; actual offer terms may differ.</p>`;
   }else if(summary){
-   summary.innerHTML=`<div class="savely-auto-rate-head"><strong>Automatic interest estimate</strong><span class="savely-auto-rate-pill">AUTO RATE</span></div><div class="savely-auto-rate-metrics"><div><small>Rate reference</small><strong>${rateLabel}</strong></div><div><small>Estimated term</small><strong style="display:flex;align-items:center;gap:10px">${termButton(-1)}${quote.months.toFixed(1)} month(s)${termButton(1)}</strong></div></div><div class="savely-auto-rate-breakdown"><div><span>Principal</span><strong>${money(quote.principal)}</strong></div><div><span>Interest</span><strong>${money(quote.interest)}</strong></div><div><span>Additional service fees</span><strong>${money(quote.fees)}</strong></div><div class="total"><span>Estimated total repayment</span><strong>${money(quote.total)}</strong></div><div class="per-installment"><span>Approx. each payment (${count})</span><strong>${money(quote.total/count)}</strong></div></div><p class="savely-auto-rate-note">${note} ${sourceLink} Calculation uses a simple add-on estimate; confirm against your lender's actual disclosure.</p>`;
+   summary.innerHTML=`<div class="savely-auto-rate-head"><strong>Automatic interest estimate</strong><span class="savely-auto-rate-pill">AUTO RATE</span></div><div class="savely-auto-rate-metrics"><div><small>Rate reference</small><strong>${rateLabel}</strong></div></div><div class="savely-auto-rate-breakdown"><div><span>Principal</span><strong>${money(quote.principal)}</strong></div><div><span>Interest</span><strong>${money(quote.interest)}</strong></div><div><span>Additional service fees</span><strong>${money(quote.fees)}</strong></div><div class="total"><span>Estimated total repayment</span><strong>${money(quote.total)}</strong></div><div class="per-installment"><span>Approx. each payment (${count})</span><strong>${money(quote.total/count)}</strong></div></div><p class="savely-auto-rate-note">${note} ${sourceLink} Calculation uses a simple add-on estimate; confirm against your lender's actual disclosure.</p>`;
   }
  }
  return quote;
@@ -7705,14 +7706,12 @@ function initSavelyDebtFormWizard(modal){
  const sourceCount=modal.querySelector('#debtProviderTabs')?2:1;
  const groups=[
   {title:'Debt source',subtitle:'Choose the lender, platform, or money source.',label:'01'},
-  {title:'Loan details',subtitle:'Add the amount, loan details, and first due date.',label:'02'},
-  {title:'Repayment plan',subtitle:'Set the payment frequency and installment schedule.',label:'03'}
+  {title:'Loan details',subtitle:'Add the amount, first due date, and repayment schedule.',label:'02'}
  ];
  const isLentForm=!modal.querySelector('#debtProviderTabs');
  let bankStepEl=null;
  if(isLentForm){
   groups.splice(2,0,{title:'Bank / e-wallet',subtitle:'Choose the bank or digital bank for this loan.',label:'03'});
-  groups[3].label='04';
   const bankGroups=['Banks','Digital Banks'];
   const bankNames=g=>(SAVELY_DEBT_PROVIDER_GROUPS[g]||[]).filter(p=>!/^Other/i.test(p.name));
   bankStepEl=document.createElement('div');
@@ -7739,13 +7738,14 @@ function initSavelyDebtFormWizard(modal){
  const sourceChildren=children.slice(0,Math.min(sourceCount,planIndex));
  const detailChildren=children.slice(Math.min(sourceCount,planIndex),planIndex);
  const planChildren=children.slice(planIndex);
+ const mergedDetailChildren=detailChildren.concat(planChildren);
  const stepEls=[];
  const stepHead=document.createElement('div');
  stepHead.className='savely-debt-wizard-top';
  stepHead.innerHTML=`<div class="savely-debt-wizard-heading"><span class="savely-debt-wizard-eyebrow">PAYMENT SETUP</span><strong id="savelyDebtWizardTitle">Debt source</strong><small id="savelyDebtWizardSubtitle">${groups[0].subtitle}</small></div><div class="savely-debt-wizard-progress" role="group" aria-label="Form steps">${groups.map((g,i)=>`<span class="savely-debt-wizard-step-chip${i===0?' active':''}" data-wizard-chip="${i+1}"><b>${i+1}</b><small>${g.title}</small></span>`).join('')}</div>`;
  grid.parentNode.insertBefore(stepHead,grid);
  grid.innerHTML='';
- (isLentForm?[sourceChildren,detailChildren,[bankStepEl],planChildren]:[sourceChildren,detailChildren,planChildren]).forEach((els,index)=>{
+ (isLentForm?[sourceChildren,mergedDetailChildren,[bankStepEl]]:[sourceChildren,mergedDetailChildren]).forEach((els,index)=>{
   const step=document.createElement('div');
   step.className='savely-debt-wizard-step';
   step.dataset.wizardStep=String(index+1);
