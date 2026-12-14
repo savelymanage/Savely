@@ -5191,7 +5191,7 @@ html body .sv-range button{padding:0 16px!important}
       <div id="overallTrendLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"></div>
       <div class="footer-note">Lines are built from recorded balance history. Existing items without earlier history begin at their first recorded amount.</div>
       </div>
-      <div id="cashflowView"><div class="chart" id="chart"></div><div class="legend cf-legend" style="margin-top:13px"><span><i class="cf-dot cf-dot-save"></i>Savings · total at month end</span><span><i class="cf-dot cf-dot-debt"></i>Debt · payments due</span></div></div>
+      <div id="cashflowView"><div class="chart" id="chart"></div><div class="legend cf-legend" style="margin-top:13px"><span><i class="cf-dot cf-dot-save"></i>Savings · total at month end</span><span><i class="cf-dot cf-dot-debt"></i>Debt · payments due</span></div><div class="cf-dots" id="cfDots" role="group" aria-label="Cash flow year"><button type="button" aria-label="Previous year"></button><button type="button" aria-label="Current year"></button><button type="button" aria-label="Next year"></button></div></div>
     </div>
     <div class="layout">
       <div class="panel"><div class="panel-head"><div><h2>Savings progress</h2><div class="panel-sub">Your main goal at a glance</div></div><button class="link-btn" onclick="showPage('goals')">View goals →</button></div><div id="mainGoal"></div></div>
@@ -5563,7 +5563,7 @@ html body .sv-range button{padding:0 16px!important}
 <button type="button" class="financial-tab" data-settings-tab="backup">Data Backup</button>
 <button type="button" class="financial-tab" data-settings-tab="security">Local Security</button>
 <button type="button" class="financial-tab" data-settings-tab="account">Account</button><button type="button" class="financial-tab" data-settings-tab="themes">Themes</button><button type="button" class="financial-tab" data-settings-tab="version-history">Version History</button>
-</div><div class="section-grid"><div class="panel" id="settingsDateTimePanel" data-settings-panel="datetime"><div class="panel-head"><div><h2>Live date &amp; time</h2><div class="panel-sub">Current local time in the Philippines, updated every second.</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openDateTimeSettings()">✎ Edit</button><span class="pill">LIVE</span></div><div id="settingsLiveDateTime" aria-live="off" style="padding:18px 0 8px"><div style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums">Loading time…</div><div class="muted">Loading date…</div></div><div class="panel-sub" id="dateTimeZoneLabel">Timezone: Asia/Manila (UTC+8)</div><div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)" id="weatherLocationSettings"><div class="panel-head" style="margin-bottom:8px"><div><h3 style="margin:0;font-size:14px">Weather location</h3><div class="panel-sub">Choose a Philippine region, province, city/municipality, and barangay.</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openWeatherLocationSettings()">✎ Edit location</button></div><div id="weatherLocationSummary" class="muted" style="font-size:13px">Using device location when available</div></div></div><div class="panel" id="settingsBackupPanel" data-settings-panel="backup"><div class="panel-head"><div><h2>Data backup</h2><div class="panel-sub">Save a copy of your records or restore a backup.</div></div></div><p class="muted">Your data is stored locally and synced to your signed-in account when Supabase database setup is complete. Export a backup regularly.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-primary" onclick="backupJSON()">↓ Download backup</button><label class="btn btn-light">↑ Restore backup<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label><button class="btn btn-danger" type="button" onclick="deleteAllRecords()">Delete all your records</button></div></div><div class="panel" id="settingsRecurringPanel" data-settings-panel="recurring"><div class="panel-head"><div><h2>Recurring deposits</h2><div class="panel-sub">Track planned deposits. This file does not execute bank transfers.</div></div><button class="btn btn-primary" onclick="openModal('recurring')">＋ Add schedule</button></div><div id="recurringList"></div></div><div class="panel" id="settingsSecurityPanel" data-settings-panel="security"><div class="panel-head"><div><h2>Local security</h2></div></div><p class="muted">Savely uses Supabase email one-time-code authentication. Cloud financial-data sync requires the savely_user_data table and row-level security policies to be configured.</p><div class="theme-choice-card" id="savelyFpSetting" style="margin:14px 0"><div class="theme-choice-copy"><div class="theme-choice-icon">🔐</div><div><strong>Fingerprint to show figures</strong><div class="panel-sub" id="savelyFpNote">On phones, tapping the eye icon to show hidden amounts asks for your fingerprint or face unlock.</div></div></div><label style="display:inline-flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="savelyFpToggle" style="width:20px;height:20px"> On</label></div><button class="btn btn-danger" onclick="resetData()">Reset all local data</button></div><div class="panel" id="settingsThemesPanel" data-settings-panel="themes"><div class="panel-head"><div><h2>Themes</h2><div class="panel-sub">Personalize the appearance of Savely on this device.</div></div></div><div class="theme-choice-card"><div class="theme-choice-copy"><div class="theme-choice-icon" id="themeModeIcon">🌗</div><div><strong>Day &amp; night mode</strong><p class="muted" style="margin:4px 0 0">Automatically switches to a dark UI at night and returns to the white UI in the morning.</p></div></div><div class="field" style="min-width:180px;max-width:220px"><label for="themeModeSelect">Theme mode</label><select id="themeModeSelect" aria-label="Theme mode"><option value="auto">Automatic (Day &amp; Night)</option><option value="light">Light mode</option><option value="dark">Dark mode</option><option value="christmas">🎄 Christmas</option></select></div></div><div class="panel-sub" id="themeStatus" style="margin-top:12px">Automatic mode: light from 6:00 AM to 5:59 PM, dark from 6:00 PM to 5:59 AM.</div></div><div class="panel" id="settingsVersionHistoryPanel" data-settings-panel="version-history"><div class="panel-head"><div><h2>Version history</h2><div class="panel-sub">Review Savely updates by version and importance.</div></div></div><div id="savelyVersionHistory"></div></div><div class="panel" id="settingsAccountPanel" data-settings-panel="account"><div class="panel-head"><div><h2>Account &amp; session</h2><div class="panel-sub">Manage your current Savely session.</div></div><span class="pill">ACCOUNT</span></div><p class="muted">Log out to return to the Savely welcome screen. Your locally saved savings data will remain in this browser unless you reset or clear it.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-danger" type="button" id="settingsLogoutButton">↪ Log out</button></div></div></div></div></section>
+</div><div class="section-grid"><div class="panel" id="settingsDateTimePanel" data-settings-panel="datetime"><div class="panel-head"><div><h2>Date &amp; time</h2><div class="panel-sub">Your local time, updated every second.</div></div><span class="pill">LIVE</span></div><div class="dt-hero"><div class="dt-hero-glow" aria-hidden="true"></div><div class="dt-hero-body"><div id="settingsLiveDateTime" aria-live="off"><div class="dt-time"><span class="dt-hm">--:--</span></div><div class="dt-date">Loading date…</div></div><div class="dt-chips"><span class="dt-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="dateTimeZoneLabel">Timezone: Asia/Manila (UTC+8)</span></span></div></div><button class="dt-edit" type="button" onclick="openDateTimeSettings()">✎ Edit date &amp; time</button></div><div class="dt-loc" id="weatherLocationSettings"><div class="dt-loc-icon" aria-hidden="true">📍</div><div class="dt-loc-copy"><strong>Weather location</strong><div class="panel-sub">Choose a Philippine region, province, city/municipality, and barangay.</div><div id="weatherLocationSummary" class="dt-loc-summary">Using device location when available</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openWeatherLocationSettings()">✎ Edit location</button></div></div><div class="panel" id="settingsBackupPanel" data-settings-panel="backup"><div class="panel-head"><div><h2>Data backup</h2><div class="panel-sub">Save a copy of your records or restore a backup.</div></div></div><p class="muted">Your data is stored locally and synced to your signed-in account when Supabase database setup is complete. Export a backup regularly.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-primary" onclick="backupJSON()">↓ Download backup</button><label class="btn btn-light">↑ Restore backup<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label><button class="btn btn-danger" type="button" onclick="deleteAllRecords()">Delete all your records</button></div></div><div class="panel" id="settingsRecurringPanel" data-settings-panel="recurring"><div class="panel-head"><div><h2>Recurring deposits</h2><div class="panel-sub">Track planned deposits. This file does not execute bank transfers.</div></div><button class="btn btn-primary" onclick="openModal('recurring')">＋ Add schedule</button></div><div id="recurringList"></div></div><div class="panel" id="settingsSecurityPanel" data-settings-panel="security"><div class="panel-head"><div><h2>Local security</h2></div></div><p class="muted">Savely uses Supabase email one-time-code authentication. Cloud financial-data sync requires the savely_user_data table and row-level security policies to be configured.</p><div class="theme-choice-card" id="savelyFpSetting" style="margin:14px 0"><div class="theme-choice-copy"><div class="theme-choice-icon">🔐</div><div><strong>Fingerprint to show figures</strong><div class="panel-sub" id="savelyFpNote">On phones, tapping the eye icon to show hidden amounts asks for your fingerprint or face unlock.</div></div></div><label style="display:inline-flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="savelyFpToggle" style="width:20px;height:20px"> On</label></div><button class="btn btn-danger" onclick="resetData()">Reset all local data</button></div><div class="panel" id="settingsThemesPanel" data-settings-panel="themes"><div class="panel-head"><div><h2>Themes</h2><div class="panel-sub">Personalize the appearance of Savely on this device.</div></div></div><div class="theme-choice-card"><div class="theme-choice-copy"><div class="theme-choice-icon" id="themeModeIcon">🌗</div><div><strong>Day &amp; night mode</strong><p class="muted" style="margin:4px 0 0">Automatically switches to a dark UI at night and returns to the white UI in the morning.</p></div></div><div class="field" style="min-width:180px;max-width:220px"><label for="themeModeSelect">Theme mode</label><select id="themeModeSelect" aria-label="Theme mode"><option value="auto">Automatic (Day &amp; Night)</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div></div><div class="panel-sub" id="themeStatus" style="margin-top:12px">Automatic mode: light from 6:00 AM to 5:59 PM, dark from 6:00 PM to 5:59 AM.</div><div class="xmas-card" id="xmasCard"><div class="xmas-top"><div class="theme-choice-copy"><div class="theme-choice-icon">🎄</div><div><strong>Christmas theme</strong><p class="muted" style="margin:4px 0 0">Snow, twinkling lights and a festive look. Available every December only.</p></div></div><label class="xmas-switch" aria-label="Turn Christmas theme on or off"><input type="checkbox" id="xmasToggle"><span></span></label></div><div class="xmas-cd" id="xmasCountdown" aria-live="off"></div><div class="panel-sub" id="xmasNote"></div></div></div><div class="panel" id="settingsVersionHistoryPanel" data-settings-panel="version-history"><div class="panel-head"><div><h2>Version history</h2><div class="panel-sub">Review Savely updates by version and importance.</div></div></div><div id="savelyVersionHistory"></div></div><div class="panel" id="settingsAccountPanel" data-settings-panel="account"><div class="panel-head"><div><h2>Account &amp; session</h2><div class="panel-sub">Manage your current Savely session.</div></div><span class="pill">ACCOUNT</span></div><p class="muted">Log out to return to the Savely welcome screen. Your locally saved savings data will remain in this browser unless you reset or clear it.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-danger" type="button" id="settingsLogoutButton">↪ Log out</button></div></div></div></div></section>
 
   
 
@@ -6202,6 +6202,11 @@ async function saveDateTimeSettings(){
  closeDateTimeSettings();updateLiveDateTime();accrueRealtimeInterest();toast('Date and time settings saved.');
 }
 function getTimeBasedGreeting(){const now=getDisplayedDateTime();const parts=new Intl.DateTimeFormat('en-GB',{timeZone:dateTimePrefs.timezone,hour:'2-digit',hourCycle:'h23'}).formatToParts(now);const hour=Number(parts.find(p=>p.type==='hour')?.value??now.getHours());if(hour>=12&&hour<17)return 'Good afternoon 👋';if(hour>=17||hour<5)return 'Good evening 🌙';return 'Good morning ☀️';}
+window.savelyClockHTML=function(time,date){
+ const m=String(time).match(/^(\d{1,2}:\d{2})(:\d{2})\s*([AaPp]\.?[Mm]\.?)?$/);
+ const t=m?'<span class="dt-hm">'+m[1]+'</span><span class="dt-sec">'+m[2]+'</span>'+(m[3]?'<span class="dt-ampm">'+m[3].replace(/\./g,'').toUpperCase()+'</span>':''):'<span class="dt-hm">'+time+'</span>';
+ return '<div class="dt-time">'+t+'</div><div class="dt-date">'+date+'</div>';
+};
 function updateLiveDateTime(){
  const now=getDisplayedDateTime();
  const greetingTitle=document.getElementById('pageTitle');
@@ -6234,7 +6239,7 @@ function updateLiveDateTime(){
     zoneLabel.textContent=`Timezone: ${timezone} (${offset})`;
    }catch(e){zoneLabel.textContent=`Timezone: ${timezone}`;}
   }
-  settingsEl.innerHTML=`<div style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px">${time}</div><div style="font-size:15px;margin-top:5px">${date}</div>`;
+  settingsEl.innerHTML=window.savelyClockHTML(time,date);
  }
 }
 function getLatestSavingsActivityAt(){
@@ -9544,6 +9549,7 @@ function renderCashflowChart(){
  renderCashflowYearPicker();
  const sub=document.getElementById('overallTrendSub');
  if(sub)sub.textContent=cashflowSubText();
+ try{window.cfDotsUpdate&&window.cfDotsUpdate();}catch(e){}
 }
 
 // Cash flow: swipe left/right to change the year (no arrow buttons).
@@ -9562,6 +9568,21 @@ function renderCashflowChart(){
   cashflowYear=ny;cashflowYearPickerOpen=false;
   try{renderCashflowChart();}catch(err){console.error(err);}
  });
+})();
+
+// Cash flow: three slider dots (previous / current / next year).
+(function(){
+ const box=document.getElementById('cfDots');if(!box)return;
+ const btns=[...box.children];
+ const pos=()=>cashflowYear<=CASHFLOW_YEAR_MIN?0:(cashflowYear>=CASHFLOW_YEAR_MAX?2:1);
+ window.cfDotsUpdate=function(){const p=pos();btns.forEach((b,i)=>b.setAttribute('aria-current',i===p?'true':'false'));};
+ btns.forEach((b,i)=>b.addEventListener('click',()=>{
+  const ny=Math.max(CASHFLOW_YEAR_MIN,Math.min(CASHFLOW_YEAR_MAX,cashflowYear+(i-pos())));
+  if(ny===cashflowYear)return;
+  cashflowYear=ny;cashflowYearPickerOpen=false;
+  try{renderCashflowChart();}catch(err){console.error(err);}
+ }));
+ window.cfDotsUpdate();
 })();
 // Keep the cash flow bars live: re-draw whenever savings / transactions change.
 setInterval(()=>{
@@ -9963,14 +9984,14 @@ function renderSavingsTrend(){
  const axisRange=Math.max(1,axisHigh-axisLow);
  const yForAmount=value=>pad.t+plotH-((value-axisLow)/axisRange)*plotH;
  const fmt=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
- ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
+ ctx.font='500 11px system-ui,sans-serif';ctx.textBaseline='middle';
  for(let j=0;j<=4;j++){const y=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);ctx.save();ctx.strokeStyle=lineColor;ctx.globalAlpha=j===4?1:.75;ctx.lineWidth=1;ctx.setLineDash(j===4?[]:[3,6]);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();ctx.restore();}
  // Render the peso labels on a separate sticky canvas, not on the scrolling chart canvas.
  const axisDpr=Math.max(1,window.devicePixelRatio||1),axisWidth=76;
  axisCanvas.style.height=height+'px';axisCanvas.width=Math.round(axisWidth*axisDpr);axisCanvas.height=Math.round(height*axisDpr);
  const axisCtx=axisCanvas.getContext('2d');axisCtx.setTransform(axisDpr,0,0,axisDpr,0,0);axisCtx.clearRect(0,0,axisWidth,height);
  axisCtx.fillStyle=getComputedStyle(document.body).getPropertyValue('--surface').trim()||'#fff';axisCtx.fillRect(0,0,axisWidth,height);
- axisCtx.font='11px system-ui,sans-serif';axisCtx.textBaseline='middle';axisCtx.textAlign='right';axisCtx.fillStyle=textColor;
+ axisCtx.font='500 11px system-ui,sans-serif';axisCtx.textBaseline='middle';axisCtx.textAlign='right';axisCtx.fillStyle=textColor;
  for(let j=0;j<=4;j++){const y=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);axisCtx.fillText(fmt(Math.max(0,val)),axisWidth-8,y);}
  if(!entries.length){ctx.fillStyle=textColor;ctx.textAlign='center';ctx.fillText(allSavingsItems.length?('No savings records in '+monthLabelOf(activeMonthKey,true)+'.'):'Add savings accounts to see the comparison graph.',pad.l+plotW/2,pad.t+plotH/2);return;}
  // While the combined total line is shown, register invisible hit targets for each bank's latest recorded endpoint.
@@ -10048,7 +10069,7 @@ function renderSavingsTrend(){
  if(timestampPoints.length){
   const latest=timestampPoints.reduce((a,b)=>(Number(b.at)||0)>(Number(a.at)||0)?b:a);
   const dateLabel=new Date(Number(latest.at)||Date.now()).toLocaleString('en-PH',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
-  ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='top';ctx.textAlign='right';
+  ctx.fillStyle=textColor;ctx.font='500 10px system-ui,sans-serif';ctx.textBaseline='top';ctx.textAlign='right';
   ctx.fillText(dateLabel,width-pad.r,height-pad.b+31);
  }
  // Keep the newest recorded points in view as the history grows.
@@ -10109,7 +10130,7 @@ function savelyBuildHourly(e){
  while(aMin+4*st<b-1e-9&&g++<12){st=nice(st*1.01);aMin=Math.floor(a/st)*st;}
  const aMax=aMin+4*st,dec=Math.abs(st-Math.round(st))>1e-9?2:0;
  const lab=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:dec,maximumFractionDigits:dec});
- ctx.font='11px system-ui,sans-serif';
+ ctx.font='500 11px system-ui,sans-serif';
  const lw=Math.max(...[0,1,2,3,4].map(j=>ctx.measureText(lab(aMin+st*j)).width));
  const pad={l:Math.max(54,Math.ceil(lw)+20),r:24,t:34,b:40},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
  const xOf=h=>pad.l+(h/24)*plotW,yOf=v=>pad.t+plotH-((v-aMin)/(aMax-aMin))*plotH;
@@ -10120,7 +10141,7 @@ function savelyBuildHourly(e){
  const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:TZ});
  function draw(hover){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-  ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
+  ctx.font='500 11px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
   for(let j=0;j<=4;j++){
    const y=pad.t+plotH*j/4;
    ctx.save();ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.globalAlpha=j===4?1:.7;ctx.setLineDash(j===4?[]:[3,6]);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();ctx.restore();
@@ -10260,7 +10281,7 @@ function savelyDrawModernTrend(o){
  function draw(hover){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
   // grid + y labels
-  ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
+  ctx.font='500 11px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
   for(let j=0;j<=4;j++){
    const y=pad.t+plotH*j/4,val=axisMax*(4-j)/4;
    ctx.save();ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.globalAlpha=j===4?1:.7;ctx.setLineDash(j===4?[]:[3,6]);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(width-pad.r,y);ctx.stroke();ctx.restore();
@@ -10276,7 +10297,7 @@ function savelyDrawModernTrend(o){
    ctx.font=(isToday?'800 ':'600 ')+'11px system-ui,sans-serif';ctx.fillStyle=isToday?color:textColor;
    ctx.fillText(String(dayNum(monthStart+d*DAY)),xOf(d),height-pad.b+12);
   }
-  if(!any){savelyTrendBlink(canvas,null,null);ctx.fillStyle=textColor;ctx.font='13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('No savings records in this month.',pad.l+plotW/2,pad.t+plotH/2);return;}
+  if(!any){savelyTrendBlink(canvas,null,null);ctx.fillStyle=textColor;ctx.font='500 13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('No savings records in this month.',pad.l+plotW/2,pad.t+plotH/2);return;}
   // hover guide
   if(hover>=0&&days[hover]){
    const gx=xOf(hover);ctx.save();ctx.fillStyle=color+'14';ctx.fillRect(gx-step/2,pad.t,step,plotH);ctx.strokeStyle=color+'66';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(gx,pad.t);ctx.lineTo(gx,pad.t+plotH);ctx.stroke();ctx.restore();
@@ -10311,7 +10332,7 @@ function savelyDrawModernTrend(o){
    ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=8;ctx.shadowOffsetY=2;ctx.fillStyle=color;rr(px-pw/2,py,pw,ph,11);ctx.fill();ctx.shadowColor='transparent';
    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,px,py+ph/2+.5);ctx.restore();
   }
-  if(prevSeries){ctx.save();ctx.strokeStyle=textColor;ctx.globalAlpha=.6;ctx.setLineDash([2,4]);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pad.l+4,12);ctx.lineTo(pad.l+24,12);ctx.stroke();ctx.restore();ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Previous month',pad.l+30,12);}
+  if(prevSeries){ctx.save();ctx.strokeStyle=textColor;ctx.globalAlpha=.6;ctx.setLineDash([2,4]);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pad.l+4,12);ctx.lineTo(pad.l+24,12);ctx.stroke();ctx.restore();ctx.fillStyle=textColor;ctx.font='500 10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Previous month',pad.l+30,12);}
  }
  const H=(window.savelyTrendView==='time'&&any)?savelyBuildHourly({canvas,ctx,width,height,dpr,hists,days,monthStart,last,isCurrentMonth,nowTs,color,candleColor,textColor,lineColor,surface,tip,sel,dayLabel}):null;
  if(H)H.draw(-1);else draw(-1);
@@ -10505,13 +10526,13 @@ function renderOverallTrend(){
  const axisLow=dataLow,axisHigh=Math.max(dataHigh+fullRange*.12,1),axisRange=Math.max(1,axisHigh-axisLow);
  const yFor=v=>pad.t+plotH-((v-axisLow)/axisRange)*plotH;
  const fmt=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
- ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';
+ ctx.font='500 11px system-ui,sans-serif';ctx.textBaseline='middle';
  for(let j=0;j<=4;j++){const yy=pad.t+plotH*j/4;ctx.strokeStyle=lineColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(width-pad.r,yy);ctx.stroke();}
  const axisDpr=dpr,axisWidth=76;
  axisCanvas.style.height=height+'px';axisCanvas.width=Math.round(axisWidth*axisDpr);axisCanvas.height=Math.round(height*axisDpr);
  const axisCtx=axisCanvas.getContext('2d');axisCtx.setTransform(axisDpr,0,0,axisDpr,0,0);axisCtx.clearRect(0,0,axisWidth,height);
  axisCtx.fillStyle=css.getPropertyValue('--surface').trim()||'#fff';axisCtx.fillRect(0,0,axisWidth,height);
- axisCtx.font='11px system-ui,sans-serif';axisCtx.textBaseline='middle';axisCtx.textAlign='right';axisCtx.fillStyle=textColor;
+ axisCtx.font='500 11px system-ui,sans-serif';axisCtx.textBaseline='middle';axisCtx.textAlign='right';axisCtx.fillStyle=textColor;
  for(let j=0;j<=4;j++){const yy=pad.t+plotH*j/4,val=axisHigh-(axisRange*j/4);axisCtx.fillText(fmt(Math.max(0,val)),axisWidth-8,yy);}
  window.overallTrendHitTargets=[];
  if(!items.length){ctx.fillStyle=textColor;ctx.textAlign='center';ctx.fillText('Add savings, salary, or debt items to see trends.',pad.l+plotW/2,pad.t+plotH/2);return;}
@@ -10544,14 +10565,14 @@ function renderOverallTrend(){
    ctx.fillRect(to.x-5,to.y-bodyH/2,10,bodyH);
    window.overallTrendHitTargets.push({x:to.x,y:to.y,label:c.label,amount:to.amount,delta,previousAmount:from.amount,at:to.at});
   }
-  const last=coords[coords.length-1];ctx.fillStyle=textColor;ctx.font='11px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
+  const last=coords[coords.length-1];ctx.fillStyle=textColor;ctx.font='500 11px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
   ctx.fillText(c.label,Math.min(width-pad.r,last.x),height-pad.b+14);
  });
  // One timestamp at the right-most endpoint, same as the Savings graph.
  if(allEvents.length){
   const latest=allEvents.reduce((a2,b2)=>b2.at>a2.at?b2:a2);
   const dateLabel=new Date(latest.at).toLocaleString('en-PH',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
-  ctx.fillStyle=textColor;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='top';ctx.textAlign='right';
+  ctx.fillStyle=textColor;ctx.font='500 10px system-ui,sans-serif';ctx.textBaseline='top';ctx.textAlign='right';
   ctx.fillText(dateLabel,width-pad.r,height-pad.b+31);
  }
  if(!canvas.dataset.tooltipReady){
@@ -12767,7 +12788,7 @@ accrueRealtimeInterest();
             if(ctx){
               const w=Math.max(320,canvas.clientWidth||600),h=Math.max(220,canvas.clientHeight||280),dpr=Math.max(1,window.devicePixelRatio||1);
               canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-              ctx.fillStyle='#64748b';ctx.font='13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+              ctx.fillStyle='#64748b';ctx.font='500 13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
               ctx.fillText('Chart unavailable — refresh to retry',w/2,h/2);
             }
           }catch(drawErr){console.error('[Savely] fallback chart draw failed',drawErr)}
@@ -12860,9 +12881,7 @@ accrueRealtimeInterest();
 
       var settings = document.getElementById('settingsLiveDateTime');
       if (settings) {
-        settings.innerHTML =
-          '<div style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px">' +
-          time + '</div><div style="font-size:15px;margin-top:5px">' + date + '</div>';
+        settings.innerHTML = window.savelyClockHTML ? window.savelyClockHTML(time, date) : time + ' · ' + date;
       }
 
       var compact = document.getElementById('today');
@@ -12909,6 +12928,11 @@ accrueRealtimeInterest();
  const select=document.getElementById('themeModeSelect');
  const status=document.getElementById('themeStatus');
  const icon=document.getElementById('themeModeIcon');
+ const XK='savely_christmas_theme';
+ const nowD=()=>{try{return typeof getDisplayedDateTime==='function'?getDisplayedDateTime():new Date()}catch(e){return new Date()}};
+ const isDec=()=>nowD().getMonth()===11;
+ const xmasOn=()=>{try{return isDec()&&localStorage.getItem(XK)==='1'}catch(e){return false}};
+ window.savelyXmasActive=xmasOn;
  function effectiveTheme(mode){
   if(mode==='auto'){
    const hour=new Date().getHours();
@@ -12917,7 +12941,8 @@ accrueRealtimeInterest();
   return mode==='dark'?'dark':'light'; // 'christmas' uses the light base
  }
  function applyTheme(mode){
-  const actual=effectiveTheme(mode);
+  const xmas=xmasOn();
+  const actual=xmas?'light':effectiveTheme(mode);
   const root=document.documentElement;
   // Enable transitions only for an actual day/night change, not initial page paint.
   const wasDark=document.body.classList.contains('dark-theme');
@@ -12928,18 +12953,20 @@ accrueRealtimeInterest();
    window.__savelyThemeTransitionTimer=window.setTimeout(()=>root.classList.remove('theme-transitioning'),500);
   }
   document.body.classList.toggle('dark-theme',willBeDark);
-  document.body.classList.toggle('christmas-theme',mode==='christmas');
+  document.body.classList.toggle('christmas-theme',xmas);
   if(select && select.value!==mode) select.value=mode;
-  if(icon) icon.textContent=mode==='christmas'?'🎄':(mode==='auto'?'🌗':(actual==='dark'?'☾':'☀️'));
+  if(icon) icon.textContent=xmas?'🎄':(mode==='auto'?'🌗':(actual==='dark'?'☾':'☀️'));
   if(status){
-   if(mode==='auto') status.textContent='Automatic mode is on. '+(actual==='dark'?'Night theme is active. It will return to the white theme at 6:00 AM.':'Day theme is active. Dark theme will turn on at 6:00 PM.');
+   if(xmas) status.textContent='Christmas theme is on and replaces day & night mode until you turn it off.';
+   else if(mode==='auto') status.textContent='Automatic mode is on. '+(actual==='dark'?'Night theme is active. It will return to the white theme at 6:00 AM.':'Day theme is active. Dark theme will turn on at 6:00 PM.');
    else if(mode==='christmas') status.textContent='Christmas theme is on. Merry Christmas! 🎄';
    else status.textContent=actual==='dark'?'Dark mode is enabled on this device.':'Light mode is enabled on this device.';
   }
  }
  let saved='auto';
  try{saved=localStorage.getItem(key)||'auto'}catch(e){}
- if(!['auto','light','dark','christmas'].includes(saved)) saved='auto';
+ if(saved==='christmas'){saved='auto';try{localStorage.setItem(key,'auto');localStorage.setItem(XK,'1')}catch(e){}}
+ if(!['auto','light','dark'].includes(saved)) saved='auto';
  if(select) select.value=saved;
  applyTheme(saved);
  if(select) select.addEventListener('change',()=>{
@@ -12947,6 +12974,32 @@ accrueRealtimeInterest();
   try{localStorage.setItem(key,mode)}catch(e){}
   applyTheme(mode);
  });
+ // ---- Christmas theme: separate card, countdown, December only ----
+ const xToggle=document.getElementById('xmasToggle'),xCd=document.getElementById('xmasCountdown'),xNote=document.getElementById('xmasNote'),xCard=document.getElementById('xmasCard');
+ const curMode=()=>(select&&select.value)||saved;
+ function xmasTick(){
+  if(!xCard)return;
+  const now=nowD(),y=now.getFullYear(),dec=isDec(),itsXmas=dec&&now.getDate()>=25;
+  const target=new Date(y,11,25,0,0,0);
+  if(itsXmas){xCd.innerHTML='<div class="xmas-merry">🎉 Merry Christmas! 🎄</div>';}
+  else{
+   let d=Math.max(0,target-now);
+   const dd=Math.floor(d/864e5);d%=864e5;const hh=Math.floor(d/36e5);d%=36e5;const mm=Math.floor(d/6e4),ss=Math.floor((d%6e4)/1000);
+   const box=(v,l)=>'<div class="xmas-box"><b>'+String(v).padStart(2,'0')+'</b><span>'+l+'</span></div>';
+   xCd.innerHTML=box(dd,'Days')+box(hh,'Hours')+box(mm,'Minutes')+box(ss,'Seconds');
+  }
+  xCard.classList.toggle('is-locked',!dec);
+  if(xToggle){xToggle.disabled=!dec;xToggle.checked=xmasOn();}
+  if(!dec){
+   const left=Math.max(1,Math.ceil((new Date(y,11,1)-now)/864e5));
+   xNote.textContent='Locked until December. Unlocks in '+left+' day'+(left===1?'':'s')+' (Dec 1).';
+  }else xNote.textContent=xmasOn()?'Christmas theme is on. It turns off by itself after December.':'Turn it on to add snow, lights and a Christmas tree.';
+  // keep the page in sync (e.g. the month changed while the app was open)
+  if(document.body.classList.contains('christmas-theme')!==xmasOn())applyTheme(curMode());
+ }
+ if(xToggle)xToggle.addEventListener('change',()=>{try{localStorage.setItem(XK,xToggle.checked?'1':'0')}catch(e){}applyTheme(curMode());xmasTick();});
+ if(select)select.addEventListener('change',()=>{try{localStorage.setItem(XK,'0')}catch(e){}applyTheme(select.value);xmasTick();});
+ xmasTick();window.setInterval(xmasTick,1000);
  // Re-evaluate automatic mode at minute boundaries and whenever the page becomes active.
  window.setInterval(()=>{const mode=(select&&select.value)||saved;if(mode==='auto')applyTheme(mode)},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){let mode='auto';try{mode=localStorage.getItem(key)||'auto'}catch(e){}applyTheme(mode)}});
@@ -22638,7 +22691,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   const fmtDate=d=>dateOf(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:range>=12?'numeric':undefined,timeZone:'UTC'});
   const candleColor=(delta,previous)=>{const pct=Math.abs(delta)/Math.max(Math.abs(previous),1);return delta>0?(pct>=.01?'#16a34a':'#eab308'):(pct>=.01?'#dc2626':'#f97316');};
   // grid + y labels
-  c.font='11px system-ui,sans-serif';c.textBaseline='middle';c.textAlign='right';
+  c.font='500 11px system-ui,sans-serif';c.textBaseline='middle';c.textAlign='right';
   for(let j=0;j<=4;j++){
    const y=pad.t+plotH*j/4,val=axisMax*(4-j)/4;
    c.save();c.strokeStyle=lineColor;c.lineWidth=1;c.globalAlpha=j===4?1:.7;c.setLineDash(j===4?[]:[3,6]);c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();c.restore();
@@ -22654,7 +22707,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   c.fillStyle=color;c.font='800 11px system-ui,sans-serif';c.fillText('Today',Math.max(pad.l+14,Math.min(w-pad.r-14,todayX)),h-pad.b+12);
   // legend
   c.save();c.strokeStyle=GREY;c.lineWidth=1.6;c.beginPath();c.moveTo(pad.l+4,12);c.lineTo(pad.l+24,12);c.stroke();c.restore();
-  c.fillStyle=textColor;c.font='10px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';
+  c.fillStyle=textColor;c.font='500 10px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';
   c.fillText(gain>0?('Prediction · +'+money(gain)+' '+(range===0?'by end of month':'in '+(range>=12?'1 year':range+' months'))+', after 20% tax'):'Prediction (no interest rate set)',pad.l+30,12);
   // hover guide
   let hd=null;
@@ -26000,4 +26053,64 @@ html body :is(h1,h2,h3,h4,.brand,.brand span,.page-title,.panel h2,.modal h2,.go
   letter-spacing:-.01em!important;word-spacing:.16em!important;
 }
 html body :is(.side-bottom p,.panel-sub,.page-description,.nav button,.financial-subnav button,.financial-tab,.btn){word-spacing:.1em}
+</style>
+
+<style id="savely-datetime-xmas-ui">
+/* Date & time */
+#settingsDateTimePanel .dt-hero{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:6px;padding:26px 28px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#0c6b4d 0%,#12906a 55%,#4cc79b 100%);box-shadow:0 18px 36px -20px rgba(10,90,64,.55)}
+#settingsDateTimePanel .dt-hero-glow{position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);pointer-events:none}
+#settingsDateTimePanel .dt-hero-body{position:relative;z-index:1;min-width:0}
+#settingsLiveDateTime .dt-time{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:clamp(44px,7vw,68px)!important;line-height:1!important;font-weight:800;letter-spacing:-.02em;color:#fff}
+#settingsLiveDateTime .dt-sec{font-size:.5em;font-weight:700;opacity:.78}
+#settingsLiveDateTime .dt-ampm{align-self:center;margin-left:8px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);font-size:.26em;font-weight:800;letter-spacing:.06em}
+#settingsLiveDateTime .dt-date{margin-top:12px;font-size:17px!important;font-weight:600;color:rgba(255,255,255,.92)}
+#settingsDateTimePanel .dt-chips{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+#settingsDateTimePanel .dt-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);font-size:12px;font-weight:700;color:#fff}
+#settingsDateTimePanel .dt-edit{position:relative;z-index:1;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:13px;padding:11px 18px;border-radius:12px;cursor:pointer;backdrop-filter:blur(6px)}
+#settingsDateTimePanel .dt-edit:hover{background:rgba(255,255,255,.3)}
+#settingsDateTimePanel .dt-loc{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--panel,#fff)}
+#settingsDateTimePanel .dt-loc-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:var(--green2);font-size:20px}
+#settingsDateTimePanel .dt-loc-copy{flex:1;min-width:220px}
+#settingsDateTimePanel .dt-loc-copy strong{font-size:15px}
+#settingsDateTimePanel .dt-loc-summary{margin-top:7px;display:inline-block;padding:5px 11px;border-radius:999px;background:var(--green2);color:var(--green);font-size:12px;font-weight:700}
+@media(max-width:600px){#settingsDateTimePanel .dt-hero{padding:20px;align-items:flex-start}#settingsDateTimePanel .dt-edit{width:100%}}
+/* Christmas theme card */
+.xmas-card{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,rgba(212,70,90,.07),rgba(18,119,90,.07)),var(--panel,#fff)}
+.xmas-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.xmas-cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 12px}
+.xmas-box{padding:14px 6px;border-radius:14px;text-align:center;background:var(--panel,#fff);border:1px solid var(--line)}
+.xmas-box b{display:block;font-size:clamp(22px,4vw,32px);font-weight:800;font-variant-numeric:tabular-nums;color:#c0392b;line-height:1.1}
+.xmas-box span{display:block;margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.xmas-merry{grid-column:1/-1;padding:18px;border-radius:14px;text-align:center;font-size:20px;font-weight:800;color:#c0392b;background:var(--panel,#fff);border:1px solid var(--line)}
+.xmas-card.is-locked .xmas-box b{color:var(--muted)}
+.xmas-card.is-locked .xmas-top{opacity:.6}
+.xmas-switch{position:relative;display:inline-block;width:52px;height:30px;flex:0 0 52px}
+.xmas-switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.xmas-switch span{position:absolute;inset:0;border-radius:999px;background:#cbd5d1;transition:background .2s}
+.xmas-switch span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s}
+.xmas-switch input:checked+span{background:#c0392b}
+.xmas-switch input:checked+span::after{transform:translateX(22px)}
+.xmas-switch input:disabled{cursor:not-allowed}
+.xmas-switch input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:600px){.xmas-top{align-items:flex-start}.xmas-box{padding:11px 2px}}
+</style>
+
+<style id="savely-readable-text">
+/* Text was rendering too thin. Use a medium-regular weight, darker secondary colour, and the browser's normal smoothing. */
+html{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
+:root{--muted:#52605b}
+body.dark-theme{--muted:#b3c3bc}
+html body{font-weight:500}
+html body :is(p,li,td,th,label,small,.muted,.panel-sub,.page-description,.side-bottom p,.bar-label,.legend span,.table-wrap){font-weight:500}
+html body :is(.panel-sub,.muted,.page-description){color:var(--muted)}
+html body .panel-sub{font-size:12.5px;line-height:1.5}
+html body #page-financial-list #savingsTrendPanel .panel-sub,html body #page-financial-list .financial-items-head .panel-sub{color:var(--muted)}
+html body #cashflowView .bar-label{font-size:11px;font-weight:600}
+@media(max-width:560px){html body #cashflowView .bar-label{font-size:9px!important}}
+/* Cash flow dots */
+.cf-dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.cf-dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#cbd5d1;cursor:pointer;transition:width .2s,background .2s}
+.cf-dots button[aria-current="true"]{width:24px;background:#15966d}
+body.dark-theme .cf-dots button{background:#34483f}
+body.dark-theme .cf-dots button[aria-current="true"]{background:#2ec398}
 </style>
