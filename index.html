@@ -6514,6 +6514,7 @@ function getSalaryPaydayEntries(schedule,year,monthIndex){
  });
 }
 function getSalaryPaydays(schedule,year,monthIndex){return getSalaryPaydayEntries(schedule,year,monthIndex).map(entry=>entry.day);}
+function salaryCutoffRemoved(iso){return (data.salaryCutoffHistoryDeleted||[]).includes(iso)&&!(data.salaryCutoffRecords||{})[iso];}
 function getSalaryRemainingProjection(year){
  const targetYear=Number(year)||new Date().getFullYear();
  const settings=salarySettingsForYear(targetYear);
@@ -6541,6 +6542,7 @@ function getSalaryRemainingProjection(year){
     if(!isWeekend&&!isHoliday)break;
     payoutDate.setDate(payoutDate.getDate()-1);
    }
+   if(salaryCutoffRemoved(salaryCalendarISO(payoutDate.getFullYear(),payoutDate.getMonth(),payoutDate.getDate())))continue;
    if(targetYear>now.getFullYear()||payoutDate>=today){remaining+=amount/2;count++;}
   }
  }
@@ -6611,7 +6613,7 @@ function renderSalaryCalendarYearTabs(){
  if(!salaryYearPickerOpen) salaryYearPickerPageStart=Math.floor(selectedIndex/9)*9;
  salaryYearPickerPageStart=Math.max(0,Math.min(Math.floor((years.length-1)/9)*9,salaryYearPickerPageStart));
  const visible=years.slice(salaryYearPickerPageStart,salaryYearPickerPageStart+9);
- root.innerHTML=`${salaryCalendarDisplayMode==='history'?`<button type="button" class="btn btn-light salary-history-clear" style="color:var(--red)" onclick="deleteAllSalaryHistory(${selectedYear})">Delete all</button>`:''}<div class="salary-year-picker">
+ root.innerHTML=`${salaryCalendarDisplayMode==='history'?`<button type="button" class="btn btn-light salary-history-clear" style="color:var(--red)" onclick="deleteAllSalaryHistory(${selectedYear})">Delete all ${selectedYear}</button><select class="btn btn-light salary-month-select" aria-label="Choose history month" onchange="selectSalaryHistoryMonth(this.value)">${Array.from({length:12},(_,m)=>m).filter(m=>selectedYear>currentYear||m>=new Date().getMonth()).map(m=>`<option value="${m}" ${m===salaryCalendarCursor.getMonth()?'selected':''}>${new Date(2000,m,1).toLocaleDateString('en-US',{month:'long'})}</option>`).join('')}</select>`:''}<div class="salary-year-picker" ${salaryCalendarDisplayMode==='history'?'hidden style="display:none"':''}>
   <button type="button" class="salary-year-picker-trigger" aria-haspopup="dialog" aria-expanded="${salaryYearPickerOpen?'true':'false'}" onclick="toggleSalaryYearPicker()"><span>${selectedYear}</span><span class="salary-year-picker-caret" aria-hidden="true">${salaryYearPickerOpen?'⌃':'⌄'}</span></button>
   <div class="salary-year-picker-popover" role="dialog" aria-label="Choose salary calendar year" ${salaryYearPickerOpen?'':'hidden'}>
    <div class="salary-year-picker-grid">${visible.map(year=>`<button type="button" ${year===selectedYear?'aria-current="true"':''} onclick="selectSalaryCalendarYear(${year})">${year}</button>`).join('')}</div>
@@ -6803,12 +6805,13 @@ function renderSalaryHistory(){
   const currentYear=today.getFullYear();
   const firstRemainingMonth=year<currentYear?12:(year>currentYear?0:today.getMonth());
   const remainingMonthCount=Math.max(0,12-firstRemainingMonth);
-  const months=Array.from({length:remainingMonthCount},(_,offset)=>{
-   const monthIndex=firstRemainingMonth+offset;
+  const chosenMonth=Math.max(salaryCalendarCursor.getMonth(),firstRemainingMonth);
+  const months=Array.from({length:Math.min(1,remainingMonthCount)},()=>{
+   const monthIndex=chosenMonth;
    const deletedCutoffs=Array.isArray(data.salaryCutoffHistoryDeleted)?data.salaryCutoffHistoryDeleted:[];
    const monthEntries=cutoffs.filter(item=>{
     const scheduled=String(item.scheduledDate||item.date||'');
-    return Number(scheduled.slice(0,4))===year&&Number(scheduled.slice(5,7))===monthIndex+1&&!deletedCutoffs.includes(item.date);
+    return Number(scheduled.slice(0,4))===year&&Number(scheduled.slice(5,7))===monthIndex+1&&!(deletedCutoffs.includes(item.date)&&!item.saved);
    });
    const monthName=new Date(year,monthIndex,1).toLocaleDateString('en-PH',{month:'long',year:'numeric'});
    const monthGross=monthEntries.reduce((sum,item)=>sum+Number(item.gross||0),0);
@@ -6827,9 +6830,13 @@ function renderSalaryHistory(){
   return `<div class="salary-history-months" aria-label="${year} remaining monthly salary records">${monthContent}</div>`;
  }).join('');
 }
+function selectSalaryHistoryMonth(month){
+ salaryCalendarCursor=new Date(salaryCalendarCursor.getFullYear(),Number(month),1);
+ renderSalaryHistory();renderSalaryCalendarYearTabs();
+}
 function deleteAllSalaryHistory(year){
  const target=Number(year);if(!Number.isFinite(target))return;
- if(!savelyGate(`Delete all cutoff history for ${target}, including its deductions and transfer notes? Your salary rate and Savings balances stay.`,()=>deleteAllSalaryHistory(target)))return;
+ if(!savelyGate(`Delete all cutoff history for ${target}, including its deductions and transfer notes? They will also be removed from the savings prediction. Save the salary again to bring them back.`,()=>deleteAllSalaryHistory(target)))return;
  const dates=new Set(Object.keys(data.salaryCutoffRecords||{}).filter(iso=>Number(iso.slice(0,4))===target));
  const schedule=salarySettingsForYear(target).salaryPayDay;
  for(let m=0;m<12;m++)getSalaryPaydayEntries(schedule,target,m).forEach(e=>dates.add(e.date));
@@ -6841,7 +6848,7 @@ function deleteAllSalaryHistory(year){
 function deleteSalaryCutoffHistory(iso){
  const [y,m,d]=String(iso||'').split('-').map(Number);
  if(!y||!m||!d)return;
- if(!savelyGate('Delete this cutoff from Monthly History? The scheduled payday will remain on the Salary Calendar.',()=>deleteSalaryCutoffHistory(iso)))return;
+ if(!savelyGate('Delete this cutoff from Monthly History? It will also be removed from the savings prediction.',()=>deleteSalaryCutoffHistory(iso)))return;
  if(!Array.isArray(data.salaryCutoffHistoryDeleted))data.salaryCutoffHistoryDeleted=[];
  if(!data.salaryCutoffHistoryDeleted.includes(iso))data.salaryCutoffHistoryDeleted.push(iso);
  if(data.salaryCutoffRecords&&Object.prototype.hasOwnProperty.call(data.salaryCutoffRecords,iso))delete data.salaryCutoffRecords[iso];
@@ -6907,6 +6914,7 @@ function saveMonthlySalary(event){
  const record={monthlySalary:amount,salaryPayDay:paydayValue,salaryNotes:(document.getElementById('monthlySalaryNotes')?.value||'').trim(),salaryUpdatedAt:new Date().toISOString(),salaryRateExplicit:true};
  if(!data.salaryYearSettings||typeof data.salaryYearSettings!=='object')data.salaryYearSettings={};
  data.salaryYearSettings[String(year)]=record;
+ data.salaryCutoffHistoryDeleted=(data.salaryCutoffHistoryDeleted||[]).filter(iso=>Number(iso.slice(0,4))!==year);
  if(year===new Date().getFullYear()){
   data.monthlySalary=record.monthlySalary;data.salaryPayDay=record.salaryPayDay;data.salaryNotes=record.salaryNotes;data.salaryUpdatedAt=record.salaryUpdatedAt;
  }
@@ -22693,6 +22701,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
     if(monthly>0&&String(st.salaryPayDay||'custom')!=='custom'){
      getSalaryPaydayEntries(st.salaryPayDay,y,mo).forEach(en=>{
       const r=(data.salaryCutoffRecords||{})[en.date];
+      if(salaryCutoffRemoved(en.date))return;
       const gross=r&&Number.isFinite(Number(r.grossAmount))?Math.max(0,Number(r.grossAmount)):monthly/2;
       const ded=r&&Array.isArray(r.deductions)?r.deductions.reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0):0;
       const paid=r&&Array.isArray(r.transfers)?r.transfers.reduce((a,x)=>a+Math.max(0,Number(x.amount)||0),0):0;
@@ -23189,6 +23198,14 @@ html body #xmasCard .xmas-box b{color:#fff!important;font-size:26px!important}
 html body #xmasCard .xmas-box span{color:#fff}
 html body #xmasCard #xmasNote{grid-area:2/1;color:rgba(255,255,255,.88)!important}
 @media(max-width:900px){html body #xmasCard.xmas-card{grid-template-columns:minmax(0,1fr)}html body #xmasCard .xmas-cd{grid-area:auto;grid-template-columns:repeat(4,minmax(0,1fr))}html body #xmasCard .xmas-top,html body #xmasCard #xmasNote{grid-area:auto}}
+</style>
+<style id="savely-history-dt-v3">
+html body.dark-theme #page-salary .salary-history-month.current-month{background:var(--panel,#121c19)!important}
+html body #settingsDateTimePanel #settingsLiveDateTime .dt-time{font-size:32px!important}
+html body #settingsDateTimePanel .dt-hero-glow{display:none}
+html body #settingsDateTimePanel .dt-hero{background:linear-gradient(135deg,#0c6b4d 0%,#12906a 100%)}
+html body #page-salary button.salary-history-clear,html body #page-salary .salary-history-menu button[onclick^="delete"]{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+html body #page-salary select.salary-month-select{min-width:140px;cursor:pointer}
 </style>
 </body>
 </html>
