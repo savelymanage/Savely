@@ -5120,9 +5120,7 @@ html body .sv-range button{padding:0 16px!important}
 
   <section class="page" id="page-salary">
     <div class="cards salary-summary-cards" style="grid-template-columns:minmax(0,1fr);margin-bottom:18px">
-      <div class="scar" id="salaryHeroCarousel" aria-roledescription="carousel" aria-label="Salary summary">
-      <div class="scar-stage" tabindex="0">
-      <div class="salary-hero scar-slide is-active" role="group" aria-label="1 of 3">
+      <div class="salary-hero">
         <div class="salary-hero-copy">
           <span class="salary-hero-eyebrow">REMAINING SALARY</span>
           <div class="salary-hero-amount" id="salaryAnnualRemainingDisplay">₱0.00 <span class="salary-hero-total">/ <span id="salaryAnnualDisplay">₱0.00</span></span></div>
@@ -5138,29 +5136,6 @@ html body .sv-range button{padding:0 16px!important}
           </div>
           <span id="salaryNextPaydayTimer" hidden>—</span>
         </div>
-      </div>
-      <div class="salary-hero scar-slide" role="group" aria-label="2 of 3" aria-hidden="true">
-        <div class="salary-hero-copy">
-          <span class="salary-hero-eyebrow" id="salaryM0Eyebrow">THIS MONTH</span>
-          <div class="salary-hero-amount" id="salaryM0Amount">₱0.00</div>
-          <div class="salary-hero-meta" id="salaryM0Meta">—</div>
-        </div>
-        <div class="scar-list" id="salaryM0List"></div>
-      </div>
-      <div class="salary-hero scar-slide" role="group" aria-label="3 of 3" aria-hidden="true">
-        <div class="salary-hero-copy">
-          <span class="salary-hero-eyebrow" id="salaryM1Eyebrow">NEXT MONTH</span>
-          <div class="salary-hero-amount" id="salaryM1Amount">₱0.00</div>
-          <div class="salary-hero-meta" id="salaryM1Meta">—</div>
-        </div>
-        <div class="scar-list" id="salaryM1List"></div>
-      </div>
-      </div>
-      <div class="scar-dots" role="group" aria-label="Choose salary summary card">
-        <button type="button" class="scar-dot active" data-i="0" aria-label="Show remaining salary" aria-current="true"></button>
-        <button type="button" class="scar-dot" data-i="1" aria-label="Show this month"></button>
-        <button type="button" class="scar-dot" data-i="2" aria-label="Show next month"></button>
-      </div>
       </div>
     </div>
     <section class="panel salary-calendar-panel" aria-labelledby="salaryCalendarTitle" style="margin-bottom:18px">
@@ -5179,6 +5154,7 @@ html body .sv-range button{padding:0 16px!important}
         <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
       </div>
       <div id="salaryCalendarGrid" class="salary-calendar-grid" role="grid" aria-label="Monthly salary calendar"></div>
+      <div class="scal-dots" id="salaryCalendarDots" role="group" aria-label="Choose month"></div>
       <div id="salaryCalendarYearGrid" class="salary-calendar-year-grid" role="group" aria-label="Yearly salary calendar" hidden></div>
       <div id="salaryHistoryView" class="salary-history-inline" hidden>
         <div id="salaryHistoryList" class="salary-history-list"></div>
@@ -6375,7 +6351,6 @@ function updateSalaryAnnualRemainingCard(year){
  const schedule=({'1':'5-20','5':'5-20','10':'10-25','15':'15-30','20':'5-20','25':'10-25','30':'15-30'})[raw]||raw;
  const labels={'15-30':'15th & end of month (15–30 cutoff)','5-20':'5th & 20th of the month (5–20 cutoff)','10-25':'10th & 25th of the month (10–25 cutoff)'};
  if(paydayFoot)paydayFoot.textContent=amount&&settings.salaryUpdatedAt?(schedule==='custom'?'Payday varies':`Usual paydays: ${labels[schedule]||schedule}`):`No salary rate saved for ${targetYear}`;
- if(typeof updateSalaryMonthSlides==='function')updateSalaryMonthSlides();
 }
 
 
@@ -7055,6 +7030,7 @@ function renderDebtPage(){
  byId('debtOverdueTotal').textContent=peso(overdue.reduce((s,x)=>s+debtRemaining(x),0));
  byId('debtOverdueCount').textContent=overdue.length?`${overdue.length} overdue record${overdue.length===1?'':'s'}`:'No overdue records';
  root.querySelectorAll('[data-debt-filter]').forEach(btn=>btn.classList.toggle('active',btn.dataset.debtFilter===debtDirectionFilter));
+ root.dataset.dfilter=debtDirectionFilter;
  renderDebtCalendar();
  if(document.getElementById('savelyDebtDateModal'))renderDebtDateDetails(false);
  renderDebtUpcoming();
@@ -7583,6 +7559,12 @@ function calculateSavelyDebtQuote(principal,preset,frequency,count,options={}){
  const total=roundMoney(amount+interest+fees);
  return {principal:amount,interest,fees,total,months,preset,isMariLoan,processingFee,documentaryStampTax,amountReceived,monthlyContractualRate:isMariLoan?Number(preset.contractualRate)||0:null};
 }
+function savelyShopeeRowsFromModal(modal){
+ return [...modal.querySelectorAll('.savely-shopee-product-row')].map(row=>{
+  const p=Math.round(Number(row.querySelector('[data-shopee-product-payments]')?.value)||1);
+  return {name:String(row.querySelector('[data-shopee-product-name]')?.value||'').trim(),amount:Math.max(0,Number(row.querySelector('[data-shopee-product-amount]')?.value)||0),payments:Math.max(1,Math.min(48,p))};
+ });
+}
 function termButton(step){
  return `<button type="button" data-term-step="${step}" aria-label="${step<0?'Shorter':'Longer'} term" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--green);font-size:18px;font-weight:800;cursor:pointer">${step<0?'−':'+'}</button>`;
 }
@@ -7623,7 +7605,7 @@ function updateSavelyDebtAutoQuote(modal){
      <div><span>Monthly interest</span><strong>${money(0)}</strong></div>
      <div><span>One-time processing fee (${feeRate.toFixed(2)}%)</span><strong>${money(quote.processingFee)}</strong></div>
      <div class="total"><span>Estimated total repayment</span><strong>${money(quote.total)}</strong></div>
-     <div class="per-installment"><span>Approx. each payment (${count})</span><strong>${money(quote.total/count)}</strong></div>
+     ${(()=>{const rows=savelyShopeeRowsFromModal(modal).filter(r=>r.amount>0);if(!rows.length)return '';return rows.map((r,i)=>{const t=r.amount+Math.round(r.amount*feeRate)/100;return `<div class="per-installment"><span>${esc(r.name||('Product '+(i+1)))} · ${r.payments} payment${r.payments===1?'':'s'}</span><strong>${money(t/r.payments)} each</strong></div>`;}).join('');})()}
     </div>
     <p class="savely-auto-rate-note">Assumes your Shopee checkout explicitly shows a 0% Interest offer. The processing fee is charged once on the checkout amount and distributed across installments. Shopee's published processing-fee range is 0%–7%; enter the exact percentage shown at checkout. Some SPayLater offers have interest, so confirm your offer before placing the order. ${sourceLink}</p>`;
   }else if(summary&&quote.isMariLoan){
@@ -7696,7 +7678,7 @@ function openDebtForm(id=null,defaultDate=null,directionChoice=null){
         <small id="savelyShopeeProcessingFeeHelp" class="savely-shopee-processing-help">0% by default. This fee is applied once to the total checkout amount, not every month.</small>
        </div>
        <div class="savely-shopee-products-total"><span>Products total</span><strong id="savelyShopeeProductsTotal">₱0.00</strong></div>
-       <p class="savely-auto-rate-note">Product prices are added together and used as the checkout principal. You can leave this section empty and enter one principal amount instead.</p>
+       <p class="savely-auto-rate-note">Product prices are added together as the checkout total. Each product has its own number of payments.</p>
       </div>
       <div class="field"><label for="debtPrincipalLabel" id="debtPrincipalLabel">Principal / amount borrowed (₱)</label><input id="debtPrincipalAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 3500"></div>
       <input id="debtTotalAmount" type="hidden" value="">
@@ -7876,6 +7858,18 @@ function initSavelyDebtFormWizard(modal){
  };
  const updateSchedulePreview=()=>{
   if(!preview)return;
+  if(!current&&String(modal.querySelector('#debtKind')?.value||'').toLowerCase().includes('shopee spaylater')){
+   const rows=savelyShopeeRowsFromModal(modal).filter(r=>r.amount>0);
+   const startDate=dueField.value;
+   if(!rows.length){preview.innerHTML='<span class="savely-debt-preview-muted">Add a product and its price to preview your schedule.</span>';return;}
+   if(!startDate){preview.innerHTML='<span class="savely-debt-preview-muted">Choose the first due date to preview your schedule.</span>';return;}
+   const rep0=frequency.value==='once'?'monthly':frequency.value;
+   const fmt=d=>new Intl.DateTimeFormat('en-PH',{year:'numeric',month:'short',day:'numeric'}).format(debtDateFromISO(d));
+   const feeRate=Math.min(7,Math.max(0,Number(modal.querySelector('#savelyShopeeProcessingFeeRate')?.value)||0));
+   const lines=rows.map((r,i)=>{const total=r.amount+Math.round(r.amount*feeRate)/100;const last=scheduleDateAt(startDate,rep0,r.payments-1);return `<small>${esc(r.name||('Product '+(i+1)))} · ${r.payments} payment${r.payments===1?'':'s'} · ${peso(Math.floor(total/r.payments*100)/100)} each · ${r.payments>1?`${fmt(startDate)} to ${fmt(last)}`:`due ${fmt(startDate)}`}</small>`;}).join('');
+   preview.innerHTML=`<span class="savely-debt-preview-icon">✓</span><span><strong>${rows.length} product${rows.length===1?'':'s'} · ${rep0==='weekly'?'weekly':rep0==='biweekly'?'every 2 weeks':'monthly'}</strong>${lines}</span>`;
+   return;
+  }
   const raw=String(installments.value||'').trim();
   const count=Number(raw);
   const start=dueField.value;
@@ -7969,7 +7963,8 @@ function initSavelyDebtFormWizard(modal){
   if(!shopeeProductList)return [];
   return [...shopeeProductList.querySelectorAll('.savely-shopee-product-row')].map(row=>({
    name:String(row.querySelector('[data-shopee-product-name]')?.value||'').trim(),
-   amount:Math.max(0,Number(row.querySelector('[data-shopee-product-amount]')?.value)||0)
+   amount:Math.max(0,Number(row.querySelector('[data-shopee-product-amount]')?.value)||0),
+   payments:Math.max(1,Math.min(48,Math.round(Number(row.querySelector('[data-shopee-product-payments]')?.value)||1)))
   })).filter(product=>product.name||product.amount>0);
  }
  function syncShopeeProductsToPrincipal(){
@@ -7989,34 +7984,43 @@ function initSavelyDebtFormWizard(modal){
   updateSavelyDebtAutoQuote(modal);
   updateSchedulePreview();
  }
- function addShopeeProductRow(product={}){
+ function addShopeeProductRow(product={},focusIt){
   if(!shopeeProductList)return;
   const row=document.createElement('div');
   row.className='savely-shopee-product-row';
-  row.innerHTML=`<input type="text" maxlength="100" data-shopee-product-name required placeholder="Product name" aria-label="Shopee product name"><input type="number" min="0.01" step="0.01" inputmode="decimal" data-shopee-product-amount required placeholder="Price (₱)" aria-label="Shopee product price"><button type="button" class="savely-shopee-remove-product" aria-label="Remove product" title="Remove product">×</button>`;
+  row.innerHTML=`<input type="text" maxlength="100" data-shopee-product-name required placeholder="Product name" aria-label="Shopee product name"><input type="number" min="0.01" step="0.01" inputmode="decimal" data-shopee-product-amount required placeholder="Price (₱)" aria-label="Shopee product price"><input type="number" min="1" max="48" step="1" inputmode="numeric" data-shopee-product-payments required placeholder="Payments" aria-label="Number of payments for this product" title="Number of payments for this product"><button type="button" class="savely-shopee-remove-product" aria-label="Remove product" title="Remove product">×</button>`;
   row.querySelector('[data-shopee-product-name]').value=String(product.name||'');
   row.querySelector('[data-shopee-product-amount]').value=Number(product.amount)>0?Number(product.amount).toFixed(2):'';
-  row.querySelector('.savely-shopee-remove-product').addEventListener('click',()=>{row.remove();syncShopeeProductsToPrincipal();});
+  row.querySelector('[data-shopee-product-payments]').value=String(Math.max(1,Math.min(48,Math.round(Number(product.payments)||1))));
+  row.querySelector('.savely-shopee-remove-product').addEventListener('click',()=>{row.remove();if(!shopeeProductList.children.length&&!current)addShopeeProductRow({},false);else syncShopeeProductsToPrincipal();});
   row.addEventListener('input',syncShopeeProductsToPrincipal);
   shopeeProductList.appendChild(row);
   syncShopeeProductsToPrincipal();
-  row.querySelector('[data-shopee-product-name]').focus({preventScroll:true});
+  if(focusIt)row.querySelector('[data-shopee-product-name]').focus({preventScroll:true});
  }
  function syncShopeeProductVisibility(){
   if(!shopeeProductPanel)return;
   const show=isShopeeSpayLater();
   shopeeProductPanel.hidden=!show;
+  const principalWrap=principalField&&principalField.closest('.field');
+  const countWrap=installments&&installments.closest('.field');
+  if(principalWrap)principalWrap.style.display=show?'none':'';
+  if(principalField){if(show)principalField.removeAttribute('required');else principalField.setAttribute('required','');}
+  if(countWrap&&!current)countWrap.style.display=show?'none':'';
+  if(show&&!current&&frequency&&frequency.value==='once')frequency.value='monthly';
+  if(show&&!current&&shopeeProductList&&shopeeProductList.children.length===0&&!(current&&Array.isArray(current.shopeeProducts)))addShopeeProductRow({},false);
   if(!show&&principalField){
    principalField.readOnly=false;
    principalField.removeAttribute('aria-describedby');
   }
+  updateSchedulePreview();
   if(show&&shopeeProductList&&shopeeProductList.children.length===0&&current&&Array.isArray(current.shopeeProducts)){
    current.shopeeProducts.forEach(product=>addShopeeProductRow(product));
   }else if(show&&shopeeProductList&&shopeeProductList.children.length>0){
    syncShopeeProductsToPrincipal();
   }
  }
- if(shopeeAddProduct)shopeeAddProduct.addEventListener('click',()=>addShopeeProductRow());
+ if(shopeeAddProduct)shopeeAddProduct.addEventListener('click',()=>addShopeeProductRow({},true));
  if(shopeeProcessingFeeRate)shopeeProcessingFeeRate.addEventListener('input',()=>{updateSavelyDebtAutoQuote(modal);updateSchedulePreview();});
  if(debtKindForProducts)debtKindForProducts.addEventListener('change',syncShopeeProductVisibility);
  if(current&&Array.isArray(current.shopeeProducts)&&shopeeProductList){
@@ -8076,16 +8080,33 @@ function initSavelyDebtFormWizard(modal){
   const principalBase=Math.floor((principalTotal/count)*100)/100;
   const interestBase=Math.floor((totalInterest/count)*100)/100;
   const feeBase=Math.floor((totalFees/count)*100)/100;
-  for(let i=0;i<count;i++){
+  const spayMode=isOwed&&!current&&autoPreset&&autoPreset.shopeeSpayLater&&shopeeProducts.length>0;
+  const makeGroups=()=>{
+   if(!spayMode)return [{seriesId,title,products:shopeeProducts,count,amount,principalTotal,totalInterest,totalFees,principalBase,interestBase,feeBase,base}];
+   return shopeeProducts.map(p=>{
+    const price=Math.round(p.amount*100)/100,fee=Math.round(price*spaylaterProcessingFeeRate)/100,gAmount=Math.round((price+fee)*100)/100,gCount=Math.max(1,Math.min(48,Number(p.payments)||1));
+    return {seriesId:'debt-'+uid(),title:(modal.querySelector('#debtTitle').value.trim()?modal.querySelector('#debtTitle').value.trim()+' · ':'')+(p.name||'SPayLater product'),products:[p],count:gCount,amount:gAmount,principalTotal:price,totalInterest:0,totalFees:Math.round(fee*100)/100,
+     principalBase:Math.floor((price/gCount)*100)/100,interestBase:0,feeBase:Math.floor((fee/gCount)*100)/100,base:Math.floor((gAmount/gCount)*100)/100};
+   });
+  };
+  const groups=makeGroups();
+  if(spayMode){
+   const bad=groups.find(g=>Math.floor(g.amount*100)+0.000001<g.count);
+   if(bad){toast('A product price is too small for that number of payments.');return;}
+   if(repeat==='once'&&groups.some(g=>g.count>1)){repeat='monthly';frequency.value='monthly';}
+  }
+  for(const g of groups){
+  for(let i=0;i<g.count;i++){
    let date=dueDate;
    if(repeat==='weekly'||repeat==='biweekly'){
     const dt=debtDateFromISO(dueDate);dt.setDate(dt.getDate()+i*(repeat==='weekly'?7:14));date=debtLocalISO(dt);
    }else if(repeat==='monthly')date=debtAddMonths(dueDate,i);
-   const part=i===count-1?Math.round((amount-base*(count-1))*100)/100:base;
-   const principalPart=i===count-1?Math.round((principalTotal-principalBase*(count-1))*100)/100:principalBase;
-   const interestPart=i===count-1?Math.round((totalInterest-interestBase*(count-1))*100)/100:interestBase;
-   const feePart=i===count-1?Math.round((totalFees-feeBase*(count-1))*100)/100:feeBase;
-   created.push({id:uid(),seriesId,direction:dir,kind,title,counterparty,lentBank:lentBank||undefined,shopeeProducts:shopeeProducts.length?shopeeProducts:undefined,spaylaterProcessingFeeRate:autoPreset&&autoPreset.shopeeSpayLater?spaylaterProcessingFeeRate:undefined,spaylaterProcessingFee:autoPreset&&autoPreset.shopeeSpayLater?feePart:undefined,interestRate,interestBasis,interestAmount:interestPart,interestCharges:feePart,principalAmount:principalPart,ratePresetLabel:autoPreset?autoPreset.label:null,loanDisclosure:autoQuote&&autoQuote.isMariLoan?{creditFacilityAmount:principalTotal,processingFee:autoQuote.processingFee,documentaryStampTax:autoQuote.documentaryStampTax,amountReceived:autoQuote.amountReceived,monthlyAddOnRate:Number(autoPreset.rate),monthlyContractualRate:autoQuote.monthlyContractualRate,totalInterest:totalInterest,totalRepayment:Math.round(autoQuote.total*100)/100,termMonths:autoQuote.months,reference:'User-provided MariLoan computation statement'}:null,amount:part,remainingAmount:part,dueDate:date,frequency:repeat,installmentNumber:i+1,totalInstallments:count,status:'unpaid',payments:[],createdAt:Date.now()});
+   const part=i===g.count-1?Math.round((g.amount-g.base*(g.count-1))*100)/100:g.base;
+   const principalPart=i===g.count-1?Math.round((g.principalTotal-g.principalBase*(g.count-1))*100)/100:g.principalBase;
+   const interestPart=i===g.count-1?Math.round((g.totalInterest-g.interestBase*(g.count-1))*100)/100:g.interestBase;
+   const feePart=i===g.count-1?Math.round((g.totalFees-g.feeBase*(g.count-1))*100)/100:g.feeBase;
+   created.push({id:uid(),seriesId:g.seriesId,direction:dir,kind,title:g.title,counterparty,lentBank:lentBank||undefined,shopeeProducts:g.products.length?g.products:undefined,spaylaterProcessingFeeRate:autoPreset&&autoPreset.shopeeSpayLater?spaylaterProcessingFeeRate:undefined,spaylaterProcessingFee:autoPreset&&autoPreset.shopeeSpayLater?feePart:undefined,interestRate,interestBasis,interestAmount:interestPart,interestCharges:feePart,principalAmount:principalPart,ratePresetLabel:autoPreset?autoPreset.label:null,loanDisclosure:autoQuote&&autoQuote.isMariLoan?{creditFacilityAmount:principalTotal,processingFee:autoQuote.processingFee,documentaryStampTax:autoQuote.documentaryStampTax,amountReceived:autoQuote.amountReceived,monthlyAddOnRate:Number(autoPreset.rate),monthlyContractualRate:autoQuote.monthlyContractualRate,totalInterest:g.totalInterest,totalRepayment:Math.round(autoQuote.total*100)/100,termMonths:autoQuote.months,reference:'User-provided MariLoan computation statement'}:null,amount:part,remainingAmount:part,dueDate:date,frequency:repeat,installmentNumber:i+1,totalInstallments:g.count,status:'unpaid',payments:[],createdAt:Date.now()});
+  }
   }
   if(!Array.isArray(data.debtRecords))data.debtRecords=[];
   let lentBankItem=null,lentBankBackup=null;
@@ -9270,6 +9291,14 @@ function cashflowMonthEndBalances(year){
    return sum+(h.length?Math.max(0,Number(h[h.length-1].amount)||0):0);
   },0);
  }
+ if(out.some(v=>v===null)){
+  // Future months: carry today's total forward so they are not drawn as zero.
+  const current=items.reduce((sum,item)=>{
+   const h=(typeof savelyEffectiveGraphHistory==='function'?savelyEffectiveGraphHistory(item):(item.graphHistory||[])).filter(p=>p&&!p.liveMinute&&(Number(p.at)||0)<=now).sort((a,b)=>a.at-b.at);
+   return sum+(h.length?Math.max(0,Number(h[h.length-1].amount)||0):0);
+  },0);
+  for(let m=0;m<12;m++)if(out[m]===null)out[m]=current;
+ }
  return out;
 }
 function cashflowMonthlyDebt(year){
@@ -9282,6 +9311,36 @@ function cashflowMonthlyDebt(year){
  });}catch(e){}
  return out.map(v=>Math.round(v*100)/100);
 }
+function cashflowFmtAxis(v){
+ if(v>=1e6){const m=v/1e6;return '₱'+(Number.isInteger(m)?m:m.toFixed(1).replace(/\.0$/,''))+'M';}
+ if(v>=1e3){const k=v/1e3;return '₱'+(Number.isInteger(k)?k:k.toFixed(1).replace(/\.0$/,''))+'k';}
+ return '₱'+Math.round(v);
+}
+var cashflowAxisMax=0,cashflowAxisHas=false;
+function cashflowDrawAxis(el,max,hasData){
+ if(!el)return;
+ cashflowAxisMax=max;cashflowAxisHas=!!hasData;
+ const old=el.querySelector('.cf-axis');if(old)old.remove();
+ if(!hasData)return;
+ const pair=el.querySelector('.cf-pair');if(!pair)return;
+ const er=el.getBoundingClientRect(),pr=pair.getBoundingClientRect();
+ if(!pr.height)return;
+ const raw=max/4,pow=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/pow;
+ const step=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*pow;
+ const axis=document.createElement('div');axis.className='cf-axis';axis.setAttribute('aria-hidden','true');
+ axis.style.top=(pr.top-er.top)+'px';axis.style.height=pr.height+'px';
+ let html='';
+ for(let v=0;v<=max+1e-9;v+=step){
+  html+='<div class="cf-tick" style="bottom:'+(v/max*96)+'%"><span>'+cashflowFmtAxis(v)+'</span></div>';
+ }
+ axis.innerHTML=html;
+ el.appendChild(axis);
+}
+(function(){
+ let t=null;const redraw=function(){clearTimeout(t);t=setTimeout(function(){try{const el=document.getElementById('chart');if(el&&cashflowAxisHas)cashflowDrawAxis(el,cashflowAxisMax,true);}catch(e){}},120);};
+ window.addEventListener('resize',redraw);
+ try{const el=document.getElementById('chart');if(el&&window.ResizeObserver)new ResizeObserver(redraw).observe(el);}catch(e){}
+})();
 function cashflowSig(){return cashflowYear+'|'+cashflowMonthEndBalances(cashflowYear).join(',')+'|'+cashflowMonthlyCollected(cashflowYear).join(',')+'|'+cashflowMonthlyDebt(cashflowYear).join(',');}
 var cashflowLastSig='';
 function renderCashflowChart(){
@@ -9309,9 +9368,10 @@ function renderCashflowChart(){
   const h=v=>v===0?3:Math.max(3,Math.abs(v)/max*96);
   el.innerHTML=names.map((label,i)=>{
    const m=cashflowYear+'-'+String(i+1).padStart(2,'0');
-   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" data-cf-label="${esc(label+' '+cashflowYear)}" data-cf-save="${save[i]}" data-cf-debt="${debt[i]}" data-cf-bal="${endBal[i]===null?'':endBal[i]}"><div class="cf-pair"><div class="cf-bar cf-bar-save" style="height:${h(endBal[i]||0)}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
+   return `<div class="bar-wrap cf-month${m===curKey?' is-current':''}" data-cf-label="${esc(label+' '+cashflowYear)}" data-cf-save="${save[i]}" data-cf-debt="${debt[i]}" data-cf-bal="${endBal[i]===null?'':endBal[i]}" data-cf-proj="${new Date(cashflowYear,i,1).getTime()>Date.now()?1:0}"><div class="cf-pair"><div class="cf-bar cf-bar-save" style="height:${h(endBal[i]||0)}%"></div><div class="cf-bar cf-bar-debt" style="height:${h(debt[i])}%"></div></div><div class="bar-label">${label}</div></div>`;
   }).join('');
   if(![...save,...debt,...endBal].some(v=>Number(v)))el.insertAdjacentHTML('beforeend',`<div class="cf-empty">No savings or debt recorded for ${cashflowYear} yet.</div>`);
+  cashflowDrawAxis(el,max,[...save,...debt,...endBal].some(v=>Number(v)));
  }
  renderCashflowYearPicker();
  const sub=document.getElementById('overallTrendSub');
@@ -9388,7 +9448,7 @@ setInterval(()=>{
    t.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">Debt · payments due</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:#dc2626">'+peso(db)+'</div><div style="border-top:1px solid var(--line);padding-top:7px"><div style="font-weight:700">Utang this month</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+label+'</div></div>';
   }else{
    const hasBal=bal!==''&&bal!==undefined;
-   t.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">Total savings</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:#16a34a">'+peso(hasBal?Number(bal)||0:sv)+'</div><div style="border-top:1px solid var(--line);padding-top:7px"><div style="font-size:10px;color:var(--muted);margin-bottom:2px">Added this month</div><div style="font-weight:800;color:#16a34a">+'+peso(sv)+'</div><div style="font-size:11px;color:var(--muted);margin-top:4px">'+label+'</div></div>';
+   t.innerHTML='<div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:2px">Total savings</div><div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:#16a34a">'+peso(hasBal?Number(bal)||0:sv)+'</div><div style="border-top:1px solid var(--line);padding-top:7px">'+(el.dataset.cfProj==='1'?'<div style="font-size:10px;color:var(--muted);margin-bottom:2px">Projected</div><div style="font-weight:700">Current balance carried forward</div>':'<div style="font-size:10px;color:var(--muted);margin-bottom:2px">Added this month</div><div style="font-weight:800;color:#16a34a">+'+peso(sv)+'</div>')+'<div style="font-size:11px;color:var(--muted);margin-top:4px">'+label+'</div></div>';
   }
   t.style.display='block';
   const r=t.getBoundingClientRect(),x=e.clientX,y=e.clientY;
@@ -25182,101 +25242,162 @@ html body #page-debt .dcar-dots .dcar-dot:focus-visible{outline:2px solid #16876
 })();
 </script>
 <style id="savely-salary-carousel-history-btn-v1">
-/* Salary hero carousel (3 slides, looping) */
-html body #page-salary .scar{width:100%;min-width:0;--scar-dot:#3f6bdc}
-html body #page-salary .scar-stage{display:grid;position:relative;border-radius:20px;outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
-html body #page-salary .scar-slide{grid-area:1/1;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility 0s linear .6s}
-html body #page-salary .scar-slide.is-active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease,visibility 0s}
-html body #page-salary .scar-list{display:flex;flex-direction:column;gap:8px;min-width:0}
-html body #page-salary .scar-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:750}
-html body #page-salary .scar-row small{display:block;font-size:11px;font-weight:700;color:#e8efff;opacity:.9}
-html body #page-salary .scar-row strong{font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}
-html body #page-salary .scar-empty{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.12);color:#e8efff;font-size:13px;font-weight:700}
-html body #page-salary .scar-dots{display:flex;justify-content:center;align-items:center;gap:9px;padding-top:12px;width:100%}
-html body #page-salary .scar-dot{appearance:none;width:10px;height:10px;padding:0;border:0;border-radius:99px;background:#cbd5e1;cursor:pointer;transition:width .3s ease,background-color .3s ease}
-html body #page-salary .scar-dot.active{width:22px;background:var(--scar-dot)}
-html body #page-salary .scar-dot:focus-visible{outline:2px solid var(--scar-dot);outline-offset:4px}
-@media(prefers-reduced-motion:reduce){html body #page-salary .scar-slide,html body #page-salary .scar-slide.is-active{transition:none}}
 /* History / Calendar toggle is always green */
 html body #page-salary #salaryCalendarYearTabs > .salary-history-open{background:#128765!important;border-color:#128765!important;color:#fff!important}
 html body #page-salary #salaryCalendarYearTabs > .salary-history-open:hover,html body #page-salary #salaryCalendarYearTabs > .salary-history-open:focus-visible{background:#0e6f53!important;border-color:#0e6f53!important;color:#fff!important}
 </style>
-<script id="savely-salary-carousel-js-v1">
+<style id="savely-salary-calendar-slider-v1">
+html body #page-salary .scal-dots{display:flex;justify-content:center;align-items:center;gap:9px;padding:14px 0 4px}
+html body #page-salary .scal-dot{appearance:none;width:10px;height:10px;min-width:0;min-height:0;padding:0;border:0;border-radius:99px;background:#cbd5e1;cursor:pointer;transition:width .3s ease,background-color .3s ease}
+html body #page-salary .scal-dot.active{width:24px;background:#128765}
+html body #page-salary .scal-dot:focus-visible{outline:2px solid #128765;outline-offset:4px}
+html body #page-salary .salary-calendar-panel.is-history-view .scal-dots,html body #page-salary .scal-dots[hidden]{display:none}
+html body.dark-theme #page-salary .scal-dot{background:#526176}
+html body.dark-theme #page-salary .scal-dot.active{background:#42bd91}
+@keyframes scalInNext{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes scalInPrev{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+html body #page-salary .scal-in-next{animation:scalInNext .42s cubic-bezier(.22,.75,.25,1)}
+html body #page-salary .scal-in-prev{animation:scalInPrev .42s cubic-bezier(.22,.75,.25,1)}
+html body #page-salary #salaryCalendarGrid{touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){html body #page-salary .scal-in-next,html body #page-salary .scal-in-prev{animation:none}}
+/* Debt countdown: only on the card that matches the selected filter */
+html body #page-debt:not([data-dfilter="owed"]) .dcar-slide[data-tone="red"] .dcd{display:none!important}
+html body #page-debt:not([data-dfilter="lent"]) .dcar-slide[data-tone="green"] .dcd{display:none!important}
+</style>
+<script id="savely-salary-calendar-slider-js-v1">
 (function(){
- var root=document.getElementById('salaryHeroCarousel');if(!root)return;
- var stage=root.querySelector('.scar-stage');
- var slides=[].slice.call(root.querySelectorAll('.scar-slide'));
- var dots=[].slice.call(root.querySelectorAll('.scar-dot'));
- var index=0,timer=null,down=null,INTERVAL=6000;
- function wrap(n){return((n%slides.length)+slides.length)%slides.length;}
- function show(n){
-  index=wrap(n);
-  slides.forEach(function(el,i){el.classList.toggle('is-active',i===index);el.setAttribute('aria-hidden',i===index?'false':'true');});
-  dots.forEach(function(d,i){d.classList.toggle('active',i===index);if(i===index)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});
- }
- function stop(){if(timer){clearInterval(timer);timer=null;}}
- function start(){stop();timer=setInterval(function(){if(document.hidden||!root.offsetParent||down)return;show(index+1);},INTERVAL);}
- dots.forEach(function(d){d.addEventListener('click',function(){show(Number(d.dataset.i)||0);start();});});
- stage.addEventListener('pointerdown',function(e){if(e.button!==undefined&&e.button!==0)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};stop();});
- function end(e,cancel){
-  if(!down||e.pointerId!==down.id)return;
-  var dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;
-  if(!cancel&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2)show(index+(dx<0?1:-1));
-  start();
- }
- stage.addEventListener('pointerup',function(e){end(e,false);});
- stage.addEventListener('pointercancel',function(e){end(e,true);});
- stage.addEventListener('keydown',function(e){
-  if(e.key==='ArrowRight'){e.preventDefault();show(index+1);start();}
-  if(e.key==='ArrowLeft'){e.preventDefault();show(index-1);start();}
- });
- root.addEventListener('mouseenter',stop);
- root.addEventListener('mouseleave',function(){if(!down)start();});
- document.addEventListener('visibilitychange',function(){if(!document.hidden)start();});
-
- /* ---- this month / next month slides (past months and passed cutoffs are left out) ---- */
- function monthData(year,monthIndex,onlyFuture){
-  var settings=salarySettingsForYear(year);
-  var amount=Math.max(0,Number(settings.monthlySalary)||0);
-  if(!amount||!settings.salaryUpdatedAt)return{none:true};
-  var raw=String(settings.salaryPayDay||'custom');
-  var schedule=({'1':'5-20','5':'5-20','10':'10-25','15':'15-30','20':'5-20','25':'10-25','30':'15-30'})[raw]||raw;
-  if(schedule==='custom')return{custom:true,total:amount};
-  var now=new Date(),today=salaryCalendarISO(now.getFullYear(),now.getMonth(),now.getDate());
-  var prefix=year+'-'+String(monthIndex+1).padStart(2,'0');
-  var list=salaryCutoffHistoryEntries(year,Object.assign({},settings,{salaryPayDay:schedule})).filter(function(e){
-   return String(e.date).slice(0,7)===prefix&&!salaryCutoffRemoved(e.date)&&(!onlyFuture||e.date>=today);
+ var WINDOW=3,swiped=false;
+ function idxOf(c){var n=new Date();return (c.getFullYear()-n.getFullYear())*12+c.getMonth()-n.getMonth();}
+ function animate(dir){
+  if(!dir)return;
+  var cls=dir>0?'scal-in-next':'scal-in-prev';
+  ['salaryCalendarGrid','salaryCalendarMonthLabel'].forEach(function(id){
+   var el=document.getElementById(id);if(!el)return;
+   el.classList.remove('scal-in-next','scal-in-prev');void el.offsetWidth;el.classList.add(cls);
   });
-  return{list:list,total:list.reduce(function(sum,e){return sum+e.net;},0)};
  }
- function fill(key,year,monthIndex,onlyFuture){
-  var name=new Date(year,monthIndex,1).toLocaleDateString('en-US',{month:'long'});
-  var eb=document.getElementById('salary'+key+'Eyebrow'),amt=document.getElementById('salary'+key+'Amount'),meta=document.getElementById('salary'+key+'Meta'),list=document.getElementById('salary'+key+'List');
-  if(!eb||!amt||!meta||!list)return;
-  eb.textContent=(onlyFuture?'THIS MONTH · ':'NEXT MONTH · ')+name.toUpperCase()+' '+year;
-  var d=monthData(year,monthIndex,onlyFuture);
-  if(d.none){amt.textContent=peso(0);meta.textContent='No salary rate saved for '+year+' yet.';list.innerHTML='<div class="scar-empty">Save your monthly salary to see payouts here.</div>';return;}
-  if(d.custom){amt.textContent=peso(d.total);meta.textContent='Payday varies · approx. monthly salary';list.innerHTML='<div class="scar-empty">Custom payday — no fixed cutoff dates.</div>';return;}
-  amt.textContent=peso(Math.round(d.total*100)/100);
-  var n=d.list.length;
-  meta.textContent=n?(n+' cutoff payout'+(n===1?'':'s')+(onlyFuture?' left in ':' in ')+name):(onlyFuture?'No cutoffs left in '+name:'No cutoffs scheduled in '+name);
-  list.innerHTML=n?d.list.map(function(e){
-   var label=new Date(e.date+'T00:00:00').toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric'});
-   return '<div class="scar-row"><span>'+(e.cutoffLabel||'Cutoff')+'<small>'+label+'</small></span><strong>'+peso(e.net)+'</strong></div>';
-  }).join(''):'<div class="scar-empty">Nothing scheduled.</div>';
+ function renderDots(){
+  var box=document.getElementById('salaryCalendarDots');if(!box)return;
+  var yearGrid=document.getElementById('salaryCalendarYearGrid');
+  var hide=(typeof salaryCalendarDisplayMode!=='undefined'&&salaryCalendarDisplayMode==='history')||(yearGrid&&!yearGrid.hidden);
+  box.hidden=!!hide;if(hide)return;
+  var cur=idxOf(salaryCalendarCursor),n=new Date(),html='';
+  for(var i=0;i<WINDOW;i++){
+   var d=new Date(n.getFullYear(),n.getMonth()+i,1);
+   html+='<button type="button" class="scal-dot'+(i===cur?' active':'')+'" data-i="'+i+'" aria-label="Show '+d.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'"'+(i===cur?' aria-current="true"':'')+'></button>';
+  }
+  box.innerHTML=html;
  }
- window.updateSalaryMonthSlides=function(){
-  try{
-   var now=new Date(),y=now.getFullYear(),m=now.getMonth(),nx=new Date(y,m+1,1);
-   fill('M0',y,m,true);
-   fill('M1',nx.getFullYear(),nx.getMonth(),false);
-  }catch(err){console.warn('Salary month slides',err);}
+ function goTo(i,dir){
+  var n=new Date();
+  salaryCalendarCursor=new Date(n.getFullYear(),n.getMonth()+i,1);
+  salaryCalendarSelectedDate=null;
+  renderSalaryCalendar();
+  if(typeof refreshPhilippineHolidays==='function')refreshPhilippineHolidays([salaryCalendarCursor.getFullYear()]);
+  animate(dir);
+ }
+ /* arrows, swipe and dots loop through this month and the next two; past months are never shown */
+ var origChange=changeSalaryCalendarMonth;
+ window.changeSalaryCalendarMonth=changeSalaryCalendarMonth=function(delta){
+  delta=Number(delta)||0;
+  var cur=idxOf(salaryCalendarCursor);
+  if(cur>=0&&cur<WINDOW&&delta){goTo(((cur+delta)%WINDOW+WINDOW)%WINDOW,delta);return;}
+  origChange(delta);animate(delta);
  };
- window.updateSalaryMonthSlides();
- setInterval(window.updateSalaryMonthSlides,60000);
- show(0);start();
+ var origRender=renderSalaryCalendar;
+ window.renderSalaryCalendar=renderSalaryCalendar=function(){var r=origRender.apply(this,arguments);try{renderDots();}catch(e){}return r;};
+ var origToday=goToCurrentSalaryCalendarMonth;
+ window.goToCurrentSalaryCalendarMonth=goToCurrentSalaryCalendarMonth=function(){
+  var cur=idxOf(salaryCalendarCursor);origToday.apply(this,arguments);animate(cur>0?-1:0);
+ };
+ document.addEventListener('click',function(e){
+  var d=e.target.closest&&e.target.closest('#salaryCalendarDots .scal-dot');if(!d)return;
+  var to=Number(d.dataset.i)||0,cur=idxOf(salaryCalendarCursor);if(to===cur)return;
+  goTo(to,to>cur?1:-1);
+ });
+ var down=null,grid=document.getElementById('salaryCalendarGrid');
+ if(grid){
+  grid.addEventListener('pointerdown',function(e){if(e.button!==undefined&&e.button!==0)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};swiped=false;});
+  var end=function(e,cancel){
+   if(!down||e.pointerId!==down.id)return;
+   var dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;
+   if(!cancel&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;setTimeout(function(){swiped=false;},350);changeSalaryCalendarMonth(dx<0?1:-1);}
+  };
+  grid.addEventListener('pointerup',function(e){end(e,false);});
+  grid.addEventListener('pointercancel',function(e){end(e,true);});
+  grid.addEventListener('click',function(e){if(swiped){e.stopPropagation();e.preventDefault();}},true);
+ }
+ renderDots();
 })();
 </script>
+<style id="savely-cashflow-axis-v1">
+html body #cashflowView .chart{padding-left:60px!important;position:relative}
+html body #cashflowView .chart .cf-month{position:relative;z-index:1}
+html body #cashflowView .cf-axis{position:absolute;left:0;right:0;z-index:0;pointer-events:none}
+html body #cashflowView .cf-tick{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--line,#e2e8f0)}
+html body #cashflowView .cf-tick:first-child{border-top-style:solid}
+html body #cashflowView .cf-tick span{position:absolute;left:0;top:0;transform:translateY(-50%);width:52px;text-align:right;font-size:11px;font-weight:600;color:var(--muted);background:var(--panel,#fff);padding-right:6px;line-height:1;font-variant-numeric:tabular-nums}
+html body #cashflowView .cf-month[data-cf-proj="1"] .cf-bar-save{opacity:.55!important}
+@media(max-width:560px){html body #cashflowView .chart{padding-left:42px!important}html body #cashflowView .cf-tick span{width:38px;font-size:9px;padding-right:4px}}
+</style>
+<style id="savely-debt-popups-bigger-v2">
+/* SPayLater product rows now have a payments field */
+.savely-shopee-product-row{grid-template-columns:minmax(0,1fr) minmax(130px,.4fr) minmax(110px,.28fr) 40px!important}
+@media(max-width:600px){.savely-shopee-product-row{grid-template-columns:minmax(0,1fr) 92px 38px!important}.savely-shopee-product-row>[data-shopee-product-name]{grid-column:1/-1}}
+/* Bigger Debt popups */
+html body .savely-debt-form-dialog{width:min(1280px,calc(100vw - 24px))!important;max-width:1280px!important;max-height:96vh!important;padding:40px 52px 36px!important}
+html body .savely-debt-form-dialog .savely-debt-form-header h2{font-size:32px!important}
+html body .savely-debt-form-dialog .field label{font-size:14px!important}
+html body .savely-debt-form-dialog input:not([type="checkbox"]):not([type="radio"]),html body .savely-debt-form-dialog select{min-height:58px!important;font-size:16px!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-top{padding:22px 26px!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-heading strong{font-size:20px!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-heading small{font-size:13.5px!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-eyebrow{font-size:11.5px!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-step-chip{padding:9px 16px!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-step-chip small{font-size:13px!important}
+html body .savely-debt-form-dialog .savely-debt-wizard-step-chip b{width:26px;height:26px;font-size:12px}
+html body .savely-debt-form-dialog .savely-auto-rate-head strong{font-size:17px!important}
+html body .savely-debt-form-dialog .savely-auto-rate-metrics small{font-size:12px!important}
+html body .savely-debt-form-dialog .savely-auto-rate-metrics strong{font-size:16px!important}
+html body .savely-debt-form-dialog .savely-auto-rate-breakdown>div{font-size:14.5px!important}
+html body .savely-debt-form-dialog .savely-auto-rate-breakdown>div strong{font-size:15px!important}
+html body .savely-debt-form-dialog .savely-auto-rate-note{font-size:13px!important;line-height:1.6!important}
+html body .savely-debt-form-dialog .savely-shopee-products-head strong{font-size:16px!important}
+html body .savely-debt-form-dialog .savely-shopee-products-head small,html body .savely-debt-form-dialog .savely-shopee-processing-fee small{font-size:12.5px!important}
+html body .savely-debt-form-dialog .savely-shopee-processing-fee label{font-size:14px!important}
+html body .savely-debt-form-dialog .savely-shopee-products-total{font-size:14px!important}
+html body .savely-debt-form-dialog .savely-shopee-products-total strong{font-size:17px!important}
+html body .savely-debt-form-dialog .savely-shopee-product-row input{min-height:54px!important;font-size:15px!important}
+html body .savely-debt-form-dialog .savely-shopee-remove-product{height:54px!important;width:44px!important}
+html body .savely-debt-form-dialog .savely-shopee-add-product{min-height:44px!important;height:44px!important;font-size:13px!important;padding:0 18px!important}
+html body .savely-debt-form-dialog .savely-debt-plan-heading strong{font-size:17px!important}
+html body .savely-debt-form-dialog .savely-debt-plan-heading span,html body .savely-debt-form-dialog .debt-series-help{font-size:13px!important}
+html body .savely-debt-form-dialog .savely-debt-schedule-preview{font-size:14px!important}
+html body .savely-debt-form-dialog .savely-debt-schedule-preview small{font-size:13px!important}
+html body .savely-debt-form-dialog .savely-debt-provider-option{min-height:60px!important}
+html body .savely-debt-form-dialog .savely-debt-provider-name{font-size:14px!important}
+html body .savely-debt-form-dialog .form-actions button{min-height:54px!important;font-size:15px!important;padding:0 30px!important}
+html body #savelyDebtSideModal .debt-side-chooser-dialog{width:min(1120px,calc(100vw - 24px))!important;max-width:1120px!important}
+/* Date details / payment / collection popups */
+html body .debt-date-modal-shell{width:min(980px,100%)!important;max-height:94vh!important}
+html body .debt-date-modal-head h2{font-size:22px!important}
+html body .debt-date-modal-meta{font-size:13px!important}
+html body .debt-date-modal-body{padding:16px 26px 10px!important;font-size:14.5px}
+html body .debt-date-modal-body .debt-item-actions button{font-size:12.5px!important;padding:10px 16px!important}
+html body .debt-date-modal-footer .panel-sub{font-size:12px!important}
+html body .savely-debt-deposit-dialog,html body .savely-debt-partial-dialog{width:min(780px,calc(100vw - 28px))!important;padding:32px!important}
+html body .savely-debt-deposit-dialog h2,html body .savely-debt-partial-dialog h2{font-size:25px!important}
+html body .savely-debt-deposit-dialog .field label,html body .savely-debt-partial-dialog .field label{font-size:14px!important}
+html body .savely-debt-deposit-dialog input,html body .savely-debt-partial-dialog input{min-height:56px!important;font-size:16px!important}
+html body .savely-debt-deposit-dialog .form-actions .btn,html body .savely-debt-partial-dialog .form-actions .btn{min-height:50px;font-size:15px}
+@media(min-width:900px){html body .debt-date-modal-body .debt-item-card,html body .savely-debt-deposit-dialog .panel-sub,html body .savely-debt-partial-dialog .panel-sub{zoom:1.1}}
+@media(max-width:700px){
+ html body .savely-debt-form-dialog{width:calc(100vw - 12px)!important;max-height:97vh!important;padding:22px 16px!important}
+ html body .savely-debt-form-dialog .savely-debt-form-header h2{font-size:24px!important}
+ html body .debt-date-modal-body{padding:12px 14px 8px!important}
+ html body .savely-debt-deposit-dialog,html body .savely-debt-partial-dialog{padding:20px!important}
+}
+</style>
 <style id="savely-font-spacing-fix">
 /* Plus Jakarta Sans has narrow spaces; old rules also squeezed it with -0.035em to -0.08em tracking,
    so words ran together ("Savingsgrowthbybank"). Loosen tracking and widen spaces. */
