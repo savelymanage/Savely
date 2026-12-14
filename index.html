@@ -5179,12 +5179,12 @@ html body .sv-range button{padding:0 16px!important}
       <div class="dcar-slide is-active" data-tone="red" role="group" aria-label="1 of 4">
         <div class="dcar-top"><span class="dcar-pill">I owe</span></div>
         <div class="dcar-value" id="debtOweTotal">₱0.00</div>
-        <div class="dcar-foot">Your remaining payments</div>
+        <div class="dcar-foot" id="debtOweNote">Your payments this month</div>
       </div>
       <div class="dcar-slide" data-tone="green" role="group" aria-label="2 of 4" aria-hidden="true">
         <div class="dcar-top"><span class="dcar-pill">Owed to me</span></div>
         <div class="dcar-value" id="debtLentTotal">₱0.00</div>
-        <div class="dcar-foot">Money to collect</div>
+        <div class="dcar-foot" id="debtLentNote">Money to collect this month</div>
       </div>
       <div class="dcar-slide" data-tone="blue" role="group" aria-label="3 of 4" aria-hidden="true">
         <div class="dcar-top"><span class="dcar-pill">Due this month</span><span class="dcar-month" id="debtDueMonthLabel"></span></div>
@@ -5245,7 +5245,7 @@ html body .sv-range button{padding:0 16px!important}
     </div>
     <section class="panel debt-upcoming-panel debt-view-panel is-active" id="debtUpcomingPanel">
       <div class="panel-head debt-upcoming-head"><div><h2>Upcoming payments &amp; collections</h2><div class="panel-sub">Your next unpaid due dates, including overdue items.</div></div><span class="pill" id="debtUpcomingCount">0 records</span></div>
-      <div class="debt-upcoming-filters" role="group" aria-label="Upcoming record type"><button type="button" class="active" data-upcoming-filter="all" onclick="setDebtUpcomingFilter('all')">All records</button><button type="button" data-upcoming-filter="owed" onclick="setDebtUpcomingFilter('owed')">I owe</button><button type="button" data-upcoming-filter="lent" onclick="setDebtUpcomingFilter('lent')">Owed to me</button></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px"><div class="debt-upcoming-filters" role="group" aria-label="Upcoming record type"><button type="button" class="active" data-upcoming-filter="all" onclick="setDebtUpcomingFilter('all')">All records</button><button type="button" data-upcoming-filter="owed" onclick="setDebtUpcomingFilter('owed')">I owe</button><button type="button" data-upcoming-filter="lent" onclick="setDebtUpcomingFilter('lent')">Owed to me</button></div><button type="button" class="btn" id="debtDeleteAll" onclick="deleteAllDebtRecords()" style="background:#dc2626;border-color:#dc2626;color:#fff;margin:0 0 13px auto">Delete all</button></div>
       <div id="debtUpcomingList"></div>
     </section>
     <section class="panel debt-paid-panel debt-view-panel" id="debtPaidPanel" hidden>
@@ -7010,8 +7010,13 @@ function renderDebtPage(){
  const dueOwe=dueOweItems.reduce((s,x)=>s+debtRemaining(x),0),dueLent=dueLentItems.reduce((s,x)=>s+debtRemaining(x),0);
  const overdue=records.filter(x=>debtStatus(x)==='overdue');
  const byId=id=>document.getElementById(id);
- byId('debtOweTotal').textContent=peso(owe);
- byId('debtLentTotal').textContent=peso(lent);
+ // top cards: only the month shown in the calendar (overdue counts in the current month)
+ const shown=debtLocalISO(debtCalendarCursor).slice(0,7),shownName=debtCalendarCursor.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ const monthly=direction=>records.filter(x=>x.direction===direction&&debtRemaining(x)>0.005&&(String(x.dueDate||'').slice(0,7)===shown||(shown===month&&String(x.dueDate||'').slice(0,7)<month))).reduce((s,x)=>s+debtRemaining(x),0);
+ byId('debtOweTotal').textContent=peso(monthly('owed'));
+ byId('debtOweNote').textContent='To pay in '+shownName;
+ byId('debtLentNote').textContent='To collect in '+shownName;
+ byId('debtLentTotal').textContent=peso(monthly('lent'));
  byId('debtDueMonthTotal').textContent=peso(dueMonth);
  {const set=(id,v)=>{const el=byId(id);if(el)el.textContent=v;};
   set('debtDueMonthOwe',peso(dueOwe));set('debtDueMonthLent',peso(dueLent));
@@ -7111,7 +7116,7 @@ function debtCard(item,surface='upcoming'){
    <button type="button" onclick="viewDebtHistory('${id}');closeDebtCardMenus()">${st==='paid'?'Payment history':'View history'}</button>
    <div class="menu-divider"></div>
    <button type="button" class="menu-danger" onclick="deleteDebtRecord('${id}');closeDebtCardMenus()">Delete record</button>
-   ${debtSeriesRecords(item).length>1?`<button type="button" class="menu-danger" onclick="closeDebtCardMenus();deleteDebtSchedule('${id}')">Delete entire schedule (${debtSeriesRecords(item).length})</button>`:''}
+
   </div>
  </div>`;
  return `<article class="debt-item-card${st==='due'?' is-due-today':''}"><div class="debt-item-main"><div class="debt-item-top"><span class="debt-direction-tag${isOwed?'':' lent'}">${directionLabel}</span><span class="debt-status ${st}">${debtStatusLabel(st)}</span></div><div class="debt-item-title" style="margin-top:6px">${esc(item.title||'Debt record')}</div><div class="debt-item-sub">${esc(item.kind||'Other')}${person}${installment}${productCount} · Due ${fmtDate(item.dueDate)} · Original ${peso(item.amount)}</div></div><div><div class="debt-item-amount" style="color:${isOwed?'var(--red)':'var(--green)'}">${peso(debtRemaining(item))}</div><div class="debt-item-sub" style="text-align:right">Remaining</div>${menu}</div></article>`;
@@ -7274,7 +7279,7 @@ function debtPaidCard(item){
      <button type="button" class="debt-card-menu-button debt-paid-menu-button" aria-label="More options for completed record" aria-haspopup="true" aria-expanded="false" onclick="toggleDebtCardMenu(event,'${menuId}')">⋯</button>
      <div class="debt-card-menu" data-debt-menu="${menuId}">
       <button type="button" class="menu-danger" onclick="closeDebtCardMenus();deleteDebtRecord('${id}')">Delete record</button>
-      ${debtSeriesRecords(item).length>1?`<button type="button" class="menu-danger" onclick="closeDebtCardMenus();deleteDebtSchedule('${id}')">Delete entire schedule (${debtSeriesRecords(item).length})</button>`:''}
+
      </div>
     </div>
    </div>
@@ -8111,35 +8116,24 @@ function debtSeriesRecords(itemOrId){
  return [item];
 }
 
-function debtSeriesDeleteLabel(item,records){
- const direction=item.direction==='lent'?'collection':'payment';
- const title=item.title||item.counterparty||'debt';
- return `${records.length} scheduled ${direction}${records.length===1?'':'s'} for "${title}"`;
-}
-function deleteDebtSchedule(id){
- const item=(data.debtRecords||[]).find(record=>String(record.id)===String(id));
- if(!item)return;
- const records=debtSeriesRecords(item);
- if(!records.length)return;
- const label=debtSeriesDeleteLabel(item,records);
- if(!savelyGate(`Delete the entire schedule?\n\n${label} will be permanently removed, including paid and unpaid installments and their payment history.${item.direction==='lent'?' The linked Money lent item will also be removed from Savings.':''}\n\nThis cannot be undone.`,()=>deleteDebtSchedule(id)))return;
+function deleteAllDebtRecords(){
+ const filter=debtDirectionFilter;
+ const doomed=(data.debtRecords||[]).filter(record=>filter==='all'||record.direction===filter);
+ if(!doomed.length){toast('There are no records to delete.');return;}
+ const scope=filter==='owed'?'I owe':filter==='lent'?'Owed to me':'I owe and Owed to me';
+ if(!savelyGate(`Delete all ${scope} records?\n\n${doomed.length} record${doomed.length===1?'':'s'}, paid and unpaid, will be permanently removed with their payment history.${filter!=='owed'?' Linked Money lent items will also be removed from Savings.':''}\n\nThis cannot be undone.`,()=>deleteAllDebtRecords()))return;
  const snapshot=JSON.stringify(data);
- const ids=new Set(records.map(record=>String(record.id)));
- const seriesKey=String(item.seriesId||('single-'+item.id));
- data.debtRecords=(data.debtRecords||[]).filter(record=>!ids.has(String(record.id)));
- if(item.direction==='lent'){
-  data.savingsList=(data.savingsList||[]).filter(entry=>{
-   if(!entry.isReceivable)return true;
-   return String(entry.receivableSeriesId||'')!==seriesKey &&
-          String(entry.id||'')!==String(item.receivableItemId||'');
-  });
- }
+ const ids=new Set(doomed.map(record=>String(record.id)));
+ const lent=doomed.filter(record=>record.direction==='lent');
+ const series=new Set(lent.map(debtReceivableGroupKey));
+ const linked=new Set(lent.map(record=>String(record.receivableItemId||'')).filter(Boolean));
+ data.debtRecords=data.debtRecords.filter(record=>!ids.has(String(record.id)));
+ data.savingsList=(data.savingsList||[]).filter(entry=>!entry.isReceivable||!(series.has(String(entry.receivableSeriesId||''))||linked.has(String(entry.id))));
  try{localStorage.setItem(STORE,JSON.stringify(data));}
- catch(error){try{data=JSON.parse(snapshot);}catch(e){}toast('The entire schedule could not be deleted. No changes were saved.');return;}
+ catch(error){try{data=JSON.parse(snapshot);}catch(e){}toast('Records could not be deleted. No changes were saved.');return;}
  closeDebtCardMenus();
- closeSavingsItemMenus();
  render();
- toast(`Entire schedule deleted: ${records.length} record${records.length===1?'':'s'} removed.`);
+ toast(`Deleted ${doomed.length} record${doomed.length===1?'':'s'}.`);
 }
 function viewDebtSeriesHistory(id){
  const item=(data.debtRecords||[]).find(record=>String(record.id)===String(id));
@@ -8203,7 +8197,7 @@ function savingsLinkedDebtMenuHTML(receivable){
   <button type="button" onclick="closeSavingsItemMenus();viewDebtSeriesHistory('${id}')">View history</button>
   <div class="menu-divider"></div>
   <button type="button" class="menu-delete" onclick="closeSavingsItemMenus();deleteDebtRecord('${id}')">Delete record</button>
-  ${seriesCount>1?`<button type="button" class="menu-delete" onclick="closeSavingsItemMenus();deleteDebtSchedule('${id}')">Delete entire schedule (${seriesCount})</button>`:''}`;
+`;
 }
 
 function deleteDebtRecord(id){
@@ -22443,6 +22437,17 @@ html body #page-salary .salary-history-month-totals b,html body #page-salary .sa
 html body #page-salary .salary-history-month-totals,html body #page-salary .salary-cutoff-history-values{gap:10px 16px}
 }
 </style>
+<script id="savely-modal-drag-guard">
+// Selecting text and releasing outside a window must not close it.
+(function(){
+ let start=null;
+ document.addEventListener('pointerdown',e=>{start=e.target;},true);
+ document.addEventListener('click',e=>{
+  const t=e.target;
+  if(e.detail&&start&&start!==t&&t.classList&&t.classList.contains('modal-backdrop')){e.stopImmediatePropagation();e.preventDefault();}
+ },true);
+})();
+</script>
 </body>
 </html>
 <style id="savely-metro-snapshot-monitor-v1">
