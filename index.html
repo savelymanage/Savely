@@ -9545,6 +9545,24 @@ function renderCashflowChart(){
  const sub=document.getElementById('overallTrendSub');
  if(sub)sub.textContent=cashflowSubText();
 }
+
+// Cash flow: swipe left/right to change the year (no arrow buttons).
+(function(){
+ const v=document.getElementById('cashflowView');if(!v||v.dataset.swipe)return;v.dataset.swipe='1';
+ v.style.touchAction='pan-y';
+ let sx=0,sy=0,on=false;
+ v.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;on=true;});
+ v.addEventListener('pointercancel',()=>{on=false;});
+ v.addEventListener('pointerup',e=>{
+  if(!on)return;on=false;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const ny=cashflowYear+(dx<0?1:-1);
+  if(ny<CASHFLOW_YEAR_MIN||ny>CASHFLOW_YEAR_MAX)return;
+  cashflowYear=ny;cashflowYearPickerOpen=false;
+  try{renderCashflowChart();}catch(err){console.error(err);}
+ });
+})();
 // Keep the cash flow bars live: re-draw whenever savings / transactions change.
 setInterval(()=>{
  try{
@@ -10067,7 +10085,7 @@ function savelyBuildHourly(e){
  window.savelyShownDay=dI;
  const dayStart=monthStart+dI*DAY;
  const live=isCurrentMonth&&dI===last;
- const balAt=t=>hists.reduce((sum,x)=>{let v=0;for(const p of x.h){if(p.at<=t)v=p.amount;else break;}return sum+v;},0);
+ const balAt=t=>Math.round(hists.reduce((sum,x)=>{let v=0;for(const p of x.h){if(p.at<=t)v=p.amount;else break;}return sum+v;},0)*100)/100;
  const samples=[];
  for(let h=0;h<=24;h++){
   const t=h===24?dayStart+DAY-1:dayStart+h*HR;
@@ -10083,7 +10101,7 @@ function savelyBuildHourly(e){
  samples.forEach((s,i)=>{s.delta=i>0?s.bal-samples[i-1].bal:s.evs.reduce((a,x)=>a+x.delta,0);});
  // y-axis fitted to this day's own range so small hourly changes are visible
  const vals=samples.map(s=>s.bal);
- const lo=Math.min(...vals),hi=Math.max(...vals),span=hi-lo;
+ const lo=Math.min(...vals),hi=Math.max(...vals),span=(hi-lo)>=.005?hi-lo:0;
  const ex=span>0?span*.35:Math.max(Math.abs(hi)*.01,1);
  const a=Math.max(0,lo-ex),b=hi+ex;
  const nice=r=>{const m=Math.pow(10,Math.floor(Math.log10(r)));return [1,2,2.5,5,10].map(k=>k*m).find(v=>v>=r-1e-12)||10*m;};
@@ -22572,7 +22590,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   const DAY=864e5,TZ=8*36e5,now=Date.now();
   const base=Math.floor((now+TZ)/DAY),bd=new Date(base*DAY);
   const endOf=d=>d===0?now:(base+d+1)*DAY-TZ-1;
-  const balAt=t=>m.hists.reduce((sum,x)=>{let v=0;for(const p of x.h){if(p.at<=t)v=p.amount;else break;}return sum+v;},0);
+  const balAt=t=>Math.round(m.hists.reduce((sum,x)=>{let v=0;for(const p of x.h){if(p.at<=t)v=p.amount;else break;}return sum+v;},0)*100)/100;
   // calendar day numbers N months from today
   const shift=k=>{const mo=bd.getUTCMonth()+k,y=bd.getUTCFullYear()+Math.floor(mo/12),mm=((mo%12)+12)%12,dim=new Date(Date.UTC(y,mm+1,0)).getUTCDate();return Date.UTC(y,mm,Math.min(bd.getUTCDate(),dim))/DAY;};
   const n=Math.max(1,Math.round((range===0?Date.UTC(bd.getUTCFullYear(),bd.getUTCMonth()+1,0)/DAY:shift(range))-base));
@@ -22637,7 +22655,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   // legend
   c.save();c.strokeStyle=GREY;c.lineWidth=1.6;c.beginPath();c.moveTo(pad.l+4,12);c.lineTo(pad.l+24,12);c.stroke();c.restore();
   c.fillStyle=textColor;c.font='10px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';
-  c.fillText(gain>0?('Prediction (rise enlarged) · +'+money(gain)+' '+(range===0?'by end of month':'in '+(range>=12?'1 year':range+' months'))+', after 20% tax'):'Prediction (no interest rate set)',pad.l+30,12);
+  c.fillText(gain>0?('Prediction · +'+money(gain)+' '+(range===0?'by end of month':'in '+(range>=12?'1 year':range+' months'))+', after 20% tax'):'Prediction (no interest rate set)',pad.l+30,12);
   // hover guide
   let hd=null;
   if(hover>=0)hd=Math.max(-back,Math.min(n,Math.round((hover-pad.l)/plotW*span)-back));
@@ -22659,9 +22677,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
    rr(cx-bw/2,cy-bodyH/2,bw,bodyH,3);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=surface;c.stroke();c.restore();
   });
   // prediction: grey, curvy. The rise is drawn enlarged; the labels keep the real amounts.
-  const y0=yOf(startTotal),lift=Math.max(24,Math.min(90,y0-pad.t-8));
-  const waves=Math.max(1,Math.round(n/30)),curve=t=>t+.9*Math.sin(2*Math.PI*waves*t)/(2*Math.PI*waves);
-  const fxy=fut.map(p=>({x:xOf(p.d),y:y0-(gain>0?lift*curve((p.total-startTotal)/gain):0)}));
+  const fxy=fut.map(p=>({x:xOf(p.d),y:yOf(p.total)}));
   {const gg=c.createLinearGradient(0,Math.min(...fxy.map(q=>q.y))-6,0,pad.t+plotH);gg.addColorStop(0,'rgba(148,163,184,.42)');gg.addColorStop(.55,'rgba(148,163,184,.17)');gg.addColorStop(1,'rgba(148,163,184,.02)');
    c.beginPath();c.moveTo(fxy[0].x,pad.t+plotH);c.lineTo(fxy[0].x,fxy[0].y);savelySmoothTo(c,fxy);c.lineTo(fxy[fxy.length-1].x,pad.t+plotH);c.closePath();c.fillStyle=gg;c.fill();}
   c.save();{const lg=c.createLinearGradient(fxy[0].x,0,Math.max(fxy[fxy.length-1].x,fxy[0].x+1),0);lg.addColorStop(0,'#6b7a90');lg.addColorStop(.55,'#94a3b8');lg.addColorStop(1,'#b8c3d3');c.strokeStyle=lg;}c.lineWidth=3.2;c.lineCap='round';c.lineJoin='round';c.shadowColor='rgba(100,116,139,.35)';c.shadowBlur=10;c.shadowOffsetY=3;c.beginPath();c.moveTo(fxy[0].x,fxy[0].y);savelySmoothTo(c,fxy);c.stroke();c.restore();
@@ -23012,6 +23028,15 @@ body.christmas-theme .xmas-snow{display:block}
 </script>
 
 
+<style id="savely-text-spacing-fix">
+/* Plus Jakarta Sans has a narrow space glyph; the old -0.035em…-0.045em tracking made words stick together. */
+html body .brand,html body .page-title,html body .panel h2,html body .panel-head h2,html body .modal h2,html body .goal-card h3,
+html body .auth-panel h2,html body .auth-story-copy h1,html body .side-bottom strong,html body .dashboard-username,
+html body .expense-section-heading h3{letter-spacing:-.01em!important;word-spacing:.18em!important}
+html body .app>.sidebar .brand span{letter-spacing:-.02em!important}
+html body .stat-value,html body .goal-amount{letter-spacing:-.025em!important}
+html body .side-bottom p,html body .panel-sub,html body .page-description{word-spacing:.04em}
+</style>
 </body>
 </html>
 <style id="savely-metro-snapshot-monitor-v1">
@@ -25965,3 +25990,14 @@ html body #page-debt .dcar-dots .dcar-dot:focus-visible{outline:2px solid #16876
  show(0);start();
 })();
 </script>
+<style id="savely-font-spacing-fix">
+/* Plus Jakarta Sans has narrow spaces; old rules also squeezed it with -0.035em to -0.08em tracking,
+   so words ran together ("Savingsgrowthbybank"). Loosen tracking and widen spaces. */
+html body{word-spacing:.08em}
+html body :is(h1,h2,h3,h4,.brand,.brand span,.page-title,.panel h2,.modal h2,.goal-card h3,.confirm-dialog h2,
+  .side-bottom strong,.dashboard-username,.expense-section-heading h3,.auth-brand,.auth-panel h2,.auth-story-copy h1,
+  #page-financial-list #savingsTrendPanel h2,#page-financial-list #financialItemsTitle,#modalTitle){
+  letter-spacing:-.01em!important;word-spacing:.16em!important;
+}
+html body :is(.side-bottom p,.panel-sub,.page-description,.nav button,.financial-subnav button,.financial-tab,.btn){word-spacing:.1em}
+</style>
