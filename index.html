@@ -7549,6 +7549,9 @@ function calculateSavelyDebtQuote(principal,preset,frequency,count,options={}){
  const total=roundMoney(amount+interest+fees);
  return {principal:amount,interest,fees,total,months,preset,isMariLoan,processingFee,documentaryStampTax,amountReceived,monthlyContractualRate:isMariLoan?Number(preset.contractualRate)||0:null};
 }
+function termButton(step){
+ return `<button type="button" data-term-step="${step}" aria-label="${step<0?'Shorter':'Longer'} term" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--green);font-size:18px;font-weight:800;cursor:pointer">${step<0?'−':'+'}</button>`;
+}
 function updateSavelyDebtAutoQuote(modal){
  if(!modal)return null;
  const principalField=modal.querySelector('#debtPrincipalAmount');
@@ -7591,7 +7594,7 @@ function updateSavelyDebtAutoQuote(modal){
     <p class="savely-auto-rate-note">Assumes your Shopee checkout explicitly shows a 0% Interest offer. The processing fee is charged once on the checkout amount and distributed across installments. Shopee's published processing-fee range is 0%–7%; enter the exact percentage shown at checkout. Some SPayLater offers have interest, so confirm your offer before placing the order. ${sourceLink}</p>`;
   }else if(summary&&quote.isMariLoan){
    summary.innerHTML=`<div class="savely-auto-rate-head"><strong>MariLoan repayment computation</strong><span class="savely-auto-rate-pill">STATEMENT-BASED</span></div>
-    <div class="savely-auto-rate-metrics"><div><small>Monthly add-on interest</small><strong>2.95%</strong></div><div><small>Estimated term</small><strong>${quote.months.toFixed(1)} months</strong></div></div>
+    <div class="savely-auto-rate-metrics"><div><small>Monthly add-on interest</small><strong>2.95%</strong></div><div><small>Estimated term</small><strong style="display:flex;align-items:center;gap:10px">${termButton(-1)}${quote.months.toFixed(1)} months${termButton(1)}</strong></div></div>
     <div class="savely-auto-rate-breakdown savely-mariloan-breakdown">
      <div><span>Credit facility amount</span><strong>${money(quote.principal)}</strong></div>
      <div><span>Processing fee</span><strong>${money(quote.processingFee)}</strong></div>
@@ -7605,7 +7608,7 @@ function updateSavelyDebtAutoQuote(modal){
     </div>
     <p class="savely-auto-rate-note">The documentary stamp tax is deducted from the credit facility proceeds; it is not added again to the repayment total. The 5.00% contractual rate is displayed as disclosed in your sample and is not added on top of the 2.95% add-on calculation. ${sourceLink} Reference: the MariLoan statement you provided; actual offer terms may differ.</p>`;
   }else if(summary){
-   summary.innerHTML=`<div class="savely-auto-rate-head"><strong>Automatic interest estimate</strong><span class="savely-auto-rate-pill">AUTO RATE</span></div><div class="savely-auto-rate-metrics"><div><small>Rate reference</small><strong>${rateLabel}</strong></div><div><small>Estimated term</small><strong>${quote.months.toFixed(1)} month(s)</strong></div></div><div class="savely-auto-rate-breakdown"><div><span>Principal</span><strong>${money(quote.principal)}</strong></div><div><span>Interest</span><strong>${money(quote.interest)}</strong></div><div><span>Additional service fees</span><strong>${money(quote.fees)}</strong></div><div class="total"><span>Estimated total repayment</span><strong>${money(quote.total)}</strong></div><div class="per-installment"><span>Approx. each payment (${count})</span><strong>${money(quote.total/count)}</strong></div></div><p class="savely-auto-rate-note">${note} ${sourceLink} Calculation uses a simple add-on estimate; confirm against your lender's actual disclosure.</p>`;
+   summary.innerHTML=`<div class="savely-auto-rate-head"><strong>Automatic interest estimate</strong><span class="savely-auto-rate-pill">AUTO RATE</span></div><div class="savely-auto-rate-metrics"><div><small>Rate reference</small><strong>${rateLabel}</strong></div><div><small>Estimated term</small><strong style="display:flex;align-items:center;gap:10px">${termButton(-1)}${quote.months.toFixed(1)} month(s)${termButton(1)}</strong></div></div><div class="savely-auto-rate-breakdown"><div><span>Principal</span><strong>${money(quote.principal)}</strong></div><div><span>Interest</span><strong>${money(quote.interest)}</strong></div><div><span>Additional service fees</span><strong>${money(quote.fees)}</strong></div><div class="total"><span>Estimated total repayment</span><strong>${money(quote.total)}</strong></div><div class="per-installment"><span>Approx. each payment (${count})</span><strong>${money(quote.total/count)}</strong></div></div><p class="savely-auto-rate-note">${note} ${sourceLink} Calculation uses a simple add-on estimate; confirm against your lender's actual disclosure.</p>`;
   }
  }
  return quote;
@@ -7889,7 +7892,15 @@ function initSavelyDebtFormWizard(modal){
   }));
   [amountField,dueField].forEach(field=>field.addEventListener('input',updateSchedulePreview));
  }
- if(isOwed&&!current&&principalField){
+ modal.addEventListener('click',event=>{
+   const button=event.target.closest('[data-term-step]');
+   if(!button||current)return;
+   const next=Math.max(1,Math.min(48,(Number(installments.value)||1)+Number(button.dataset.termStep)));
+   if(next>1&&frequency.value==='once')frequency.value='monthly';
+   installments.value=String(next);
+   installments.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  if(isOwed&&!current&&principalField){
   const refreshAutoQuote=()=>{
    updateSavelyDebtAutoQuote(modal);
    updateSchedulePreview();
@@ -8494,7 +8505,7 @@ function initSummaryCarousel(){
 }
 function renderDashboard(){const bal=totalBalance(),goal=data.goals[0];const month=todayISO().slice(0,7);const inc=data.transactions.filter(t=>(t.type==='deposit'||t.type==='interest')&&t.date.slice(0,7)===month).reduce((s,t)=>s+ +t.amount,0);const out=data.transactions.filter(t=>(t.type==='expense'||t.type==='withdrawal')&&t.date.slice(0,7)===month).reduce((s,t)=>s+ +t.amount,0);
 const financialItems=Array.isArray(data.savingsList)?data.savingsList:[];
-const financialSum=cat=>financialItems.filter(item=>(item.category||'Savings')===cat).reduce((sum,item)=>sum+Number(item.amount||0),0);
+const financialSum=cat=>financialItems.filter(item=>!item.isReceivable&&(item.category||'Savings')===cat).reduce((sum,item)=>sum+Number(item.amount||0),0);
 const savingsTotal=financialSum('Savings'),salaryTotal=financialSum('Salary'),debtTotal=getOutstandingOwedTotal();
 const categoryDelta=cat=>financialItems.filter(i=>(i.category||'Savings')===cat).reduce((sum,item)=>{const hist=Array.isArray(item.changeHistory)?item.changeHistory:[];if(!hist.length)return sum;const latest=hist.reduce((a,b)=>(Number(b.at)||0)>(Number(a.at)||0)?b:a,hist[0]);return sum+Number(latest.newAmount||0)-Number(latest.oldAmount||0);},0);
 const savingsDelta=categoryDelta('Savings'),salaryDelta=categoryDelta('Salary'),debtDelta=categoryDelta('Debt'),overallDelta=savingsDelta+salaryDelta-debtDelta;
@@ -9494,9 +9505,9 @@ function renderSavingsTrend(){
  }));
  const uniqueGoalGraphItems=goalGraphItems.filter(goalItem=>!savelyFindFinancialBankItem(goalItem.bankName));
  const archivedSavingsItems=(Array.isArray(data.deletedSavings)?data.deletedSavings:[]).filter(x=>x&&(x.category||'Savings')==='Savings');
- const allSavingsItems=[...realSavingsItems,...receivableSavingsItems,...uniqueGoalGraphItems,...archivedSavingsItems];
- // Money lent is still part of the user's savings/assets: include its receivable balance and collection history in the combined savings graph.
- // Include real Savings items, receivables, and bank allocations linked from Savings Goals.
+ const allSavingsItems=[...realSavingsItems,...uniqueGoalGraphItems,...archivedSavingsItems.filter(x=>!x.isReceivable)];
+ // Money lent has left the account: it returns to the total only when collected.
+ // Include real Savings items and bank allocations linked from Savings Goals.
  const items=allSavingsItems;
  panel.style.display=activeFinancialCategory==='Savings'?'block':'none';
  if(activeFinancialCategory!=='Savings')return;
@@ -10206,7 +10217,7 @@ function renderOverallTrend(){
   {key:'Debt',label:'Debt',color:'#e64b5b',sign:1}
  ];
  const allEvents=[];
- items.forEach((item,idx)=>{
+ items.filter(x=>!x.isReceivable).forEach((item,idx)=>{
   const cat=item.category||'Savings';
   const hist=Array.isArray(item.graphHistory)&&item.graphHistory.length?item.graphHistory:[{at:Date.parse(item.date)||Date.now(),amount:Number(item.amount)||0}];
   hist.forEach((p,j)=>allEvents.push({at:Number(p.at)||Date.now(),category:cat,id:item.id,amount:Math.max(0,Number(p.amount)||0),order:idx*100000+j}));
@@ -10227,7 +10238,7 @@ function renderOverallTrend(){
   series.Debt.push({at:ev.at,amount:totals.Debt});
  });
  // Make sure latest points reflect current balances, including entries without history.
- const sum=cat=>items.filter(x=>(x.category||'Savings')===cat).reduce((n,x)=>n+Number(x.amount||0),0);
+ const sum=cat=>items.filter(x=>!x.isReceivable&&(x.category||'Savings')===cat).reduce((n,x)=>n+Number(x.amount||0),0);
  const current={Savings:sum('Savings'),Salary:sum('Salary'),Debt:sum('Debt')};
  const now=Date.now();
  categories.forEach(c=>{
@@ -10497,7 +10508,7 @@ function renderSavingsList(){
  else if(financialSortMode==='banks-first')selected.sort((a,b)=>Number(isDigitalFinancialItem(a))-Number(isDigitalFinancialItem(b))||String(a.name).localeCompare(String(b.name)));
  else if(financialSortMode==='digital-first')selected.sort((a,b)=>Number(isDigitalFinancialItem(b))-Number(isDigitalFinancialItem(a))||String(a.name).localeCompare(String(b.name)));
  
- const sumCategory=cat=>items.filter(i=>(i.category||'Savings')===cat).reduce((s,i)=>s+Number(i.amount||0),0);
+ const sumCategory=cat=>items.filter(i=>!i.isReceivable&&(i.category||'Savings')===cat).reduce((s,i)=>s+Number(i.amount||0),0);
  const income=sumCategory('Salary'), savings=sumCategory('Savings'), debt=sumCategory('Debt');
  const overallTotal=savings+income-debt;
  const overallTotalEl=document.getElementById('financialOverallTotal');
