@@ -22634,15 +22634,31 @@ html body #debtFilterDots button[aria-current="true"]{width:24px!important;backg
 <script id="savely-debt-filter-dots-js">
 (function(){
  const grid=document.getElementById('debtCalendarGrid');if(!grid)return;
- const keys=['all','owed','lent'],names=['All','I owe','Owed to me'];let at=0;
- const box=document.createElement('div');box.id='debtFilterDots';box.setAttribute('role','group');box.setAttribute('aria-label','Choose calendar view');
- const go=i=>setDebtFilter(keys[(i+3)%3]);
- const dots=keys.map((k,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show '+names[i]);b.onclick=()=>go(i);box.appendChild(b);return b;});
- window.savelyDebtDots=k=>{at=Math.max(0,keys.indexOf(k));dots.forEach((b,i)=>b.setAttribute('aria-current',i===at));};
- let x=null;
- box.addEventListener('pointerdown',e=>{x=e.clientX;});
- window.addEventListener('pointerup',e=>{if(x===null)return;const dx=e.clientX-x;x=null;if(Math.abs(dx)>30)go(at+(dx<0?1:-1));});
- grid.after(box);window.savelyDebtDots('all');
+ const monthsFromNow=()=>{const n=new Date();return (debtCalendarCursor.getFullYear()-n.getFullYear())*12+debtCalendarCursor.getMonth()-n.getMonth();};
+ const posNow=()=>Math.max(0,monthsFromNow())%3;
+ const box=document.createElement('div');box.id='debtFilterDots';box.setAttribute('role','group');box.setAttribute('aria-label','Choose calendar month');
+ const dots=[0,1,2].map(i=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Calendar position '+(i+1));b.onclick=()=>{const d=i-posNow();if(d)changeDebtMonth(d);};box.appendChild(b);return b;});
+ const update=()=>{const p=posNow();dots.forEach((b,i)=>b.setAttribute('aria-current',i===p?'true':'false'));};
+ window.savelyDebtDots=()=>{};
+ const animate=dir=>{
+  if(!dir)return;const cls=dir>0?'scal-in-next':'scal-in-prev';
+  ['debtCalendarGrid','debtCalendarMonthLabel'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.classList.remove('scal-in-next','scal-in-prev');void el.offsetWidth;el.classList.add(cls);});
+ };
+ const origChange=changeDebtMonth;
+ window.changeDebtMonth=changeDebtMonth=function(delta){const before=+debtCalendarCursor;const r=origChange.apply(this,arguments);if(+debtCalendarCursor!==before)animate(delta);return r;};
+ const origRender=renderDebtCalendar;
+ window.renderDebtCalendar=renderDebtCalendar=function(){const r=origRender.apply(this,arguments);try{update();}catch(e){}return r;};
+ let down=null,swiped=false;
+ grid.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};swiped=false;});
+ const end=(e,cancel)=>{
+  if(!down||e.pointerId!==down.id)return;
+  const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;
+  if(!cancel&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;setTimeout(()=>{swiped=false;},350);changeDebtMonth(dx<0?1:-1);}
+ };
+ grid.addEventListener('pointerup',e=>end(e,false));
+ grid.addEventListener('pointercancel',e=>end(e,true));
+ grid.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();}},true);
+ grid.after(box);update();
 })();
 </script>
 </body>
@@ -25390,12 +25406,15 @@ html body #page-debt:not([data-dfilter="lent"]) .dcar-slide[data-tone="green"] .
   var yearGrid=document.getElementById('salaryCalendarYearGrid');
   var hide=(typeof salaryCalendarDisplayMode!=='undefined'&&salaryCalendarDisplayMode==='history')||(yearGrid&&!yearGrid.hidden);
   box.hidden=!!hide;if(hide)return;
-  var cur=idxOf(salaryCalendarCursor),n=new Date(),html='';
-  for(var i=0;i<WINDOW;i++){
-   var d=new Date(n.getFullYear(),n.getMonth()+i,1);
-   html+='<button type="button" class="scal-dot'+(i===cur?' active':'')+'" data-i="'+i+'" aria-label="Show '+d.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'"'+(i===cur?' aria-current="true"':'')+'></button>';
+  var pos=Math.max(0,idxOf(salaryCalendarCursor))%WINDOW;
+  if(box.children.length!==WINDOW){
+   var html='';for(var i=0;i<WINDOW;i++)html+='<button type="button" class="scal-dot" data-i="'+i+'" aria-label="Calendar position '+(i+1)+'"></button>';
+   box.innerHTML=html;
   }
-  box.innerHTML=html;
+  Array.prototype.forEach.call(box.children,function(btn,i){
+   var on=i===pos;btn.classList.toggle('active',on);
+   if(on)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');
+  });
  }
  function goTo(i,dir){
   var n=new Date();
@@ -25405,12 +25424,12 @@ html body #page-debt:not([data-dfilter="lent"]) .dcar-slide[data-tone="green"] .
   if(typeof refreshPhilippineHolidays==='function')refreshPhilippineHolidays([salaryCalendarCursor.getFullYear()]);
   animate(dir);
  }
- /* arrows, swipe and dots loop through this month and the next two; past months are never shown */
+ /* arrows and swipe keep moving through the months (past months are never shown); the 3 dots just loop 1-2-3 */
  var origChange=changeSalaryCalendarMonth;
  window.changeSalaryCalendarMonth=changeSalaryCalendarMonth=function(delta){
   delta=Number(delta)||0;
   var cur=idxOf(salaryCalendarCursor);
-  if(cur>=0&&cur<WINDOW&&delta){goTo(((cur+delta)%WINDOW+WINDOW)%WINDOW,delta);return;}
+  if(cur>=0&&delta){var to=cur+delta;if(to<0)return;goTo(to,delta);return;}
   origChange(delta);animate(delta);
  };
  var origRender=renderSalaryCalendar;
@@ -25421,8 +25440,9 @@ html body #page-debt:not([data-dfilter="lent"]) .dcar-slide[data-tone="green"] .
  };
  document.addEventListener('click',function(e){
   var d=e.target.closest&&e.target.closest('#salaryCalendarDots .scal-dot');if(!d)return;
-  var to=Number(d.dataset.i)||0,cur=idxOf(salaryCalendarCursor);if(to===cur)return;
-  goTo(to,to>cur?1:-1);
+  var cur=Math.max(0,idxOf(salaryCalendarCursor)),pos=cur%WINDOW,delta=(Number(d.dataset.i)||0)-pos;
+  if(!delta||cur+delta<0)return;
+  goTo(cur+delta,delta);
  });
  var down=null,grid=document.getElementById('salaryCalendarGrid');
  if(grid){
@@ -25650,4 +25670,24 @@ html body .savely-confirm-dialog p{font-size:19px;line-height:1.7;margin-bottom:
 html body .savely-confirm-actions{gap:16px}
 html body .savely-confirm-actions .btn{min-height:70px;font-size:19px;border-radius:18px}
 @media(max-width:600px){html body .savely-confirm-dialog{padding:36px 24px 28px!important}html body .savely-confirm-dialog h2{font-size:26px}html body .savely-confirm-dialog p{font-size:16px}html body .savely-confirm-actions .btn{min-height:58px;font-size:16px}}
+</style>
+
+<style id="savely-user-tweaks-v3">
+/* Debt calendar month slide animation + swipe */
+html body #page-debt .scal-in-next{animation:scalInNext .42s cubic-bezier(.22,.75,.25,1)}
+html body #page-debt .scal-in-prev{animation:scalInPrev .42s cubic-bezier(.22,.75,.25,1)}
+html body #page-debt #debtCalendarGrid{touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){html body #page-debt .scal-in-next,html body #page-debt .scal-in-prev{animation:none}}
+
+/* "I owe" records buttons: solid red */
+html body #page-debt[data-dfilter="owed"] .debt-record-view-switcher button.active{background:#d33f50!important;border-color:#d33f50!important;color:#fff!important;box-shadow:0 8px 20px rgba(211,63,80,.28)!important}
+html body #page-debt[data-dfilter="owed"] .debt-record-view-switcher button.active span{color:#fff!important}
+html body #page-debt[data-dfilter="owed"] .debt-record-view-switcher button.active small{background:rgba(255,255,255,.26)!important;color:#fff!important}
+html body #page-debt[data-dfilter="owed"] .debt-upcoming-filters button.active,
+html body #page-debt[data-dfilter="owed"] .debt-paid-filters button.active{background:#d33f50!important;border-color:#d33f50!important;color:#fff!important;box-shadow:0 4px 12px rgba(211,63,80,.25)!important}
+
+/* MariBank row: gradient from its logo colors (orange to blue) */
+html body tr[data-trend-bank="MariBank" i]{background-image:linear-gradient(90deg,rgba(255,122,24,.20) 0%,rgba(255,168,92,.08) 28%,rgba(255,255,255,0) 55%,rgba(36,126,214,.12) 100%)}
+html body tr[data-trend-bank="MariBank" i] td{background:transparent!important}
+html body tr[data-trend-bank="MariBank" i]:hover{background-image:linear-gradient(90deg,rgba(255,122,24,.28) 0%,rgba(255,168,92,.12) 28%,rgba(255,255,255,0) 55%,rgba(36,126,214,.18) 100%)}
 </style>
