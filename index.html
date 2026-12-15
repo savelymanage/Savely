@@ -25945,6 +25945,19 @@ html body .dug-body>*{margin:0!important}
   if(ap){if(h<1||h>12)return null;if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;}else if(h>23)return null;
   return pad(h)+':'+pad(mi);
  }
+ function time12(v){
+  const m=toMin(v);if(m===null)return '';
+  const h=Math.floor(m/60);return (h%12||12)+':'+pad(m%60)+' '+(h<12?'AM':'PM');
+ }
+ /* Accepts 9, 930, 1800, 9:30, 6pm. A time out without AM/PM that is not after time in is read as PM. */
+ function typedTime(v,col,r){
+  v=String(v).trim().replace(/\./g,'');
+  const hasAp=/[ap]m?$/i.test(v);
+  v=v.replace(/^(\d{1,2})(\d{2})(?=\s*(?:[ap]m?)?$)/i,'$1:$2').replace(/^(\d{1,2})$/,'$1:00');
+  let t=parseTime(v);
+  if(t!==null&&!hasAp&&col==='out'){const a=toMin(r.in),b=toMin(t);if(a!==null&&b<=a&&b<720&&b+720>a)t=pad(Math.floor(b/60)+12)+':'+pad(b%60);}
+  return t;
+ }
  function parseDur(v){
   v=String(v==null?'':v).trim();if(!v)return null;
   let m=v.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
@@ -25964,7 +25977,7 @@ html body .dug-body>*{margin:0!important}
    for(let m=0;m<12;m++)getSalaryPaydayEntries(sched,y,m).forEach(en=>{if(!salaryCutoffRemoved(en.date))out.push({...en,year:y,monthly});});
   }
   out.sort((a,b)=>a.date.localeCompare(b.date)||a.index-b.index);
-  out.forEach((c,i)=>{c.start=i?addDays(out[i-1].date,1):addDays(c.date,-14);c.label=(c.index===0?'1st':'2nd')+' cutoff · '+fmtDate(c.date);c.selectable=c.year>=y0;});
+  out.forEach((c,i)=>{c.start=i?addDays(out[i-1].date,1):addDays(c.date,-14);c.label=(c.index===0?'1st':'2nd')+' cutoff · '+fmtDate(c.date);c.selectable=c.date>=isoOf(new Date()).slice(0,7)+'-01';});
   return out;
  }
  function defaultCutoff(){
@@ -26021,8 +26034,8 @@ html body .dug-body>*{margin:0!important}
    html+='<div class="swh-row swh-day'+(weekend?' is-weekend':'')+(hol?' is-holiday':'')+'" data-iso="'+iso+'">'+
     '<span class="swh-dayname">'+DOW[dow]+(hol?'<em>Holiday</em>':'')+'</span>'+
     '<span class="swh-date">'+MON[d.getMonth()]+' '+d.getDate()+'</span>'+
-    '<input type="time" data-f="in" aria-label="Time in '+iso+'" value="'+(r.in||'')+'">'+
-    '<input type="time" data-f="out" aria-label="Time out '+iso+'" value="'+(r.out||'')+'">'+
+    '<input type="text" data-f="in" autocomplete="off" placeholder="--:-- --" aria-label="Time in '+iso+'" value="'+time12(r.in)+'">'+
+    '<input type="text" data-f="out" autocomplete="off" placeholder="--:-- --" aria-label="Time out '+iso+'" value="'+time12(r.out)+'">'+
     '<input type="number" min="0" step="5" inputmode="numeric" data-f="brk" placeholder="0" aria-label="Break minutes '+iso+'" value="'+(r.brk||'')+'">'+
     '<input type="text" class="swh-hrs'+(hasManual(r)?' is-manual':'')+'" data-f="hrs" inputmode="text" autocomplete="off" placeholder="—" aria-label="Hours '+iso+'" value="'+(hasManual(r)?durFmt(r.hrs):'')+'"></div>';
   });
@@ -26037,7 +26050,6 @@ html body .dug-body>*{margin:0!important}
     '<label class="swh-field"><span>Rate per hour (₱)</span><input type="number" id="swhRate" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 120.00" value="'+esc(st.rate)+'"></label>'+
     '<button type="button" class="swh-eye'+(st.weekends?' is-on':'')+'" data-swh="eye" aria-pressed="'+st.weekends+'" title="'+(st.weekends?'Hide Saturdays and Sundays':'Show Saturdays and Sundays (optional work days)')+'">'+(st.weekends?eyeOn:eyeOff)+'<span>Weekends</span></button>'+
    '</div>'+
-   '<div class="swh-pastebar"><span>Tip: copy rows from Google Sheets or Excel, click a cell, then press <kbd>Ctrl</kbd>+<kbd>V</kbd>. Rows like “Tuesday · 3 · 5h 3m 17s” are matched to the right date.</span><button type="button" class="btn btn-light" data-swh="paste">Paste from clipboard</button></div>'+
    '<div class="swh-sheet"><div class="swh-row swh-headrow"><span>Day</span><span>Date</span><span>Time in</span><span>Time out</span><span>Break (min)</span><span>Hours</span></div>'+html+
    '<div class="swh-row swh-overall"><span>Overall total</span><span id="swhDays">0</span><span class="swh-fill"></span><span id="swhTotal">0h 00m</span></div></div>'+
    '<div class="swh-pay"><div><span>Total hours</span><strong id="swhPayHours">0h 00m</strong></div><div><span>Rate</span><strong id="swhPayRate">—</strong></div><div class="swh-pay-gross"><span>Gross pay for this cutoff</span><strong id="swhPayGross">₱0.00</strong></div></div>'+
@@ -26158,7 +26170,8 @@ html body .dug-body>*{margin:0!important}
    if(el.dataset.f==='hrs'){
     if(!el.value.trim())delete r.hrs;else{const sec=parseDur(el.value);if(sec!==null)r.hrs=sec;}
    }else{
-    r[el.dataset.f]=el.value;
+    const f=el.dataset.f;
+    r[f]=(f==='in'||f==='out')?(typedTime(el.value,f,r)||''):el.value;
     if(hasManual(r)){delete r.hrs;row.querySelector('[data-f=hrs]').value='';}
    }
    recalc();
@@ -26171,6 +26184,9 @@ html body .dug-body>*{margin:0!important}
     if(el.id==='swhStart')st.start=v;else st.end=v;
     if(st.start>st.end){if(el.id==='swhStart')st.end=st.start;else st.start=st.end;}
     render();
+   }else if(el.dataset&&(el.dataset.f==='in'||el.dataset.f==='out')){
+    const r=st.rows[el.closest('.swh-day').dataset.iso]||{},v=r[el.dataset.f];
+    if(v)el.value=time12(v);else if(el.value.trim()){el.value='';toast('Time should look like 9:00 AM, 6pm or 1800');}
    }else if(el.dataset&&el.dataset.f==='hrs'){
     const row=el.closest('.swh-day'),r=st.rows[row.dataset.iso];
     if(hasManual(r))el.value=durFmt(r.hrs);else if(el.value.trim()){el.value='';toast('Hours should look like 5h 30m, 5:30 or 5.5');}
@@ -26203,6 +26219,7 @@ html body .dug-body>*{margin:0!important}
 })();
 </script>
 <style id="savely-work-hours-css-v2">
+html body .swh-week+.swh-day,html body .swh-week+.swh-overall{margin-top:28px}
 html body .swh-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:20px 0 14px}
 html body .swh-field{display:grid;gap:6px;flex:1 1 190px;min-width:150px}
 html body .swh-field span{font-size:12px;font-weight:700;color:var(--muted)}
