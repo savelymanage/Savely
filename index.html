@@ -5821,7 +5821,6 @@ function openSavingsTransfer(sourceId){
   review.innerHTML=`<div class="modal savely-transfer-review-dialog" role="dialog" aria-modal="true" aria-labelledby="savelyTransferReviewTitle">
    <div class="panel-head" style="align-items:flex-start">
     <div><div class="savely-transfer-step-label">TRANSFER · FINAL REVIEW</div><h2 id="savelyTransferReviewTitle">Review your transfer</h2><p class="panel-sub">Check the details before moving your money.</p></div>
-    <button type="button" class="btn btn-light" id="savelyTransferReviewClose" aria-label="Close review">✕ Close</button>
    </div>
    <div class="savely-transfer-review-route">
     <div class="savely-transfer-review-account">
@@ -5849,7 +5848,7 @@ function openSavingsTransfer(sourceId){
     <button type="button" class="btn btn-secondary" id="savelyTransferBackButton">Back</button>
     <button type="button" class="btn btn-primary" id="savelyTransferConfirmButton">Confirm transfer</button>
    </div>
-  </div>`;
+  </div><button type="button" class="savely-modal-x" id="savelyTransferReviewClose" aria-label="Close review" title="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   review.addEventListener('click',event=>{if(event.target===review)review.remove();});
   document.body.appendChild(review);
   review.querySelector('#savelyTransferReviewClose').addEventListener('click',()=>review.remove());
@@ -17755,6 +17754,10 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
       <span class="savely-mobile-fab-label">Calculator</span>
       <span class="savely-mobile-fab-icon savely-mobile-fab-secondary" aria-hidden="true">▤</span>
     </button>
+    <button type="button" class="savely-mobile-fab-item" id="savelyMobileWorkHoursAction" hidden>
+      <span class="savely-mobile-fab-label">Work hours</span>
+      <span class="savely-mobile-fab-icon savely-mobile-fab-secondary" aria-hidden="true">⏱</span>
+    </button>
     <button type="button" class="savely-mobile-fab-item" id="savelyMobileInterestAction" hidden>
       <span class="savely-mobile-fab-label">Interest Calculator</span>
       <span class="savely-mobile-fab-icon savely-mobile-fab-utility" aria-hidden="true">％</span>
@@ -17900,6 +17903,8 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     addButton.hidden=!action;
     // Interest Calculator is a Savings-only quick action, not a permanent sidebar item.
     if(interestButton)interestButton.hidden=page!=='page-financial-list';
+    const workHoursButton=document.getElementById('savelyMobileWorkHoursAction');
+    if(workHoursButton)workHoursButton.hidden=page!=='page-salary';
     if(action){
       addLabel.textContent=action.label;
       addIcon.textContent=action.icon;
@@ -17953,6 +17958,10 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     }else{
       document.getElementById('savelyCalculatorFab')?.click();
     }
+  });
+  document.getElementById('savelyMobileWorkHoursAction')?.addEventListener('click',()=>{
+    close();
+    if(typeof window.openWorkHours==='function')window.openWorkHours();
   });
   if(interestButton)interestButton.addEventListener('click',()=>{
     close();
@@ -18191,7 +18200,6 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
    review.innerHTML=`<div class="modal savely-transfer-review-dialog" role="dialog" aria-modal="true" aria-labelledby="salaryTransferReviewTitle">
    <div class="panel-head" style="align-items:flex-start">
     <div><div class="savely-transfer-step-label">TRANSFER · FINAL REVIEW</div><h2 id="salaryTransferReviewTitle">Review your transfer</h2><p class="panel-sub">Check the details before moving your money.</p></div>
-    <button type="button" class="btn btn-light" id="salaryTransferReviewClose" aria-label="Close review">✕ Close</button>
    </div>
    <div class="savely-transfer-review-route">
     <div class="savely-transfer-review-account">
@@ -18216,7 +18224,7 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     <button type="button" class="btn btn-secondary" id="salaryTransferBackButton">Back</button>
     <button type="button" class="btn btn-primary" id="salaryTransferConfirmButton">Confirm transfer</button>
    </div>
-  </div>`;
+  </div><button type="button" class="savely-modal-x" id="salaryTransferReviewClose" aria-label="Close review" title="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
    review.addEventListener('click',event=>{if(event.target===review)review.remove();});
    document.body.appendChild(review);
    review.querySelector('#salaryTransferReviewClose').addEventListener('click',()=>review.remove());
@@ -25690,4 +25698,359 @@ html body #page-debt[data-dfilter="owed"] .debt-paid-filters button.active{backg
 html body tr[data-trend-bank="MariBank" i]{background-image:linear-gradient(90deg,rgba(255,122,24,.20) 0%,rgba(255,168,92,.08) 28%,rgba(255,255,255,0) 55%,rgba(36,126,214,.12) 100%)}
 html body tr[data-trend-bank="MariBank" i] td{background:transparent!important}
 html body tr[data-trend-bank="MariBank" i]:hover{background-image:linear-gradient(90deg,rgba(255,122,24,.28) 0%,rgba(255,168,92,.12) 28%,rgba(255,255,255,0) 55%,rgba(36,126,214,.18) 100%)}
+</style>
+<script id="savely-debt-history-grouped-v1">
+(function(){
+ const xIcon='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ function groupsFor(direction){
+  const map=new Map();
+  (data.debtRecords||[]).filter(r=>r.direction===direction).forEach(r=>{const k=debtReceivableGroupKey(r);if(!map.has(k))map.set(k,[]);map.get(k).push(r);});
+  const seen={};
+  return [...map.entries()].map(([key,items])=>{
+   items.sort((a,b)=>(Number(a.installmentNumber)||0)-(Number(b.installmentNumber)||0)||String(a.dueDate).localeCompare(String(b.dueDate)));
+   const base=String(items[0].title||'Debt record');const n=seen[base]||0;seen[base]=n+1;
+   const total=items.reduce((t,r)=>t+(Number(r.amount)||0),0);
+   const remaining=items.reduce((t,r)=>t+debtRemaining(r),0);
+   const paidCount=items.filter(r=>debtRemaining(r)<=0.005).length;
+   return {key,items,label:n?base+' '+n:base,counterparty:items[0].counterparty||'',total,remaining,paid:Math.max(0,total-remaining),paidCount};
+  });
+ }
+ window.viewDebtHistory=function(id){
+  const rec=(data.debtRecords||[]).find(x=>String(x.id)===String(id));if(!rec)return;
+  closeDebtHistory();
+  const dir=rec.direction,selKey=debtReceivableGroupKey(rec),owed=dir==='owed';
+  const modal=document.createElement('div');modal.id='savelyDebtHistoryModal';modal.className='modal-backdrop';
+  modal.style.cssText='display:flex;z-index:30000;align-items:center;justify-content:center;padding:18px';
+  modal.innerHTML='<div class="modal sdh-dialog '+(owed?'is-owed':'is-lent')+'" role="dialog" aria-modal="true" aria-labelledby="sdhTitle"><div id="sdhBody"></div></div><button type="button" class="savely-modal-x" aria-label="Close history" title="Close" onclick="closeDebtHistory()">'+xIcon+'</button>';
+  const body=modal.querySelector('#sdhBody');
+  const showList=()=>{
+   const groups=groupsFor(dir);
+   body.innerHTML='<div class="sdh-head"><h2 id="sdhTitle">'+(owed?'Debt history':'Collection history')+'</h2><div class="panel-sub">Select a '+(owed?'debt':'collection')+' to see its monthly payments.</div></div>'+
+    '<div class="sdh-list">'+(groups.length?groups.map(g=>{
+     const pct=g.total>0?Math.min(100,Math.round(g.paid/g.total*100)):0;
+     return '<button type="button" class="sdh-group'+(g.key===selKey?' is-selected':'')+'" data-sdh-group="'+esc(g.key)+'">'+
+      '<span class="sdh-g-main"><strong>'+esc(g.label)+'</strong><small>'+esc(g.counterparty?g.counterparty+' · ':'')+g.paidCount+' of '+g.items.length+' paid</small><i class="sdh-bar"><b style="width:'+pct+'%"></b></i></span>'+
+      '<span class="sdh-g-amt"><strong>'+peso(g.remaining)+'</strong><small>Remaining of '+peso(g.total)+'</small></span><span class="sdh-chev" aria-hidden="true">›</span></button>';
+    }).join(''):'<div class="debt-empty">No records yet.</div>')+'</div>';
+   const sel=body.querySelector('.is-selected');if(sel)sel.scrollIntoView({block:'nearest'});
+  };
+  const showDetail=key=>{
+   const g=groupsFor(dir).find(x=>x.key===key);if(!g){showList();return;}
+   const today=debtLocalISO(new Date());
+   body.innerHTML='<button type="button" class="btn btn-light sdh-back">‹ All '+(owed?'debts':'collections')+'</button>'+
+    '<div class="sdh-head"><h2 id="sdhTitle">'+esc(g.label)+'</h2><div class="panel-sub">'+esc(g.counterparty||'')+'</div></div>'+
+    '<div class="sdh-summary"><div><span>Total</span><strong>'+peso(g.total)+'</strong></div><div><span>'+(owed?'Paid':'Collected')+'</span><strong>'+peso(g.paid)+'</strong></div><div><span>Remaining</span><strong>'+peso(g.remaining)+'</strong></div></div>'+
+    '<div class="sdh-months">'+g.items.map(it=>{
+     const rem=debtRemaining(it),paid=rem<=0.005,partial=!paid&&debtPaidAmount(it)>0.005,over=!paid&&String(it.dueDate)<today;
+     const st=paid?'paid':over?'overdue':'upcoming';
+     const month=it.dueDate?new Date(it.dueDate+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}):'—';
+     const pill=paid?(owed?'Paid':'Collected')+' · '+fmtDate(debtPaidDate(it)):partial?'Partial · '+peso(debtPaidAmount(it))+' paid':over?'Overdue':'Upcoming';
+     return '<div class="sdh-row is-'+st+'"><div><strong>'+month+'</strong><small>'+(it.totalInstallments>1?'Installment '+it.installmentNumber+'/'+it.totalInstallments+' · ':'')+'Due '+fmtDate(it.dueDate)+'</small></div><div class="sdh-row-amt">'+peso(it.amount)+'</div><span class="sdh-pill">'+pill+'</span></div>';
+    }).join('')+'</div>';
+  };
+  modal.addEventListener('click',e=>{
+   if(e.target===modal){closeDebtHistory();return;}
+   const g=e.target.closest('[data-sdh-group]');if(g){showDetail(g.dataset.sdhGroup);return;}
+   if(e.target.closest('.sdh-back'))showList();
+  });
+  modal._esc=e=>{if(e.key==='Escape'){document.removeEventListener('keydown',modal._esc);closeDebtHistory();}};
+  document.addEventListener('keydown',modal._esc);
+  document.body.appendChild(modal);showList();
+ };
+})();
+</script>
+
+<style id="savely-user-tweaks-v4">
+/* Transfer review popup: bigger */
+html body .savely-transfer-review-dialog{width:min(860px,calc(100vw - 40px))!important;max-height:92vh!important;padding:40px 46px 36px!important;border-radius:28px!important}
+html body .savely-transfer-review-dialog h2{font-size:28px}
+html body .savely-transfer-review-account{padding:24px!important}
+html body .savely-transfer-review-bank strong{font-size:18px}
+html body .savely-transfer-review-amount{padding:20px 24px!important;font-size:17px}
+html body .savely-transfer-review-amount strong{font-size:26px}
+html body .savely-transfer-review-after strong{font-size:20px}
+html body .savely-transfer-review-actions .btn{min-height:58px;font-size:16px;padding-left:36px;padding-right:36px}
+
+/* Debt history: grouped list, then monthly detail */
+html body .sdh-dialog{width:min(980px,calc(100vw - 40px))!important;max-width:980px!important;max-height:90vh;overflow:auto;padding:40px 44px!important;border-radius:28px!important;min-height:min(520px,80vh)}
+html body .sdh-head h2{font-size:28px;margin:0 0 4px}
+html body .sdh-list{display:grid;gap:12px;margin-top:22px}
+html body .sdh-group{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:20px 24px;border:1px solid var(--line,#e2e8f0);border-radius:18px;background:var(--panel,#fff);color:inherit;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+html body .sdh-group:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(17,35,57,.08);border-color:#9fd3bf}
+html body .sdh-dialog.is-owed .sdh-group:hover{border-color:#f0a9b2}
+html body .sdh-group.is-selected{border-color:#128765;box-shadow:inset 0 0 0 1px #128765}
+html body .sdh-dialog.is-owed .sdh-group.is-selected{border-color:#d33f50;box-shadow:inset 0 0 0 1px #d33f50}
+html body .sdh-g-main{flex:1;min-width:0;display:grid;gap:5px}
+html body .sdh-g-main strong{font-size:17px}
+html body .sdh-g-main small,html body .sdh-g-amt small{font-size:12px;color:var(--muted)}
+html body .sdh-bar{display:block;height:7px;border-radius:99px;background:#e8eef0;overflow:hidden;margin-top:4px}
+html body .sdh-bar b{display:block;height:100%;border-radius:99px;background:#128765}
+html body .sdh-dialog.is-owed .sdh-bar b{background:#d33f50}
+html body .sdh-g-amt{text-align:right;display:grid;gap:4px}
+html body .sdh-g-amt strong{font-size:19px}
+html body .sdh-dialog.is-owed .sdh-g-amt strong{color:#c0303f}
+html body .sdh-chev{font-size:28px;color:var(--muted);line-height:1}
+html body .sdh-back{margin-bottom:16px}
+html body .sdh-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+html body .sdh-summary div{padding:16px 18px;border:1px solid var(--line,#e2e8f0);border-radius:16px;background:var(--panel-soft,#f6f9f8);display:grid;gap:5px}
+html body .sdh-summary span{font-size:12px;color:var(--muted)}
+html body .sdh-summary strong{font-size:20px}
+html body .sdh-months{display:grid;gap:10px}
+html body .sdh-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(150px,auto);align-items:center;gap:18px;padding:16px 20px;border:1px solid var(--line,#e2e8f0);border-radius:16px}
+html body .sdh-row strong{display:block;font-size:15px}
+html body .sdh-row small{font-size:12px;color:var(--muted)}
+html body .sdh-row-amt{font-weight:800;font-size:16px}
+html body .sdh-pill{justify-self:end;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;background:#eef2f4;color:#52606d}
+html body .sdh-row.is-paid .sdh-pill{background:#e0f3ec;color:#0e7556}
+html body .sdh-row.is-overdue .sdh-pill{background:#fde4e7;color:#c0303f}
+html body .sdh-row.is-upcoming .sdh-pill{background:#e7efff;color:#2c5fd0}
+@media(max-width:640px){html body .sdh-dialog{padding:26px 18px!important;margin-top:44px}html body .sdh-summary{grid-template-columns:1fr}html body .sdh-row{grid-template-columns:1fr auto}html body .sdh-pill{grid-column:1/-1;justify-self:start}}
+</style>
+
+<style id="savely-bank-row-gradients-v1">
+/* Savings item rows: soft gradient taken from each bank logo */
+html body tr[data-financial-item-id] td{background:transparent}
+html body tr[data-financial-item-id][data-trend-bank*="eastwest" i],html body tr[data-financial-item-id][data-trend-bank*="east west" i]{background-image:linear-gradient(90deg,rgba(124,48,150,0.18) 0%,rgba(124,48,150,0.09) 28%,rgba(255,255,255,0) 55%,rgba(196,216,64,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="eastwest" i]:hover,html body tr[data-financial-item-id][data-trend-bank*="east west" i]:hover{background-image:linear-gradient(90deg,rgba(124,48,150,0.27) 0%,rgba(124,48,150,0.14) 28%,rgba(255,255,255,0) 55%,rgba(196,216,64,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="bpi" i]{background-image:linear-gradient(90deg,rgba(208,32,48,0.18) 0%,rgba(208,32,48,0.09) 28%,rgba(255,255,255,0) 55%,rgba(236,110,120,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="bpi" i]:hover{background-image:linear-gradient(90deg,rgba(208,32,48,0.27) 0%,rgba(208,32,48,0.14) 28%,rgba(255,255,255,0) 55%,rgba(236,110,120,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="landbank" i],html body tr[data-financial-item-id][data-trend-bank*="land bank" i]{background-image:linear-gradient(90deg,rgba(34,150,70,0.18) 0%,rgba(34,150,70,0.09) 28%,rgba(255,255,255,0) 55%,rgba(150,205,64,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="landbank" i]:hover,html body tr[data-financial-item-id][data-trend-bank*="land bank" i]:hover{background-image:linear-gradient(90deg,rgba(34,150,70,0.27) 0%,rgba(34,150,70,0.14) 28%,rgba(255,255,255,0) 55%,rgba(150,205,64,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="maya" i]{background-image:linear-gradient(90deg,rgba(30,30,30,0.18) 0%,rgba(30,30,30,0.09) 28%,rgba(255,255,255,0) 55%,rgba(0,200,134,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="maya" i]:hover{background-image:linear-gradient(90deg,rgba(30,30,30,0.27) 0%,rgba(30,30,30,0.14) 28%,rgba(255,255,255,0) 55%,rgba(0,200,134,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="bdo" i]{background-image:linear-gradient(90deg,rgba(10,88,170,0.18) 0%,rgba(10,88,170,0.09) 28%,rgba(255,255,255,0) 55%,rgba(255,190,40,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="bdo" i]:hover{background-image:linear-gradient(90deg,rgba(10,88,170,0.27) 0%,rgba(10,88,170,0.14) 28%,rgba(255,255,255,0) 55%,rgba(255,190,40,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="metrobank" i],html body tr[data-financial-item-id][data-trend-bank*="metro bank" i]{background-image:linear-gradient(90deg,rgba(52,122,204,0.18) 0%,rgba(52,122,204,0.09) 28%,rgba(255,255,255,0) 55%,rgba(124,64,172,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="metrobank" i]:hover,html body tr[data-financial-item-id][data-trend-bank*="metro bank" i]:hover{background-image:linear-gradient(90deg,rgba(52,122,204,0.27) 0%,rgba(52,122,204,0.14) 28%,rgba(255,255,255,0) 55%,rgba(124,64,172,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="unionbank" i],html body tr[data-financial-item-id][data-trend-bank*="union bank" i]{background-image:linear-gradient(90deg,rgba(255,118,20,0.18) 0%,rgba(255,118,20,0.09) 28%,rgba(255,255,255,0) 55%,rgba(255,170,60,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="unionbank" i]:hover,html body tr[data-financial-item-id][data-trend-bank*="union bank" i]:hover{background-image:linear-gradient(90deg,rgba(255,118,20,0.27) 0%,rgba(255,118,20,0.14) 28%,rgba(255,255,255,0) 55%,rgba(255,170,60,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="rcbc" i]{background-image:linear-gradient(90deg,rgba(60,132,228,0.18) 0%,rgba(60,132,228,0.09) 28%,rgba(255,255,255,0) 55%,rgba(110,170,240,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="rcbc" i]:hover{background-image:linear-gradient(90deg,rgba(60,132,228,0.27) 0%,rgba(60,132,228,0.14) 28%,rgba(255,255,255,0) 55%,rgba(110,170,240,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="pnb" i],html body tr[data-financial-item-id][data-trend-bank*="philippine national" i]{background-image:linear-gradient(90deg,rgba(22,62,150,0.18) 0%,rgba(22,62,150,0.09) 28%,rgba(255,255,255,0) 55%,rgba(204,34,48,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="pnb" i]:hover,html body tr[data-financial-item-id][data-trend-bank*="philippine national" i]:hover{background-image:linear-gradient(90deg,rgba(22,62,150,0.27) 0%,rgba(22,62,150,0.14) 28%,rgba(255,255,255,0) 55%,rgba(204,34,48,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="security bank" i],html body tr[data-financial-item-id][data-trend-bank*="securitybank" i]{background-image:linear-gradient(90deg,rgba(36,56,92,0.18) 0%,rgba(36,56,92,0.09) 28%,rgba(255,255,255,0) 55%,rgba(88,190,230,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="security bank" i]:hover,html body tr[data-financial-item-id][data-trend-bank*="securitybank" i]:hover{background-image:linear-gradient(90deg,rgba(36,56,92,0.27) 0%,rgba(36,56,92,0.14) 28%,rgba(255,255,255,0) 55%,rgba(88,190,230,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="china bank" i],html body tr[data-financial-item-id][data-trend-bank*="chinabank" i]{background-image:linear-gradient(90deg,rgba(214,22,0,0.18) 0%,rgba(214,22,0,0.09) 28%,rgba(255,255,255,0) 55%,rgba(110,10,0,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="china bank" i]:hover,html body tr[data-financial-item-id][data-trend-bank*="chinabank" i]:hover{background-image:linear-gradient(90deg,rgba(214,22,0,0.27) 0%,rgba(214,22,0,0.14) 28%,rgba(255,255,255,0) 55%,rgba(110,10,0,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="gcash" i]{background-image:linear-gradient(90deg,rgba(0,112,240,0.18) 0%,rgba(0,112,240,0.09) 28%,rgba(255,255,255,0) 55%,rgba(90,170,255,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="gcash" i]:hover{background-image:linear-gradient(90deg,rgba(0,112,240,0.27) 0%,rgba(0,112,240,0.14) 28%,rgba(255,255,255,0) 55%,rgba(90,170,255,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="paper bill" i]{background-image:linear-gradient(90deg,rgba(150,130,204,0.18) 0%,rgba(150,130,204,0.09) 28%,rgba(255,255,255,0) 55%,rgba(236,172,190,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="paper bill" i]:hover{background-image:linear-gradient(90deg,rgba(150,130,204,0.27) 0%,rgba(150,130,204,0.14) 28%,rgba(255,255,255,0) 55%,rgba(236,172,190,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="money lent" i]{background-image:linear-gradient(90deg,rgba(110,122,142,0.18) 0%,rgba(110,122,142,0.09) 28%,rgba(255,255,255,0) 55%,rgba(170,180,196,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="money lent" i]:hover{background-image:linear-gradient(90deg,rgba(110,122,142,0.27) 0%,rgba(110,122,142,0.14) 28%,rgba(255,255,255,0) 55%,rgba(170,180,196,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="cimb" i]{background-image:linear-gradient(90deg,rgba(170,20,50,0.18) 0%,rgba(170,20,50,0.09) 28%,rgba(255,255,255,0) 55%,rgba(230,90,110,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="cimb" i]:hover{background-image:linear-gradient(90deg,rgba(170,20,50,0.27) 0%,rgba(170,20,50,0.14) 28%,rgba(255,255,255,0) 55%,rgba(230,90,110,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="tonik" i]{background-image:linear-gradient(90deg,rgba(110,50,200,0.18) 0%,rgba(110,50,200,0.09) 28%,rgba(255,255,255,0) 55%,rgba(170,120,240,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="tonik" i]:hover{background-image:linear-gradient(90deg,rgba(110,50,200,0.27) 0%,rgba(110,50,200,0.14) 28%,rgba(255,255,255,0) 55%,rgba(170,120,240,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="gotyme" i]{background-image:linear-gradient(90deg,rgba(0,190,220,0.18) 0%,rgba(0,190,220,0.09) 28%,rgba(255,255,255,0) 55%,rgba(40,40,50,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="gotyme" i]:hover{background-image:linear-gradient(90deg,rgba(0,190,220,0.27) 0%,rgba(0,190,220,0.14) 28%,rgba(255,255,255,0) 55%,rgba(40,40,50,0.19) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="seabank" i]{background-image:linear-gradient(90deg,rgba(255,110,20,0.18) 0%,rgba(255,110,20,0.09) 28%,rgba(255,255,255,0) 55%,rgba(255,170,70,0.12) 100%)}
+html body tr[data-financial-item-id][data-trend-bank*="seabank" i]:hover{background-image:linear-gradient(90deg,rgba(255,110,20,0.27) 0%,rgba(255,110,20,0.14) 28%,rgba(255,255,255,0) 55%,rgba(255,170,70,0.19) 100%)}
+</style>
+<script id="savely-work-hours-v1">
+(function(){
+ const pad=n=>String(n).padStart(2,'0');
+ const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ const parse=s=>new Date(s+'T12:00:00');
+ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return isoOf(d);};
+ const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const dur=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+'h '+pad(m%60)+'m';};
+ const toMin=t=>{if(!/^\d{1,2}:\d{2}/.test(t||''))return null;const p=t.split(':');return Number(p[0])*60+Number(p[1]);};
+ const eyeOn='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const eyeOff='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.4 18.4 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/></svg>';
+ const xIcon='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ let st=null,list=[],modal=null;
+
+ function buildCutoffs(){
+  const y0=new Date().getFullYear(),out=[];
+  for(let y=y0-1;y<=y0+1;y++){
+   const cfg=salarySettingsForYear(y),monthly=Math.max(0,Number(cfg&&cfg.monthlySalary)||0),sched=String((cfg&&cfg.salaryPayDay)||'custom');
+   if(!(monthly>0)||!(cfg&&cfg.salaryUpdatedAt)||sched==='custom')continue;
+   for(let m=0;m<12;m++)getSalaryPaydayEntries(sched,y,m).forEach(en=>{if(!salaryCutoffRemoved(en.date))out.push({...en,year:y,monthly});});
+  }
+  out.sort((a,b)=>a.date.localeCompare(b.date)||a.index-b.index);
+  out.forEach((c,i)=>{c.start=i?addDays(out[i-1].date,1):addDays(c.date,-14);c.label=(c.index===0?'1st':'2nd')+' cutoff · '+fmtDate(c.date);c.selectable=c.year>=y0;});
+  return out;
+ }
+ function defaultCutoff(){
+  const today=isoOf(new Date()),sel=list.filter(c=>c.selectable);
+  return sel.find(c=>c.start<=today&&today<=c.date)||sel.find(c=>c.date>=today)||sel[sel.length-1]||list[list.length-1];
+ }
+ function lastRate(){
+  const all=Object.values(data.salaryWorkHours||{}).filter(x=>Number(x.rate)>0).sort((a,b)=>String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  return all[0]?String(all[0].rate):'';
+ }
+ function initState(c){
+  const saved=(data.salaryWorkHours||{})[c.date];
+  st=saved?{cut:c,start:saved.start||c.start,end:saved.end||c.date,rate:saved.rate?String(saved.rate):'',rows:JSON.parse(JSON.stringify(saved.rows||{})),weekends:!!saved.weekends}
+        :{cut:c,start:c.start,end:c.date,rate:lastRate(),rows:{},weekends:false};
+ }
+ function rowMinutes(r){
+  if(!r)return 0;const a=toMin(r.in),b=toMin(r.out);if(a===null||b===null)return 0;
+  let d=b-a;if(d<0)d+=1440;
+  return Math.max(0,d-Math.max(0,Number(r.brk)||0));
+ }
+ function weekKey(iso){const d=parse(iso),dow=(d.getDay()+6)%7;return addDays(iso,-dow);}
+ function days(){
+  const out=[];let cur=st.start;const end=st.end;let guard=0;
+  while(cur<=end&&guard++<62){out.push(cur);cur=addDays(cur,1);}
+  return out;
+ }
+ function render(){
+  const body=modal.querySelector('#swhBody');
+  if(!list.some(c=>c.selectable)){
+   body.innerHTML='<div class="sdh-head"><h2 id="swhTitle">Work hours calculator</h2></div><div class="swh-empty">Add your salary details and pay schedule first so Savely knows your cutoff dates.<br><button type="button" class="btn btn-primary" id="swhOpenSalary" style="margin-top:16px">Open Salary details</button></div>';
+   body.querySelector('#swhOpenSalary').onclick=()=>{close();document.getElementById('salaryDetailsOpenButton')?.click();};
+   return;
+  }
+  const holidays={};
+  const holiday=iso=>{const y=Number(iso.slice(0,4));if(!holidays[y])holidays[y]=getPhilippineHolidays(y);return holidays[y].has(iso);};
+  const dl=days();
+  let html='',wk='',wkNum=0,openWeek=false;
+  const closeWeek=()=>{if(openWeek)html+='<div class="swh-row swh-week"><span>Total</span><span>Week '+wkNum+'</span><span class="swh-fill"></span><span data-wk="'+wk+'">0h 00m</span></div>';};
+  dl.forEach(iso=>{
+   const d=parse(iso),dow=d.getDay(),weekend=dow===0||dow===6,r=st.rows[iso]||{};
+   const has=!!(r.in||r.out);
+   if(weekend&&!st.weekends&&!has)return;
+   const k=weekKey(iso);
+   if(k!==wk){closeWeek();wk=k;wkNum++;openWeek=true;}
+   const hol=holiday(iso);
+   html+='<div class="swh-row swh-day'+(weekend?' is-weekend':'')+(hol?' is-holiday':'')+'" data-iso="'+iso+'">'+
+    '<span class="swh-dayname">'+DOW[dow]+(hol?'<em>Holiday</em>':'')+'</span>'+
+    '<span class="swh-date">'+MON[d.getMonth()]+' '+d.getDate()+'</span>'+
+    '<input type="time" data-f="in" aria-label="Time in '+iso+'" value="'+(r.in||'')+'">'+
+    '<input type="time" data-f="out" aria-label="Time out '+iso+'" value="'+(r.out||'')+'">'+
+    '<input type="number" min="0" step="5" inputmode="numeric" data-f="brk" placeholder="0" aria-label="Break minutes '+iso+'" value="'+(r.brk||'')+'">'+
+    '<span class="swh-hours" data-h="'+iso+'">—</span></div>';
+  });
+  closeWeek();
+  const opts=list.filter(c=>c.selectable).map(c=>'<option value="'+c.date+'"'+(c.date===st.cut.date?' selected':'')+'>'+esc(c.label)+'</option>').join('');
+  body.innerHTML=
+   '<div class="sdh-head"><h2 id="swhTitle">Work hours calculator</h2><div class="panel-sub">Dates are already filled in for the cutoff. Just enter the time you reported and left.</div></div>'+
+   '<div class="swh-controls">'+
+    '<label class="swh-field"><span>Cutoff</span><select id="swhCutoff">'+opts+'</select></label>'+
+    '<label class="swh-field"><span>From</span><input type="date" id="swhStart" value="'+st.start+'"></label>'+
+    '<label class="swh-field"><span>To</span><input type="date" id="swhEnd" value="'+st.end+'"></label>'+
+    '<label class="swh-field"><span>Rate per hour (₱)</span><input type="number" id="swhRate" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 120.00" value="'+esc(st.rate)+'"></label>'+
+    '<button type="button" class="swh-eye'+(st.weekends?' is-on':'')+'" id="swhEye" aria-pressed="'+st.weekends+'" title="'+(st.weekends?'Hide Saturdays and Sundays':'Show Saturdays and Sundays (optional work days)')+'">'+(st.weekends?eyeOn:eyeOff)+'<span>Weekends</span></button>'+
+   '</div>'+
+   '<div class="swh-sheet"><div class="swh-row swh-headrow"><span>Day</span><span>Date</span><span>Time in</span><span>Time out</span><span>Break (min)</span><span>Hours</span></div>'+html+
+   '<div class="swh-row swh-overall"><span>Overall total</span><span id="swhDays">0</span><span class="swh-fill"></span><span id="swhTotal">0h 00m</span></div></div>'+
+   '<div class="swh-pay"><div><span>Total hours</span><strong id="swhPayHours">0h 00m</strong></div><div><span>Rate</span><strong id="swhPayRate">—</strong></div><div class="swh-pay-gross"><span>Gross pay for this cutoff</span><strong id="swhPayGross">₱0.00</strong></div></div>'+
+   '<p class="swh-note">Saving updates the gross amount of the selected cutoff. Its deductions and transfers stay as they are.</p>'+
+   '<div class="form-actions" style="justify-content:flex-end"><button type="button" class="btn btn-secondary" id="swhClear">Clear hours</button><button type="button" class="btn btn-primary" id="swhSave">Save</button></div>';
+  recalc();
+ }
+ function totals(){
+  const wk={};let total=0,count=0;
+  Object.keys(st.rows).forEach(iso=>{
+   if(iso<st.start||iso>st.end)return;
+   const m=rowMinutes(st.rows[iso]);if(m>0){total+=m;count++;wk[weekKey(iso)]=(wk[weekKey(iso)]||0)+m;}
+  });
+  return {wk,total,count};
+ }
+ function recalc(){
+  const t=totals(),rate=Math.max(0,Number(st.rate)||0);
+  modal.querySelectorAll('[data-h]').forEach(el=>{const m=rowMinutes(st.rows[el.dataset.h]);el.textContent=m>0?dur(m):'—';});
+  modal.querySelectorAll('[data-wk]').forEach(el=>{el.textContent=dur(t.wk[el.dataset.wk]||0);});
+  const set=(id,v)=>{const el=modal.querySelector('#'+id);if(el)el.textContent=v;};
+  set('swhDays',String(t.count));set('swhTotal',dur(t.total));set('swhPayHours',dur(t.total));
+  set('swhPayRate',rate>0?peso(rate)+' / hr':'—');
+  set('swhPayGross',peso(Math.round(t.total/60*rate*100)/100));
+ }
+ function save(){
+  const t=totals(),rate=Math.max(0,Number(st.rate)||0),c=st.cut;
+  if(t.total<=0){toast('Enter your time in and time out for at least one day.');return;}
+  const gross=Math.round(t.total/60*rate*100)/100;
+  const rows={};Object.keys(st.rows).forEach(iso=>{const r=st.rows[iso];if(r&&(r.in||r.out))rows[iso]={in:r.in||'',out:r.out||'',brk:Number(r.brk)||0};});
+  if(!data.salaryWorkHours||typeof data.salaryWorkHours!=='object')data.salaryWorkHours={};
+  if(!data.salaryCutoffRecords||typeof data.salaryCutoffRecords!=='object')data.salaryCutoffRecords={};
+  data.salaryWorkHours[c.date]={start:st.start,end:st.end,rate,rows,weekends:st.weekends,minutes:t.total,gross:rate>0?gross:null,savedAt:new Date().toISOString()};
+  let msg='Work hours saved for the '+c.label+'.';
+  if(rate>0){
+   const rec=data.salaryCutoffRecords[c.date]||{deductions:[],transfers:[]};
+   rec.grossAmount=gross;rec.updatedAt=new Date().toISOString();
+   if(!Array.isArray(rec.deductions))rec.deductions=[];if(!Array.isArray(rec.transfers))rec.transfers=[];
+   data.salaryCutoffRecords[c.date]=rec;
+   msg+=' Gross updated to '+peso(gross)+'.';
+  }else msg+=' Add a rate per hour to update the cutoff pay.';
+  save_();
+  close();
+  try{render_();}catch(e){console.error(e);}
+  toast(msg);
+ }
+ const save_=()=>window.save();
+ const render_=()=>window.render();
+ function close(){
+  if(!modal)return;document.removeEventListener('keydown',modal._esc);modal.remove();modal=null;
+ }
+ function open(){
+  if(modal)close();
+  list=buildCutoffs();
+  const c=defaultCutoff();if(c)initState(c);
+  modal=document.createElement('div');modal.id='savelyWorkHoursModal';modal.className='modal-backdrop';
+  modal.style.cssText='display:flex;z-index:30000;align-items:center;justify-content:center;padding:18px';
+  modal.innerHTML='<div class="modal swh-dialog" role="dialog" aria-modal="true" aria-labelledby="swhTitle"><div id="swhBody"></div></div><button type="button" class="savely-modal-x" id="swhClose" aria-label="Close" title="Close">'+xIcon+'</button>';
+  modal.addEventListener('click',e=>{
+   if(e.target===modal||e.target.closest('#swhClose')){close();return;}
+   if(e.target.closest('#swhEye')){st.weekends=!st.weekends;render();return;}
+   if(e.target.closest('#swhSave')){save();return;}
+   if(e.target.closest('#swhClear')){st.rows={};render();}
+  });
+  modal.addEventListener('input',e=>{
+   const el=e.target;
+   if(el.id==='swhRate'){st.rate=el.value;recalc();return;}
+   const row=el.closest('.swh-day');
+   if(row&&el.dataset.f){const iso=row.dataset.iso;(st.rows[iso]=st.rows[iso]||{})[el.dataset.f]=el.value;recalc();}
+  });
+  modal.addEventListener('change',e=>{
+   const el=e.target;
+   if(el.id==='swhCutoff'){const c2=list.find(x=>x.date===el.value);if(c2){initState(c2);render();}}
+   else if(el.id==='swhStart'||el.id==='swhEnd'){
+    const v=el.value;if(!v)return;
+    if(el.id==='swhStart')st.start=v;else st.end=v;
+    if(st.start>st.end){if(el.id==='swhStart')st.end=st.start;else st.start=st.end;}
+    render();
+   }
+  });
+  modal._esc=e=>{if(e.key==='Escape')close();};
+  document.addEventListener('keydown',modal._esc);
+  document.body.appendChild(modal);render();
+ }
+ window.openWorkHours=open;
+ window.closeWorkHours=close;
+})();
+</script>
+
+<style id="savely-work-hours-css-v1">
+html body .swh-dialog{width:min(1040px,calc(100vw - 40px))!important;max-width:1040px!important;max-height:92vh;overflow:auto;padding:36px 40px!important;border-radius:28px!important}
+html body .swh-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:20px 0 18px}
+html body .swh-field{display:grid;gap:6px;flex:1 1 170px;min-width:150px}
+html body .swh-field span{font-size:12px;font-weight:700;color:var(--muted)}
+html body .swh-field input,html body .swh-field select{min-height:46px;width:100%}
+html body .swh-eye{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:1px solid var(--line,#d8e0e4);border-radius:12px;background:var(--panel,#fff);color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+html body .swh-eye.is-on{background:#e0f3ec;border-color:#128765;color:#0e7556}
+html body .swh-sheet{border:1px solid var(--line,#e2e8f0);border-radius:16px;overflow:hidden;overflow-x:auto}
+html body .swh-row{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(84px,.8fr) minmax(120px,1fr) minmax(120px,1fr) minmax(90px,.8fr) minmax(90px,1fr);align-items:center;gap:10px;padding:9px 16px;min-width:640px;text-align:center}
+html body .swh-row>span:first-child{text-align:left}
+html body .swh-day{border-top:1px solid var(--line,#eef2f4)}
+html body .swh-day.is-weekend{background:rgba(120,134,150,.08)}
+html body .swh-day.is-holiday .swh-dayname em{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#fff0e0;color:#c2610c;font-size:10px;font-style:normal;font-weight:800}
+html body .swh-dayname{font-weight:600}
+html body .swh-day input{min-height:38px;width:100%;text-align:center;padding:0 8px}
+html body .swh-hours{font-weight:800;font-variant-numeric:tabular-nums}
+html body .swh-headrow{background:#e8913a;color:#fff;font-weight:800;font-size:13px;border:0}
+html body .swh-week{background:#c9422a;color:#fff;font-weight:800;font-size:14px;padding:12px 16px}
+html body .swh-overall{background:#3a7a1d;color:#fff;font-weight:800;font-size:15px;padding:14px 16px}
+html body .swh-fill{grid-column:span 3}
+html body .swh-pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+html body .swh-pay div{padding:16px 18px;border:1px solid var(--line,#e2e8f0);border-radius:16px;background:var(--panel-soft,#f6f9f8);display:grid;gap:5px}
+html body .swh-pay span{font-size:12px;color:var(--muted)}
+html body .swh-pay strong{font-size:20px}
+html body .swh-pay-gross{background:#e0f3ec!important;border-color:#a9dcc9!important}
+html body .swh-pay-gross strong{color:#0e7556;font-size:24px}
+html body .swh-note{font-size:12px;color:var(--muted);margin:6px 0 16px}
+html body .swh-empty{padding:34px 8px;color:var(--muted);line-height:1.6}
+@media(max-width:700px){html body .swh-dialog{padding:24px 16px!important;margin-top:44px}html body .swh-pay{grid-template-columns:1fr}}
 </style>
