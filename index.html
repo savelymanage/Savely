@@ -5351,6 +5351,7 @@ html body .sv-range button{padding:0 16px!important}
       <div class="footer-note" style="margin-top:10px;color:#26734d">Interest is estimated using simple interest, with the selected bank rate and withholding tax.</div>
     </div>
   </section>
+  <section class="page" id="page-workhours"><div class="panel swh-page" id="swhPage"></div></section>
   <section class="page" id="page-reports"><div class="cards" id="reportStats"></div><div class="panel"><div class="panel-head"><div><h2>Transaction report</h2><div class="panel-sub">Filter a date range and export a CSV file.</div></div><button class="btn btn-light" onclick="exportCSV()">↓ Export CSV</button></div><div class="form-grid" style="margin-bottom:18px"><div class="field"><label>From date</label><input id="reportFrom" type="date"></div><div class="field"><label>To date</label><input id="reportTo" type="date"></div></div><div class="table-wrap" id="reportTable"></div></div></section>
   <section class="page" id="page-settings"><div class="settings-tabs-wrap"><div class="settings-tabs" role="tablist" aria-label="Settings sections" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)">
 <button type="button" class="financial-tab active" data-settings-tab="datetime">Date &amp; Time</button>
@@ -11940,7 +11941,7 @@ function showPage(p){document.body.classList.toggle('expense-calendar-no-heading
   savelyLiveLocationMap.invalidateSize();
  }
   if(window.__savelyLiveLocationWatchId===null||window.__savelyLiveLocationWatchId===undefined)startSavelyLiveLocation();
-},180);if(p==='debt')renderDebtPage();if(p==='financial-list'){savingsTrendMonth=null;savingsTrendSelectedAmount=null;savingsTrendSelectedBank=null;savingsTrendSelectedAt=null;savingsTrendZoom=1;savingsTrendPan=0;const graphWrap=document.getElementById('savingsTrendCanvasWrap');if(graphWrap){delete graphWrap.dataset.expanded;graphWrap.style.height='280px';graphWrap.style.overflowX='hidden';}requestAnimationFrame(()=>requestAnimationFrame(()=>{try{renderSavingsTrend()}catch(e){console.error('Savings trend redraw failed:',e)}}));}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));const titles={interest:['MAKE YOUR MONEY WORK','Interest Calculator'],dashboard:['YOUR MONEY, IN FOCUS',getTimeBasedGreeting()],transactions:['MONEY MOVEMENT','Transactions'],accounts:['YOUR SAVINGS, ORGANIZED','Accounts'],goals:['MAKE IT HAPPEN','Savings goals'],budget:['SPEND WITH INTENTION','Expenses'],interest:['LET YOUR MONEY GROW','Interest calculator'],reports:['YOUR FINANCIAL SNAPSHOT','Reports'],settings:['YOUR DATA, YOUR CONTROL','Settings & backup'],'financial-list':['YOUR SAVINGS, ORGANIZED','Savings'],salary:['YOUR INCOME, ORGANIZED','Salary'],debt:['PAYMENTS & COLLECTIONS','Debt'],'live-map':['ROADS & CONDITIONS','Live Map'],cards:['YOUR FINANCES, ORGANIZED','Cards'],'live-location':['LIVE MONITOR','Live Monitor'],'metro-snapshot':['PUBLIC CAMERA IMAGES','Metro Manila Snapshot'],'construction-map':['PUBLIC INFRASTRUCTURE','Construction Map'],'radio':['AUDIO & ENTERTAINMENT','Radio'],holidays:['',''],billing:['HOUSEHOLD UTILITIES','Billing'],'expense-editor':['EXPENSE MANAGEMENT','Edit expenses']};document.getElementById('eyebrow').textContent=titles[p][0];document.getElementById('pageTitle').textContent=titles[p][1];const pageDescriptions={dashboard:'A clear view of your savings, income, and financial progress.','financial-list':'Track balances across your banks, digital wallets, and cash accounts.',salary:'Manage your monthly take-home pay, cutoffs, and payday schedule.',goals:'Set savings targets, assign banks, and monitor your progress.',interest:'Estimate how your money can grow using bank interest rates.',settings:'Customize Savely, manage your data, and control your preferences.',transactions:'Review deposits, withdrawals, and expenses in one place.',accounts:'Organize your accounts and track account activity.',budget:'Add expenses and review your spending by date in one calendar.',reports:'Review your financial activity and export your records.',debt:'Manage repayments, due dates, installments, and money you have lent to others.','live-map':'View nearby road conditions and travel information.',cards:'','live-location':'','metro-snapshot':'View the latest available public camera snapshots across Metro Manila.','construction-map':'Explore mapped public works projects and their recorded locations.','radio':'',holidays:'',billing:'Estimate your household water bill using your meter readings and current rate assumptions.','expense-editor':'Organize each purchase by category and time of day. Review your changes before applying them.'};const pageDescription=document.getElementById('pageDescription');if(pageDescription)pageDescription.textContent=pageDescriptions[p]||'';const topbar=document.querySelector('.topbar');if(topbar)topbar.classList.toggle('savings-header-hidden',p==='financial-list');const dashUser=document.getElementById('dashboardUsername');if(dashUser)dashUser.hidden=p!=='dashboard'||!window.savelyDashboardUsername;if(p==='reports')renderReports();window.scrollTo({top:0,left:0,behavior:'instant'})}
+},180);if(p==='debt')renderDebtPage();if(p==='financial-list'){savingsTrendMonth=null;savingsTrendSelectedAmount=null;savingsTrendSelectedBank=null;savingsTrendSelectedAt=null;savingsTrendZoom=1;savingsTrendPan=0;const graphWrap=document.getElementById('savingsTrendCanvasWrap');if(graphWrap){delete graphWrap.dataset.expanded;graphWrap.style.height='280px';graphWrap.style.overflowX='hidden';}requestAnimationFrame(()=>requestAnimationFrame(()=>{try{renderSavingsTrend()}catch(e){console.error('Savings trend redraw failed:',e)}}));}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));const titles={interest:['MAKE YOUR MONEY WORK','Interest Calculator'],workhours:['TRACK YOUR TIME','Work hours'],dashboard:['YOUR MONEY, IN FOCUS',getTimeBasedGreeting()],transactions:['MONEY MOVEMENT','Transactions'],accounts:['YOUR SAVINGS, ORGANIZED','Accounts'],goals:['MAKE IT HAPPEN','Savings goals'],budget:['SPEND WITH INTENTION','Expenses'],interest:['LET YOUR MONEY GROW','Interest calculator'],workhours:['TRACK YOUR TIME','Work hours'],reports:['YOUR FINANCIAL SNAPSHOT','Reports'],settings:['YOUR DATA, YOUR CONTROL','Settings & backup'],'financial-list':['YOUR SAVINGS, ORGANIZED','Savings'],salary:['YOUR INCOME, ORGANIZED','Salary'],debt:['PAYMENTS & COLLECTIONS','Debt'],'live-map':['ROADS & CONDITIONS','Live Map'],cards:['YOUR FINANCES, ORGANIZED','Cards'],'live-location':['LIVE MONITOR','Live Monitor'],'metro-snapshot':['PUBLIC CAMERA IMAGES','Metro Manila Snapshot'],'construction-map':['PUBLIC INFRASTRUCTURE','Construction Map'],'radio':['AUDIO & ENTERTAINMENT','Radio'],holidays:['',''],billing:['HOUSEHOLD UTILITIES','Billing'],'expense-editor':['EXPENSE MANAGEMENT','Edit expenses']};document.getElementById('eyebrow').textContent=titles[p][0];document.getElementById('pageTitle').textContent=titles[p][1];const pageDescriptions={dashboard:'A clear view of your savings, income, and financial progress.','financial-list':'Track balances across your banks, digital wallets, and cash accounts.',salary:'Manage your monthly take-home pay, cutoffs, and payday schedule.',goals:'Set savings targets, assign banks, and monitor your progress.',interest:'Estimate how your money can grow using bank interest rates.',workhours:'Log the hours you worked and turn them into your cutoff pay.',settings:'Customize Savely, manage your data, and control your preferences.',transactions:'Review deposits, withdrawals, and expenses in one place.',accounts:'Organize your accounts and track account activity.',budget:'Add expenses and review your spending by date in one calendar.',reports:'Review your financial activity and export your records.',debt:'Manage repayments, due dates, installments, and money you have lent to others.','live-map':'View nearby road conditions and travel information.',cards:'','live-location':'','metro-snapshot':'View the latest available public camera snapshots across Metro Manila.','construction-map':'Explore mapped public works projects and their recorded locations.','radio':'',holidays:'',billing:'Estimate your household water bill using your meter readings and current rate assumptions.','expense-editor':'Organize each purchase by category and time of day. Review your changes before applying them.'};const pageDescription=document.getElementById('pageDescription');if(pageDescription)pageDescription.textContent=pageDescriptions[p]||'';const topbar=document.querySelector('.topbar');if(topbar)topbar.classList.toggle('savings-header-hidden',p==='financial-list');const dashUser=document.getElementById('dashboardUsername');if(dashUser)dashUser.hidden=p!=='dashboard'||!window.savelyDashboardUsername;if(p==='reports')renderReports();window.scrollTo({top:0,left:0,behavior:'instant'})}
 document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function openModal(kind,goalToEdit=null){const form=document.getElementById('modalForm'),title=document.getElementById('modalTitle'),desc=document.getElementById('modalDesc');let accountOptions=data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');let field=(label,name,type='text',value='',extra='')=>`<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;let select=(label,name,opts)=>`<div class="field"><label>${label}</label><select name="${name}">${opts}</select></div>`;let fullfield=(label,name,type='text',value='',extra='')=>`<div class="field full"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;let body='';
 if(kind==='transaction'){title.textContent='Add transaction';desc.textContent='Record a deposit, withdrawal, interest credit, or expense.';body=`<div class="form-grid">${fullfield('Description','description','text','','required maxlength="100"')}${select('Transaction type','type','<option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option><option value="expense">Expense</option><option value="interest">Interest credit</option>')}${select('Account','accountId',accountOptions)}${field('Amount (₱)','amount','number','','required min=".01" step=".01"')}${field('Date','date','date',todayISO(),'required')}${field('Category','category','text','General','maxlength="60"')}</div>`}
@@ -22656,16 +22657,7 @@ html body #debtFilterDots button[aria-current="true"]{width:24px!important;backg
  window.changeDebtMonth=changeDebtMonth=function(delta){const before=+debtCalendarCursor;const r=origChange.apply(this,arguments);if(+debtCalendarCursor!==before)animate(delta);return r;};
  const origRender=renderDebtCalendar;
  window.renderDebtCalendar=renderDebtCalendar=function(){const r=origRender.apply(this,arguments);try{update();}catch(e){}return r;};
- let down=null,swiped=false;
- grid.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;down={x:e.clientX,y:e.clientY,id:e.pointerId};swiped=false;});
- const end=(e,cancel)=>{
-  if(!down||e.pointerId!==down.id)return;
-  const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;
-  if(!cancel&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;setTimeout(()=>{swiped=false;},350);changeDebtMonth(dx<0?1:-1);}
- };
- grid.addEventListener('pointerup',e=>end(e,false));
- grid.addEventListener('pointercancel',e=>end(e,true));
- grid.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();}},true);
+ /* swipe / wheel are already handled by the existing savely-swipe-and-decimals script; it calls changeDebtMonth, so the animation + dots follow */
  grid.after(box);update();
 })();
 </script>
@@ -25847,7 +25839,85 @@ html body tr[data-financial-item-id][data-trend-bank*="gotyme" i]:hover{backgrou
 html body tr[data-financial-item-id][data-trend-bank*="seabank" i]{background-image:linear-gradient(90deg,rgba(255,110,20,0.18) 0%,rgba(255,110,20,0.09) 28%,rgba(255,255,255,0) 55%,rgba(255,170,70,0.12) 100%)}
 html body tr[data-financial-item-id][data-trend-bank*="seabank" i]:hover{background-image:linear-gradient(90deg,rgba(255,110,20,0.27) 0%,rgba(255,110,20,0.14) 28%,rgba(255,255,255,0) 55%,rgba(255,170,70,0.19) 100%)}
 </style>
-<script id="savely-work-hours-v1">
+
+
+
+<script id="savely-debt-upcoming-grouped-v1">
+(function(){
+ const openKeys=new Set();
+ window.renderDebtUpcoming=renderDebtUpcoming=function(){
+  const list=document.getElementById('debtUpcomingList'),count=document.getElementById('debtUpcomingCount');if(!list||!count)return;
+  const recs=Array.isArray(data.debtRecords)?data.debtRecords:[];
+  const labelOf={};
+  ['owed','lent'].forEach(dir=>{
+   const seen={},done=new Set();
+   recs.filter(r=>r.direction===dir).forEach(r=>{const k=debtReceivableGroupKey(r);if(done.has(k))return;done.add(k);const base=String(r.title||'Debt record'),n=seen[base]||0;seen[base]=n+1;labelOf[dir+'|'+k]=n?base+' '+n:base;});
+  });
+  const unpaid=recs.filter(x=>debtRemaining(x)>0.005&&(debtUpcomingFilter==='all'||x.direction===debtUpcomingFilter)).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
+  const groups=new Map();
+  unpaid.forEach(r=>{const k=debtReceivableGroupKey(r);if(!groups.has(k))groups.set(k,{key:k,dir:r.direction,items:[]});groups.get(k).items.push(r);});
+  const arr=[...groups.values()];
+  count.textContent=arr.length+' '+(arr.length===1?'debt':'debts');
+  const tabCount=document.getElementById('debtUpcomingTabCount');if(tabCount)tabCount.textContent=String(unpaid.length);
+  document.querySelectorAll('[data-upcoming-filter]').forEach(button=>button.classList.toggle('active',button.dataset.upcomingFilter===debtUpcomingFilter));
+  const successHtml=debtInlinePaymentSuccess&&debtInlinePaymentSuccess.surface==='upcoming'?debtInlinePaymentSuccessCard(debtInlinePaymentSuccess):'';
+  const today=debtLocalISO(new Date());
+  const html=arr.map(g=>{
+   const all=recs.filter(r=>debtReceivableGroupKey(r)===g.key);
+   const total=all.reduce((t,r)=>t+(Number(r.amount)||0),0),remaining=all.reduce((t,r)=>t+debtRemaining(r),0);
+   const paidCount=all.filter(r=>debtRemaining(r)<=0.005).length;
+   const pct=total>0?Math.min(100,Math.round((total-remaining)/total*100)):0;
+   const next=g.items[0],lent=g.dir!=='owed',over=String(next.dueDate)<today;
+   const needsOpen=g.items.some(it=>debtPaymentConfirmMatches(it,'upcoming'))||(debtInlinePaymentSuccess&&debtInlinePaymentSuccess.surface==='upcoming'&&g.items.some(it=>String(it.id)===String(debtInlinePaymentSuccess.id)));
+   if(needsOpen)openKeys.add(g.key);
+   const isOpen=openKeys.has(g.key);
+   const label=labelOf[g.dir+'|'+g.key]||next.title||'Debt record';
+   const cards=g.items.map(it=>debtPaymentConfirmMatches(it,'upcoming')?debtInlinePaymentConfirmCard(it,'upcoming'):debtCard(it,'upcoming')).join('');
+   return '<section class="dug'+(isOpen?' is-open':'')+(lent?' is-lent':'')+'" data-dug="'+esc(g.key)+'">'+
+    '<button type="button" class="dug-head" data-dug-toggle aria-expanded="'+isOpen+'">'+
+     '<span class="dug-main"><span class="dug-tags"><span class="debt-direction-tag'+(lent?' lent':'')+'">'+(lent?'OWED TO ME':'I OWE')+'</span><span class="dug-count">'+paidCount+' of '+all.length+' paid</span>'+(over?'<span class="dug-over">Overdue</span>':'')+'</span>'+
+     '<strong>'+esc(label)+'</strong>'+
+     '<small>'+esc(next.counterparty?next.counterparty+' · ':'')+'Monthly '+peso(next.amount)+' · Next due '+fmtDate(next.dueDate)+'</small>'+
+     '<i class="sdh-bar"><b style="width:'+pct+'%"></b></i></span>'+
+     '<span class="dug-amt"><strong>'+peso(remaining)+'</strong><small>Remaining of '+peso(total)+'</small></span>'+
+     '<span class="dug-chev" aria-hidden="true">›</span></button>'+
+    '<div class="dug-body">'+cards+'</div></section>';
+  }).join('');
+  list.innerHTML=(successHtml||'')+(arr.length?html:'<div class="debt-empty">No unpaid records in this section yet.</div>');
+ };
+ document.addEventListener('click',e=>{
+  const head=e.target.closest&&e.target.closest('[data-dug-toggle]');if(!head)return;
+  const sec=head.closest('.dug');if(!sec)return;
+  const open=!sec.classList.contains('is-open');
+  sec.classList.toggle('is-open',open);head.setAttribute('aria-expanded',String(open));
+  if(open)openKeys.add(sec.dataset.dug);else openKeys.delete(sec.dataset.dug);
+ });
+ try{if(document.getElementById('debtUpcomingList'))renderDebtUpcoming();}catch(err){console.error(err);}
+})();
+</script>
+
+<style id="savely-debt-upcoming-grouped-css-v1">
+html body .dug{border:1px solid var(--line,#e2e8f0);border-radius:18px;background:var(--panel,#fff);margin-bottom:12px;overflow:hidden}
+html body .dug-head{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:20px 24px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;transition:background .15s}
+html body .dug-head:hover{background:rgba(120,134,150,.06)}
+html body .dug-main{flex:1;min-width:0;display:grid;gap:6px}
+html body .dug-main strong{font-size:18px}
+html body .dug-main small,html body .dug-amt small{font-size:12px;color:var(--muted)}
+html body .dug-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+html body .dug-count{font-size:11px;font-weight:700;color:var(--muted)}
+html body .dug-over{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;background:#fde4e7;color:#c0303f}
+html body .dug-amt{text-align:right;display:grid;gap:4px}
+html body .dug-amt strong{font-size:20px;color:#c0303f}
+html body .dug.is-lent .dug-amt strong{color:#0e7556}
+html body .dug.is-lent .sdh-bar b{background:#128765}
+html body .dug:not(.is-lent) .sdh-bar b{background:#d33f50}
+html body .dug-chev{font-size:30px;line-height:1;color:var(--muted);transition:transform .2s}
+html body .dug.is-open .dug-chev{transform:rotate(90deg)}
+html body .dug-body{display:none;padding:4px 18px 16px;border-top:1px solid var(--line,#eef2f4);background:rgba(120,134,150,.035)}
+html body .dug.is-open .dug-body{display:grid;gap:10px;padding-top:14px}
+html body .dug-body>*{margin:0!important}
+</style>
+<script id="savely-work-hours-v2">
 (function(){
  const pad=n=>String(n).padStart(2,'0');
  const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -25855,13 +25925,37 @@ html body tr[data-financial-item-id][data-trend-bank*="seabank" i]:hover{backgro
  const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return isoOf(d);};
  const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- const dur=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+'h '+pad(m%60)+'m';};
+ const COLS=['in','out','brk','hrs'];
+ const durFmt=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h+'h '+pad(m)+'m'+(x?' '+pad(x)+'s':'');};
  const toMin=t=>{if(!/^\d{1,2}:\d{2}/.test(t||''))return null;const p=t.split(':');return Number(p[0])*60+Number(p[1]);};
  const eyeOn='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
  const eyeOff='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.4 18.4 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/></svg>';
- const xIcon='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
- let st=null,list=[],modal=null;
+ let st=null,list=[];
+ const root=()=>document.getElementById('swhPage');
 
+ /* ---------- parsing (typing + pasting) ---------- */
+ function parseTime(v){
+  v=String(v==null?'':v).trim();
+  const m=v.match(/^(\d{1,2})(?:[:.](\d{2}))?(?::\d{2})?\s*([ap])?\.?m?\.?$/i);
+  if(!m)return null;
+  const ap=m[3]&&m[3].toLowerCase();
+  if(!ap&&m[2]===undefined)return null;
+  let h=Number(m[1]);const mi=Number(m[2]||0);
+  if(mi>59)return null;
+  if(ap){if(h<1||h>12)return null;if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;}else if(h>23)return null;
+  return pad(h)+':'+pad(mi);
+ }
+ function parseDur(v){
+  v=String(v==null?'':v).trim();if(!v)return null;
+  let m=v.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+  if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]||0);
+  m=v.match(/^(?:(\d+(?:\.\d+)?)\s*h[a-z]*)?\s*(?:(\d+)\s*m[a-z]*)?\s*(?:(\d+)\s*s[a-z]*)?$/i);
+  if(m&&(m[1]||m[2]||m[3]))return Math.round((Number(m[1])||0)*3600+(Number(m[2])||0)*60+(Number(m[3])||0));
+  if(/^\d+(?:\.\d+)?$/.test(v))return Math.round(parseFloat(v)*3600);
+  return null;
+ }
+
+ /* ---------- cutoffs ---------- */
  function buildCutoffs(){
   const y0=new Date().getFullYear(),out=[];
   for(let y=y0-1;y<=y0+1;y++){
@@ -25884,35 +25978,43 @@ html body tr[data-financial-item-id][data-trend-bank*="seabank" i]:hover{backgro
  function initState(c){
   const saved=(data.salaryWorkHours||{})[c.date];
   st=saved?{cut:c,start:saved.start||c.start,end:saved.end||c.date,rate:saved.rate?String(saved.rate):'',rows:JSON.parse(JSON.stringify(saved.rows||{})),weekends:!!saved.weekends}
-        :{cut:c,start:c.start,end:c.date,rate:lastRate(),rows:{},weekends:false};
+          :{cut:c,start:c.start,end:c.date,rate:lastRate(),rows:{},weekends:false};
  }
- function rowMinutes(r){
+
+ /* ---------- math ---------- */
+ function computedSec(r){
   if(!r)return 0;const a=toMin(r.in),b=toMin(r.out);if(a===null||b===null)return 0;
   let d=b-a;if(d<0)d+=1440;
-  return Math.max(0,d-Math.max(0,Number(r.brk)||0));
+  return Math.max(0,d-Math.max(0,Number(r.brk)||0))*60;
  }
- function weekKey(iso){const d=parse(iso),dow=(d.getDay()+6)%7;return addDays(iso,-dow);}
- function days(){
-  const out=[];let cur=st.start;const end=st.end;let guard=0;
-  while(cur<=end&&guard++<62){out.push(cur);cur=addDays(cur,1);}
-  return out;
+ const hasManual=r=>!!r&&r.hrs!==undefined&&r.hrs!==null&&r.hrs!=='';
+ const rowSec=r=>hasManual(r)?Math.max(0,Number(r.hrs)||0):computedSec(r);
+ const weekKey=iso=>{const d=parse(iso),dow=(d.getDay()+6)%7;return addDays(iso,-dow);};
+ function days(){const out=[];let cur=st.start,g=0;while(cur<=st.end&&g++<62){out.push(cur);cur=addDays(cur,1);}return out;}
+ function totals(){
+  const wk={};let total=0,count=0;
+  Object.keys(st.rows).forEach(iso=>{
+   if(iso<st.start||iso>st.end)return;
+   const m=rowSec(st.rows[iso]);if(m>0){total+=m;count++;wk[weekKey(iso)]=(wk[weekKey(iso)]||0)+m;}
+  });
+  return {wk,total,count};
  }
+
+ /* ---------- render ---------- */
  function render(){
-  const body=modal.querySelector('#swhBody');
+  const host=root();if(!host)return;
+  const scroll=window.scrollY;
   if(!list.some(c=>c.selectable)){
-   body.innerHTML='<div class="sdh-head"><h2 id="swhTitle">Work hours calculator</h2></div><div class="swh-empty">Add your salary details and pay schedule first so Savely knows your cutoff dates.<br><button type="button" class="btn btn-primary" id="swhOpenSalary" style="margin-top:16px">Open Salary details</button></div>';
-   body.querySelector('#swhOpenSalary').onclick=()=>{close();document.getElementById('salaryDetailsOpenButton')?.click();};
+   host.innerHTML='<div class="panel-head"><div><h2>Work hours calculator</h2></div><button type="button" class="btn btn-light" data-swh="back">‹ Back to Salary</button></div><div class="swh-empty">Add your salary details and pay schedule first so Savely knows your cutoff dates.<br><button type="button" class="btn btn-primary" data-swh="salary" style="margin-top:16px">Open Salary details</button></div>';
    return;
   }
   const holidays={};
   const holiday=iso=>{const y=Number(iso.slice(0,4));if(!holidays[y])holidays[y]=getPhilippineHolidays(y);return holidays[y].has(iso);};
-  const dl=days();
   let html='',wk='',wkNum=0,openWeek=false;
   const closeWeek=()=>{if(openWeek)html+='<div class="swh-row swh-week"><span>Total</span><span>Week '+wkNum+'</span><span class="swh-fill"></span><span data-wk="'+wk+'">0h 00m</span></div>';};
-  dl.forEach(iso=>{
+  days().forEach(iso=>{
    const d=parse(iso),dow=d.getDay(),weekend=dow===0||dow===6,r=st.rows[iso]||{};
-   const has=!!(r.in||r.out);
-   if(weekend&&!st.weekends&&!has)return;
+   if(weekend&&!st.weekends&&!(r.in||r.out||hasManual(r)))return;
    const k=weekKey(iso);
    if(k!==wk){closeWeek();wk=k;wkNum++;openWeek=true;}
    const hol=holiday(iso);
@@ -25922,51 +26024,102 @@ html body tr[data-financial-item-id][data-trend-bank*="seabank" i]:hover{backgro
     '<input type="time" data-f="in" aria-label="Time in '+iso+'" value="'+(r.in||'')+'">'+
     '<input type="time" data-f="out" aria-label="Time out '+iso+'" value="'+(r.out||'')+'">'+
     '<input type="number" min="0" step="5" inputmode="numeric" data-f="brk" placeholder="0" aria-label="Break minutes '+iso+'" value="'+(r.brk||'')+'">'+
-    '<span class="swh-hours" data-h="'+iso+'">—</span></div>';
+    '<input type="text" class="swh-hrs'+(hasManual(r)?' is-manual':'')+'" data-f="hrs" inputmode="text" autocomplete="off" placeholder="—" aria-label="Hours '+iso+'" value="'+(hasManual(r)?durFmt(r.hrs):'')+'"></div>';
   });
   closeWeek();
   const opts=list.filter(c=>c.selectable).map(c=>'<option value="'+c.date+'"'+(c.date===st.cut.date?' selected':'')+'>'+esc(c.label)+'</option>').join('');
-  body.innerHTML=
-   '<div class="sdh-head"><h2 id="swhTitle">Work hours calculator</h2><div class="panel-sub">Dates are already filled in for the cutoff. Just enter the time you reported and left.</div></div>'+
+  host.innerHTML=
+   '<div class="panel-head"><div><h2>Work hours calculator</h2><div class="panel-sub">Dates are already filled in for the cutoff. Enter your time in and out, or paste hours copied from your spreadsheet.</div></div><button type="button" class="btn btn-light" data-swh="back">‹ Back to Salary</button></div>'+
    '<div class="swh-controls">'+
     '<label class="swh-field"><span>Cutoff</span><select id="swhCutoff">'+opts+'</select></label>'+
     '<label class="swh-field"><span>From</span><input type="date" id="swhStart" value="'+st.start+'"></label>'+
     '<label class="swh-field"><span>To</span><input type="date" id="swhEnd" value="'+st.end+'"></label>'+
     '<label class="swh-field"><span>Rate per hour (₱)</span><input type="number" id="swhRate" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 120.00" value="'+esc(st.rate)+'"></label>'+
-    '<button type="button" class="swh-eye'+(st.weekends?' is-on':'')+'" id="swhEye" aria-pressed="'+st.weekends+'" title="'+(st.weekends?'Hide Saturdays and Sundays':'Show Saturdays and Sundays (optional work days)')+'">'+(st.weekends?eyeOn:eyeOff)+'<span>Weekends</span></button>'+
+    '<button type="button" class="swh-eye'+(st.weekends?' is-on':'')+'" data-swh="eye" aria-pressed="'+st.weekends+'" title="'+(st.weekends?'Hide Saturdays and Sundays':'Show Saturdays and Sundays (optional work days)')+'">'+(st.weekends?eyeOn:eyeOff)+'<span>Weekends</span></button>'+
    '</div>'+
+   '<div class="swh-pastebar"><span>Tip: copy rows from Google Sheets or Excel, click a cell, then press <kbd>Ctrl</kbd>+<kbd>V</kbd>. Rows like “Tuesday · 3 · 5h 3m 17s” are matched to the right date.</span><button type="button" class="btn btn-light" data-swh="paste">Paste from clipboard</button></div>'+
    '<div class="swh-sheet"><div class="swh-row swh-headrow"><span>Day</span><span>Date</span><span>Time in</span><span>Time out</span><span>Break (min)</span><span>Hours</span></div>'+html+
    '<div class="swh-row swh-overall"><span>Overall total</span><span id="swhDays">0</span><span class="swh-fill"></span><span id="swhTotal">0h 00m</span></div></div>'+
    '<div class="swh-pay"><div><span>Total hours</span><strong id="swhPayHours">0h 00m</strong></div><div><span>Rate</span><strong id="swhPayRate">—</strong></div><div class="swh-pay-gross"><span>Gross pay for this cutoff</span><strong id="swhPayGross">₱0.00</strong></div></div>'+
    '<p class="swh-note">Saving updates the gross amount of the selected cutoff. Its deductions and transfers stay as they are.</p>'+
-   '<div class="form-actions" style="justify-content:flex-end"><button type="button" class="btn btn-secondary" id="swhClear">Clear hours</button><button type="button" class="btn btn-primary" id="swhSave">Save</button></div>';
+   '<div class="form-actions" style="justify-content:flex-end"><button type="button" class="btn btn-secondary" data-swh="clear">Clear hours</button><button type="button" class="btn btn-primary" data-swh="save">Save to cutoff</button></div>';
   recalc();
- }
- function totals(){
-  const wk={};let total=0,count=0;
-  Object.keys(st.rows).forEach(iso=>{
-   if(iso<st.start||iso>st.end)return;
-   const m=rowMinutes(st.rows[iso]);if(m>0){total+=m;count++;wk[weekKey(iso)]=(wk[weekKey(iso)]||0)+m;}
-  });
-  return {wk,total,count};
+  window.scrollTo(0,scroll);
  }
  function recalc(){
+  const host=root();if(!host)return;
   const t=totals(),rate=Math.max(0,Number(st.rate)||0);
-  modal.querySelectorAll('[data-h]').forEach(el=>{const m=rowMinutes(st.rows[el.dataset.h]);el.textContent=m>0?dur(m):'—';});
-  modal.querySelectorAll('[data-wk]').forEach(el=>{el.textContent=dur(t.wk[el.dataset.wk]||0);});
-  const set=(id,v)=>{const el=modal.querySelector('#'+id);if(el)el.textContent=v;};
-  set('swhDays',String(t.count));set('swhTotal',dur(t.total));set('swhPayHours',dur(t.total));
+  host.querySelectorAll('.swh-day').forEach(row=>{
+   const r=st.rows[row.dataset.iso],inp=row.querySelector('[data-f=hrs]'),c=computedSec(r);
+   inp.placeholder=c>0?durFmt(c):'—';
+   inp.classList.toggle('is-manual',hasManual(r));
+   inp.classList.toggle('has-calc',c>0&&!hasManual(r));
+  });
+  host.querySelectorAll('[data-wk]').forEach(el=>{el.textContent=durFmt(t.wk[el.dataset.wk]||0);});
+  const set=(id,v)=>{const el=host.querySelector('#'+id);if(el)el.textContent=v;};
+  set('swhDays',String(t.count));set('swhTotal',durFmt(t.total));set('swhPayHours',durFmt(t.total));
   set('swhPayRate',rate>0?peso(rate)+' / hr':'—');
-  set('swhPayGross',peso(Math.round(t.total/60*rate*100)/100));
+  set('swhPayGross',peso(Math.round(t.total/3600*rate*100)/100));
  }
+
+ /* ---------- paste ---------- */
+ function setCell(iso,col,val){
+  val=String(val==null?'':val).trim();if(!val)return false;
+  const r=st.rows[iso]=st.rows[iso]||{};
+  if(col==='in'||col==='out'){const t=parseTime(val);if(t===null)return false;r[col]=t;delete r.hrs;return true;}
+  if(col==='brk'){const n=Number(val);if(!Number.isFinite(n)||n<0)return false;r.brk=Math.round(n);delete r.hrs;return true;}
+  if(col==='hrs'){const sec=parseDur(val);if(sec===null)return false;r.hrs=sec;return true;}
+  return false;
+ }
+ const shapeCols=len=>len>=4?COLS:len===3?['in','out','brk']:len===2?['in','out']:['hrs'];
+ function applyPaste(text,startIso,startCol){
+  const rows=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.split('\t').map(c=>c.trim()));
+  while(rows.length&&rows[rows.length-1].every(c=>!c))rows.pop();
+  if(!rows.length)return 0;
+  const dl=days(),names=['sun','mon','tue','wed','thu','fri','sat'];
+  const isDay=x=>/^(sun|mon|tue|wed|thu|fri|sat)[a-z]*$/i.test(x);
+  let n=0,matched=false;
+  rows.forEach(cells=>{
+   const wi=cells.findIndex(isDay);
+   if(wi<0||wi>2||!/^\d{1,2}$/.test(cells[wi+1]||''))return;
+   matched=true;
+   const dn=Number(cells[wi+1]),wd=names.indexOf(cells[wi].slice(0,3).toLowerCase());
+   const cand=dl.filter(i=>parse(i).getDate()===dn);
+   const iso=cand.find(i=>parse(i).getDay()===wd)||cand[0];
+   if(!iso)return;
+   if(parse(iso).getDay()===0||parse(iso).getDay()===6)st.weekends=true;
+   let rest=cells.slice(wi+2);while(rest.length&&!rest[rest.length-1])rest.pop();
+   const cols=shapeCols(rest.length);let ok=false;
+   rest.forEach((v,k)=>{if(cols[k]&&setCell(iso,cols[k],v)){ok=true;}});
+   if(ok)n++;
+  });
+  if(matched)return n;
+  const vis=[...root().querySelectorAll('.swh-day')].map(r=>r.dataset.iso);
+  let ri=startIso?vis.indexOf(startIso):0;if(ri<0)ri=0;
+  rows.forEach(cells=>{
+   const iso=vis[ri++];if(!iso)return;
+   let ok=false;
+   if(startCol){const ci=COLS.indexOf(startCol);cells.forEach((v,k)=>{const col=COLS[ci+k];if(col&&setCell(iso,col,v))ok=true;});}
+   else{let c=cells.slice();while(c.length&&!c[c.length-1])c.pop();const cols=shapeCols(c.length);c.forEach((v,k)=>{if(cols[k]&&setCell(iso,cols[k],v))ok=true;});}
+   if(ok)n++;
+  });
+  return n;
+ }
+ function reportPaste(n){
+  render();
+  toast(n?('Pasted hours for '+n+' day'+(n===1?'':'s')+'.'):'Nothing could be matched. Check the pasted dates and times.');
+ }
+
+ /* ---------- save ---------- */
  function save(){
   const t=totals(),rate=Math.max(0,Number(st.rate)||0),c=st.cut;
-  if(t.total<=0){toast('Enter your time in and time out for at least one day.');return;}
-  const gross=Math.round(t.total/60*rate*100)/100;
-  const rows={};Object.keys(st.rows).forEach(iso=>{const r=st.rows[iso];if(r&&(r.in||r.out))rows[iso]={in:r.in||'',out:r.out||'',brk:Number(r.brk)||0};});
+  if(t.total<=0){toast('Enter your hours for at least one day.');return;}
+  const gross=Math.round(t.total/3600*rate*100)/100;
+  const rows={};
+  Object.keys(st.rows).forEach(iso=>{const r=st.rows[iso];if(r&&(r.in||r.out||hasManual(r))){const o={in:r.in||'',out:r.out||'',brk:Number(r.brk)||0};if(hasManual(r))o.hrs=Number(r.hrs)||0;rows[iso]=o;}});
   if(!data.salaryWorkHours||typeof data.salaryWorkHours!=='object')data.salaryWorkHours={};
   if(!data.salaryCutoffRecords||typeof data.salaryCutoffRecords!=='object')data.salaryCutoffRecords={};
-  data.salaryWorkHours[c.date]={start:st.start,end:st.end,rate,rows,weekends:st.weekends,minutes:t.total,gross:rate>0?gross:null,savedAt:new Date().toISOString()};
+  data.salaryWorkHours[c.date]={start:st.start,end:st.end,rate,rows,weekends:st.weekends,seconds:t.total,gross:rate>0?gross:null,savedAt:new Date().toISOString()};
   let msg='Work hours saved for the '+c.label+'.';
   if(rate>0){
    const rec=data.salaryCutoffRecords[c.date]||{deductions:[],transfers:[]};
@@ -25975,36 +26128,42 @@ html body tr[data-financial-item-id][data-trend-bank*="seabank" i]:hover{backgro
    data.salaryCutoffRecords[c.date]=rec;
    msg+=' Gross updated to '+peso(gross)+'.';
   }else msg+=' Add a rate per hour to update the cutoff pay.';
-  save_();
-  close();
-  try{render_();}catch(e){console.error(e);}
+  window.save();
+  try{window.render();}catch(e){console.error(e);}
+  window.showPage('salary');
   toast(msg);
  }
- const save_=()=>window.save();
- const render_=()=>window.render();
- function close(){
-  if(!modal)return;document.removeEventListener('keydown',modal._esc);modal.remove();modal=null;
- }
- function open(){
-  if(modal)close();
-  list=buildCutoffs();
-  const c=defaultCutoff();if(c)initState(c);
-  modal=document.createElement('div');modal.id='savelyWorkHoursModal';modal.className='modal-backdrop';
-  modal.style.cssText='display:flex;z-index:30000;align-items:center;justify-content:center;padding:18px';
-  modal.innerHTML='<div class="modal swh-dialog" role="dialog" aria-modal="true" aria-labelledby="swhTitle"><div id="swhBody"></div></div><button type="button" class="savely-modal-x" id="swhClose" aria-label="Close" title="Close">'+xIcon+'</button>';
-  modal.addEventListener('click',e=>{
-   if(e.target===modal||e.target.closest('#swhClose')){close();return;}
-   if(e.target.closest('#swhEye')){st.weekends=!st.weekends;render();return;}
-   if(e.target.closest('#swhSave')){save();return;}
-   if(e.target.closest('#swhClear')){st.rows={};render();}
+
+ /* ---------- events ---------- */
+ function wire(){
+  const host=root();if(!host||host.dataset.wired)return;host.dataset.wired='1';
+  host.addEventListener('click',e=>{
+   const b=e.target.closest('[data-swh]');if(!b)return;
+   const a=b.dataset.swh;
+   if(a==='back')window.showPage('salary');
+   else if(a==='salary'){window.showPage('salary');document.getElementById('salaryDetailsOpenButton')?.click();}
+   else if(a==='eye'){st.weekends=!st.weekends;render();}
+   else if(a==='save')save();
+   else if(a==='clear'){st.rows={};render();}
+   else if(a==='paste'){
+    if(!navigator.clipboard||!navigator.clipboard.readText){toast('Click a cell and press Ctrl+V to paste.');return;}
+    navigator.clipboard.readText().then(t=>reportPaste(applyPaste(t,null,null))).catch(()=>toast('Clipboard access was blocked. Click a cell and press Ctrl+V instead.'));
+   }
   });
-  modal.addEventListener('input',e=>{
+  host.addEventListener('input',e=>{
    const el=e.target;
    if(el.id==='swhRate'){st.rate=el.value;recalc();return;}
-   const row=el.closest('.swh-day');
-   if(row&&el.dataset.f){const iso=row.dataset.iso;(st.rows[iso]=st.rows[iso]||{})[el.dataset.f]=el.value;recalc();}
+   const row=el.closest('.swh-day');if(!row||!el.dataset.f)return;
+   const iso=row.dataset.iso,r=st.rows[iso]=st.rows[iso]||{};
+   if(el.dataset.f==='hrs'){
+    if(!el.value.trim())delete r.hrs;else{const sec=parseDur(el.value);if(sec!==null)r.hrs=sec;}
+   }else{
+    r[el.dataset.f]=el.value;
+    if(hasManual(r)){delete r.hrs;row.querySelector('[data-f=hrs]').value='';}
+   }
+   recalc();
   });
-  modal.addEventListener('change',e=>{
+  host.addEventListener('change',e=>{
    const el=e.target;
    if(el.id==='swhCutoff'){const c2=list.find(x=>x.date===el.value);if(c2){initState(c2);render();}}
    else if(el.id==='swhStart'||el.id==='swhEnd'){
@@ -26012,37 +26171,61 @@ html body tr[data-financial-item-id][data-trend-bank*="seabank" i]:hover{backgro
     if(el.id==='swhStart')st.start=v;else st.end=v;
     if(st.start>st.end){if(el.id==='swhStart')st.end=st.start;else st.start=st.end;}
     render();
+   }else if(el.dataset&&el.dataset.f==='hrs'){
+    const row=el.closest('.swh-day'),r=st.rows[row.dataset.iso];
+    if(hasManual(r))el.value=durFmt(r.hrs);else if(el.value.trim()){el.value='';toast('Hours should look like 5h 30m, 5:30 or 5.5');}
    }
   });
-  modal._esc=e=>{if(e.key==='Escape')close();};
-  document.addEventListener('keydown',modal._esc);
-  document.body.appendChild(modal);render();
+  host.addEventListener('paste',e=>{
+   const el=e.target,row=el.closest&&el.closest('.swh-day');if(!row||!el.dataset.f)return;
+   const text=(e.clipboardData||window.clipboardData).getData('text');if(!text)return;
+   e.preventDefault();
+   reportPaste(applyPaste(text,row.dataset.iso,el.dataset.f));
+  });
  }
- window.openWorkHours=open;
- window.closeWorkHours=close;
+ function openPage(){
+  list=buildCutoffs();
+  const c=defaultCutoff();if(c)initState(c);
+  wire();render();
+ }
+ window.openWorkHours=function(){window.showPage('workhours');};
+ const orig=window.showPage;
+ window.showPage=showPage=function(p){
+  const r=orig.apply(this,arguments);
+  if(p==='workhours'){
+   try{openPage();}catch(err){console.error(err);}
+   const nav=document.querySelector('#nav button[data-page="salary"]');
+   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b===nav));
+   window.scrollTo(0,0);
+  }
+  return r;
+ };
 })();
 </script>
-
-<style id="savely-work-hours-css-v1">
-html body .swh-dialog{width:min(1040px,calc(100vw - 40px))!important;max-width:1040px!important;max-height:92vh;overflow:auto;padding:36px 40px!important;border-radius:28px!important}
-html body .swh-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:20px 0 18px}
-html body .swh-field{display:grid;gap:6px;flex:1 1 170px;min-width:150px}
+<style id="savely-work-hours-css-v2">
+html body .swh-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:20px 0 14px}
+html body .swh-field{display:grid;gap:6px;flex:1 1 190px;min-width:150px}
 html body .swh-field span{font-size:12px;font-weight:700;color:var(--muted)}
 html body .swh-field input,html body .swh-field select{min-height:46px;width:100%}
-html body .swh-eye{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:1px solid var(--line,#d8e0e4);border-radius:12px;background:var(--panel,#fff);color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+html body .swh-eye{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:1px solid var(--line,#d8e0e4);border-radius:12px;background:var(--panel,#fff);color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
 html body .swh-eye.is-on{background:#e0f3ec;border-color:#128765;color:#0e7556}
+html body .swh-pastebar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border:1px dashed #9fd3bf;border-radius:14px;background:rgba(18,135,101,.05);font-size:12.5px;color:var(--muted);line-height:1.5}
+html body .swh-pastebar kbd{padding:1px 6px;border:1px solid var(--line,#cfd8dc);border-bottom-width:2px;border-radius:5px;background:var(--panel,#fff);font:inherit;font-size:11px;font-weight:700}
 html body .swh-sheet{border:1px solid var(--line,#e2e8f0);border-radius:16px;overflow:hidden;overflow-x:auto}
-html body .swh-row{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(84px,.8fr) minmax(120px,1fr) minmax(120px,1fr) minmax(90px,.8fr) minmax(90px,1fr);align-items:center;gap:10px;padding:9px 16px;min-width:640px;text-align:center}
+html body .swh-row{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(84px,.8fr) minmax(130px,1fr) minmax(130px,1fr) minmax(96px,.8fr) minmax(130px,1.1fr);align-items:center;gap:10px;padding:9px 18px;min-width:760px;text-align:center}
 html body .swh-row>span:first-child{text-align:left}
 html body .swh-day{border-top:1px solid var(--line,#eef2f4)}
 html body .swh-day.is-weekend{background:rgba(120,134,150,.08)}
 html body .swh-day.is-holiday .swh-dayname em{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#fff0e0;color:#c2610c;font-size:10px;font-style:normal;font-weight:800}
 html body .swh-dayname{font-weight:600}
-html body .swh-day input{min-height:38px;width:100%;text-align:center;padding:0 8px}
-html body .swh-hours{font-weight:800;font-variant-numeric:tabular-nums}
+html body .swh-day input{min-height:40px;width:100%;text-align:center;padding:0 8px}
+html body .swh-hrs{font-weight:800;font-variant-numeric:tabular-nums}
+html body .swh-hrs::placeholder{color:var(--muted);opacity:.7;font-weight:600}
+html body .swh-hrs.has-calc::placeholder{color:inherit;opacity:1;font-weight:800}
+html body .swh-hrs.is-manual{border-color:#128765;background:rgba(18,135,101,.06)}
 html body .swh-headrow{background:#e8913a;color:#fff;font-weight:800;font-size:13px;border:0}
-html body .swh-week{background:#c9422a;color:#fff;font-weight:800;font-size:14px;padding:12px 16px}
-html body .swh-overall{background:#3a7a1d;color:#fff;font-weight:800;font-size:15px;padding:14px 16px}
+html body .swh-week{background:#c9422a;color:#fff;font-weight:800;font-size:14px;padding:12px 18px}
+html body .swh-overall{background:#3a7a1d;color:#fff;font-weight:800;font-size:15px;padding:14px 18px}
 html body .swh-fill{grid-column:span 3}
 html body .swh-pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
 html body .swh-pay div{padding:16px 18px;border:1px solid var(--line,#e2e8f0);border-radius:16px;background:var(--panel-soft,#f6f9f8);display:grid;gap:5px}
@@ -26052,5 +26235,5 @@ html body .swh-pay-gross{background:#e0f3ec!important;border-color:#a9dcc9!impor
 html body .swh-pay-gross strong{color:#0e7556;font-size:24px}
 html body .swh-note{font-size:12px;color:var(--muted);margin:6px 0 16px}
 html body .swh-empty{padding:34px 8px;color:var(--muted);line-height:1.6}
-@media(max-width:700px){html body .swh-dialog{padding:24px 16px!important;margin-top:44px}html body .swh-pay{grid-template-columns:1fr}}
+@media(max-width:700px){html body .swh-pay{grid-template-columns:1fr}}
 </style>
