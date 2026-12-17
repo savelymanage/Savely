@@ -25990,8 +25990,8 @@ html body .dug-body>*{margin:0!important}
  }
  function initState(c){
   const saved=(data.salaryWorkHours||{})[c.date];
-  st=saved?{cut:c,start:saved.start||c.start,end:saved.end||c.date,rate:saved.rate?String(saved.rate):'',rows:JSON.parse(JSON.stringify(saved.rows||{})),weekends:!!saved.weekends}
-          :{cut:c,start:c.start,end:c.date,rate:lastRate(),rows:{},weekends:false};
+  st=saved?{cut:c,start:c.start,end:c.date,rate:saved.rate?String(saved.rate):'',rows:JSON.parse(JSON.stringify(saved.rows||{})),weekends:!!saved.weekends,hoursOnly:!!saved.hoursOnly}
+          :{cut:c,start:c.start,end:c.date,rate:lastRate(),rows:{},weekends:false,hoursOnly:false};
  }
 
  /* ---------- math ---------- */
@@ -26024,7 +26024,8 @@ html body .dug-body>*{margin:0!important}
   const holidays={};
   const holiday=iso=>{const y=Number(iso.slice(0,4));if(!holidays[y])holidays[y]=getPhilippineHolidays(y);return holidays[y].has(iso);};
   let html='',wk='',wkNum=0,openWeek=false;
-  const closeWeek=()=>{if(openWeek)html+='<div class="swh-row swh-week"><span>Total</span><span>Week '+wkNum+'</span><span class="swh-fill"></span><span data-wk="'+wk+'">0h 00m</span></div>';};
+  const fillHtml=()=>st.hoursOnly?'':'<span class="swh-fill"></span>';
+  const closeWeek=()=>{if(openWeek)html+='<div class="swh-row swh-week"><span>Total</span><span>Week '+wkNum+'</span>'+fillHtml()+'<span data-wk="'+wk+'">0h 00m</span></div>';};
   days().forEach(iso=>{
    const d=parse(iso),dow=d.getDay(),weekend=dow===0||dow===6,r=st.rows[iso]||{};
    if(weekend&&!st.weekends&&!(r.in||r.out||hasManual(r)))return;
@@ -26034,9 +26035,10 @@ html body .dug-body>*{margin:0!important}
    html+='<div class="swh-row swh-day'+(weekend?' is-weekend':'')+(hol?' is-holiday':'')+'" data-iso="'+iso+'">'+
     '<span class="swh-dayname">'+DOW[dow]+(hol?'<em>Holiday</em>':'')+'</span>'+
     '<span class="swh-date">'+MON[d.getMonth()]+' '+d.getDate()+'</span>'+
+    (st.hoursOnly?'':
     '<input type="text" data-f="in" autocomplete="off" placeholder="--:-- --" aria-label="Time in '+iso+'" value="'+time12(r.in)+'">'+
     '<input type="text" data-f="out" autocomplete="off" placeholder="--:-- --" aria-label="Time out '+iso+'" value="'+time12(r.out)+'">'+
-    '<input type="number" min="0" step="5" inputmode="numeric" data-f="brk" placeholder="0" aria-label="Break minutes '+iso+'" value="'+(r.brk||'')+'">'+
+    '<input type="number" min="0" step="5" inputmode="numeric" data-f="brk" placeholder="0" aria-label="Break minutes '+iso+'" value="'+(r.brk||'')+'">')+
     '<input type="text" class="swh-hrs'+(hasManual(r)?' is-manual':'')+'" data-f="hrs" inputmode="text" autocomplete="off" placeholder="—" aria-label="Hours '+iso+'" value="'+(hasManual(r)?durFmt(r.hrs):'')+'"></div>';
   });
   closeWeek();
@@ -26045,13 +26047,11 @@ html body .dug-body>*{margin:0!important}
    '<div class="panel-head"><div><h2>Work hours calculator</h2><div class="panel-sub">Dates are already filled in for the cutoff. Enter your time in and out, or paste hours copied from your spreadsheet.</div></div><button type="button" class="btn btn-light" data-swh="back">‹ Back to Salary</button></div>'+
    '<div class="swh-controls">'+
     '<label class="swh-field"><span>Cutoff</span><select id="swhCutoff">'+opts+'</select></label>'+
-    '<label class="swh-field"><span>From</span><input type="date" id="swhStart" value="'+st.start+'"></label>'+
-    '<label class="swh-field"><span>To</span><input type="date" id="swhEnd" value="'+st.end+'"></label>'+
     '<label class="swh-field"><span>Rate per hour (₱)</span><input type="number" id="swhRate" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 120.00" value="'+esc(st.rate)+'"></label>'+
-    '<button type="button" class="swh-eye'+(st.weekends?' is-on':'')+'" data-swh="eye" aria-pressed="'+st.weekends+'" title="'+(st.weekends?'Hide Saturdays and Sundays':'Show Saturdays and Sundays (optional work days)')+'">'+(st.weekends?eyeOn:eyeOff)+'<span>Weekends</span></button>'+
+    '<button type="button" class="swh-switch'+(st.hoursOnly?' is-on':'')+'" role="switch" data-swh="mode" aria-checked="'+st.hoursOnly+'" title="'+(st.hoursOnly?'Switch back to time in / time out':'Switch to entering hours only')+'"><i class="swh-track"><i class="swh-thumb"></i></i><span>Hours only</span></button>'+
    '</div>'+
-   '<div class="swh-sheet"><div class="swh-row swh-headrow"><span>Day</span><span>Date</span><span>Time in</span><span>Time out</span><span>Break (min)</span><span>Hours</span></div>'+html+
-   '<div class="swh-row swh-overall"><span>Overall total</span><span id="swhDays">0</span><span class="swh-fill"></span><span id="swhTotal">0h 00m</span></div></div>'+
+   '<div class="swh-sheet'+(st.hoursOnly?' is-hoursonly':'')+'"><div class="swh-row swh-headrow"><span>Day</span><span class="swh-datehead">Date<button type="button" class="swh-eye'+(st.weekends?' is-on':'')+'" data-swh="eye" aria-pressed="'+st.weekends+'" title="'+(st.weekends?'Hide Saturdays and Sundays':'Show Saturdays and Sundays (optional work days)')+'">'+(st.weekends?eyeOn:eyeOff)+'</button></span>'+(st.hoursOnly?'':'<span>Time in</span><span>Time out</span><span>Break (min)</span>')+'<span>Hours</span></div>'+html+
+   '<div class="swh-row swh-overall"><span>Overall total</span><span id="swhDays">0</span>'+fillHtml()+'<span id="swhTotal">0h 00m</span></div></div>'+
    '<div class="swh-pay"><div><span>Total hours</span><strong id="swhPayHours">0h 00m</strong></div><div><span>Rate</span><strong id="swhPayRate">—</strong></div><div class="swh-pay-gross"><span>Gross pay for this cutoff</span><strong id="swhPayGross">₱0.00</strong></div></div>'+
    '<p class="swh-note">Saving updates the gross amount of the selected cutoff. Its deductions and transfers stay as they are.</p>'+
    '<div class="form-actions" style="justify-content:flex-end"><button type="button" class="btn btn-secondary" data-swh="clear">Clear hours</button><button type="button" class="btn btn-primary" data-swh="save">Save to cutoff</button></div>';
@@ -26131,7 +26131,7 @@ html body .dug-body>*{margin:0!important}
   Object.keys(st.rows).forEach(iso=>{const r=st.rows[iso];if(r&&(r.in||r.out||hasManual(r))){const o={in:r.in||'',out:r.out||'',brk:Number(r.brk)||0};if(hasManual(r))o.hrs=Number(r.hrs)||0;rows[iso]=o;}});
   if(!data.salaryWorkHours||typeof data.salaryWorkHours!=='object')data.salaryWorkHours={};
   if(!data.salaryCutoffRecords||typeof data.salaryCutoffRecords!=='object')data.salaryCutoffRecords={};
-  data.salaryWorkHours[c.date]={start:st.start,end:st.end,rate,rows,weekends:st.weekends,seconds:t.total,gross:rate>0?gross:null,savedAt:new Date().toISOString()};
+  data.salaryWorkHours[c.date]={start:st.start,end:st.end,rate,rows,weekends:st.weekends,hoursOnly:!!st.hoursOnly,seconds:t.total,gross:rate>0?gross:null,savedAt:new Date().toISOString()};
   let msg='Work hours saved for the '+c.label+'.';
   if(rate>0){
    const rec=data.salaryCutoffRecords[c.date]||{deductions:[],transfers:[]};
@@ -26155,6 +26155,7 @@ html body .dug-body>*{margin:0!important}
    if(a==='back')window.showPage('salary');
    else if(a==='salary'){window.showPage('salary');document.getElementById('salaryDetailsOpenButton')?.click();}
    else if(a==='eye'){st.weekends=!st.weekends;render();}
+   else if(a==='mode'){st.hoursOnly=!st.hoursOnly;render();}
    else if(a==='save')save();
    else if(a==='clear'){st.rows={};render();}
    else if(a==='paste'){
@@ -26179,12 +26180,7 @@ html body .dug-body>*{margin:0!important}
   host.addEventListener('change',e=>{
    const el=e.target;
    if(el.id==='swhCutoff'){const c2=list.find(x=>x.date===el.value);if(c2){initState(c2);render();}}
-   else if(el.id==='swhStart'||el.id==='swhEnd'){
-    const v=el.value;if(!v)return;
-    if(el.id==='swhStart')st.start=v;else st.end=v;
-    if(st.start>st.end){if(el.id==='swhStart')st.end=st.start;else st.start=st.end;}
-    render();
-   }else if(el.dataset&&(el.dataset.f==='in'||el.dataset.f==='out')){
+   else if(el.dataset&&(el.dataset.f==='in'||el.dataset.f==='out')){
     const r=st.rows[el.closest('.swh-day').dataset.iso]||{},v=r[el.dataset.f];
     if(v)el.value=time12(v);else if(el.value.trim()){el.value='';toast('Time should look like 9:00 AM, 6pm or 1800');}
    }else if(el.dataset&&el.dataset.f==='hrs'){
@@ -26224,8 +26220,18 @@ html body .swh-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-en
 html body .swh-field{display:grid;gap:6px;flex:1 1 190px;min-width:150px}
 html body .swh-field span{font-size:12px;font-weight:700;color:var(--muted)}
 html body .swh-field input,html body .swh-field select{min-height:46px;width:100%}
-html body .swh-eye{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:1px solid var(--line,#d8e0e4);border-radius:12px;background:var(--panel,#fff);color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
-html body .swh-eye.is-on{background:#e0f3ec;border-color:#128765;color:#0e7556}
+html body .swh-switch{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border:1px solid var(--line,#d8e0e4);border-radius:12px;background:var(--panel,#fff);color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+html body .swh-track{position:relative;display:inline-block;width:36px;height:20px;border-radius:99px;background:#cfd6dc;transition:background .15s}
+html body .swh-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+html body .swh-switch.is-on{background:#e0f3ec;border-color:#128765;color:#0e7556}
+html body .swh-switch.is-on .swh-track{background:#128765}
+html body .swh-switch.is-on .swh-thumb{transform:translateX(16px)}
+html body .swh-datehead{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+html body .swh-eye{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:transparent;color:#fff;opacity:.85;cursor:pointer}
+html body .swh-eye svg{width:16px;height:16px}
+html body .swh-eye:hover{background:rgba(255,255,255,.22);opacity:1}
+html body .swh-eye.is-on{background:rgba(255,255,255,.3);opacity:1}
+html body .swh-sheet.is-hoursonly .swh-row{grid-template-columns:minmax(130px,1.3fr) minmax(84px,.8fr) minmax(130px,1.1fr);min-width:0}
 html body .swh-pastebar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border:1px dashed #9fd3bf;border-radius:14px;background:rgba(18,135,101,.05);font-size:12.5px;color:var(--muted);line-height:1.5}
 html body .swh-pastebar kbd{padding:1px 6px;border:1px solid var(--line,#cfd8dc);border-bottom-width:2px;border-radius:5px;background:var(--panel,#fff);font:inherit;font-size:11px;font-weight:700}
 html body .swh-sheet{border:1px solid var(--line,#e2e8f0);border-radius:16px;overflow:hidden;overflow-x:auto}
