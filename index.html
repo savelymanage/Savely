@@ -6377,7 +6377,7 @@ function renderSalaryCalendarYearTabs(){
    <div class="salary-year-picker-grid">${visible.map(year=>`<button type="button" ${year===selectedYear?'aria-current="true"':''} onclick="selectSalaryCalendarYear(${year})">${year}</button>`).join('')}</div>
    <div class="salary-year-picker-footer"><button type="button" aria-label="Previous years" onclick="changeSalaryYearPickerPage(-1)" ${salaryYearPickerPageStart===0?'disabled':''}>‹</button><span class="salary-year-picker-page">${salaryYearPickerPageStart+1}–${Math.min(salaryYearPickerPageStart+9,years.length)} / ${years.length}</span><button type="button" aria-label="Next years" onclick="changeSalaryYearPickerPage(1)" ${salaryYearPickerPageStart+9>=years.length?'disabled':''}>›</button></div>
   </div>
- </div><button type="button" class="btn btn-light salary-history-open" onclick="toggleSalaryHistoryView()">${salaryCalendarDisplayMode==='history'?'Calendar':'History'}</button>`;
+ </div><button type="button" class="btn btn-light salary-history-open salary-icon-btn" onclick="toggleSalaryHistoryView()" title="${salaryCalendarDisplayMode==='history'?'Calendar':'History'}" aria-label="${salaryCalendarDisplayMode==='history'?'Calendar':'History'}">${salaryCalendarDisplayMode==='history'?`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>`:`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`}</button><button type="button" class="btn btn-light salary-history-open salary-icon-btn" onclick="window.openWorkHours&&window.openWorkHours()" title="Work hours" aria-label="Work hours"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5"/></svg></button>`;
 }
 function toggleSalaryYearPicker(){salaryYearPickerOpen=!salaryYearPickerOpen;renderSalaryCalendarYearTabs();}
 function closeSalaryYearPicker(){
@@ -17755,10 +17755,6 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
       <span class="savely-mobile-fab-label">Calculator</span>
       <span class="savely-mobile-fab-icon savely-mobile-fab-secondary" aria-hidden="true">▤</span>
     </button>
-    <button type="button" class="savely-mobile-fab-item" id="savelyMobileWorkHoursAction" hidden>
-      <span class="savely-mobile-fab-label">Work hours</span>
-      <span class="savely-mobile-fab-icon savely-mobile-fab-secondary" aria-hidden="true">⏱</span>
-    </button>
     <button type="button" class="savely-mobile-fab-item" id="savelyMobileInterestAction" hidden>
       <span class="savely-mobile-fab-label">Interest Calculator</span>
       <span class="savely-mobile-fab-icon savely-mobile-fab-utility" aria-hidden="true">％</span>
@@ -17904,8 +17900,6 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     addButton.hidden=!action;
     // Interest Calculator is a Savings-only quick action, not a permanent sidebar item.
     if(interestButton)interestButton.hidden=page!=='page-financial-list';
-    const workHoursButton=document.getElementById('savelyMobileWorkHoursAction');
-    if(workHoursButton)workHoursButton.hidden=page!=='page-salary';
     if(action){
       addLabel.textContent=action.label;
       addIcon.textContent=action.icon;
@@ -17959,10 +17953,6 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     }else{
       document.getElementById('savelyCalculatorFab')?.click();
     }
-  });
-  document.getElementById('savelyMobileWorkHoursAction')?.addEventListener('click',()=>{
-    close();
-    if(typeof window.openWorkHours==='function')window.openWorkHours();
   });
   if(interestButton)interestButton.addEventListener('click',()=>{
     close();
@@ -26078,7 +26068,22 @@ html body .dug-body>*{margin:0!important}
   const rate=Math.max(0,Number(rec.rate)||0);
   return {sec,days:n,rate,gross:rate>0?Math.round(sec/3600*rate*100)/100:null,savedAt:rec.savedAt||''};
  }
- function historyMonths(){return [...new Set(list.map(c=>c.start.slice(0,7)))].sort();}
+ /* A finished period with nothing saved is left out; saved periods and the current/upcoming ones stay. */
+ const todayIso=()=>isoOf(new Date());
+ const periodShown=c=>!!summarize(c)||c.end>=todayIso();
+ function historyMonths(){return [...new Set(list.filter(periodShown).map(c=>c.start.slice(0,7)))].sort();}
+ function periodDetail(c){
+  const rec=(data.salaryWorkHours||{})[c.date];if(!rec)return '';
+  const wkOrder=[];days0(c).forEach(iso=>{const k=weekKey(iso);if(!wkOrder.includes(k))wkOrder.push(k);});
+  const byWeek={};
+  Object.keys(rec.rows||{}).sort().forEach(iso=>{if(iso<c.start||iso>c.end)return;const v=rowSec(rec.rows[iso]);if(v>0)(byWeek[weekKey(iso)]=byWeek[weekKey(iso)]||[]).push([iso,v]);});
+  return Object.keys(byWeek).sort().map(k=>{
+   const items=byWeek[k],tot=items.reduce((a,x)=>a+x[1],0);
+   return '<div class="swh-hweek"><div class="swh-hweek-head"><span>Week '+(wkOrder.indexOf(k)+1)+'</span><strong>'+durFmt(tot)+'</strong></div>'+
+    items.map(x=>{const d=parse(x[0]);return '<div class="swh-hday"><span>'+DOW[d.getDay()]+'</span><span>'+MON[d.getMonth()]+' '+d.getDate()+'</span><strong>'+durFmt(x[1])+'</strong></div>';}).join('')+'</div>';
+  }).join('');
+ }
+ function days0(c){const out=[];let cur=c.start,g=0;while(cur<=c.end&&g++<40){out.push(cur);cur=addDays(cur,1);}return out;}
  function pickHistoryMonth(){
   const months=historyMonths();if(!months.length)return '';
   if(months.includes(histMonth))return histMonth;
@@ -26089,11 +26094,11 @@ html body .dug-body>*{margin:0!important}
  }
  function renderHistory(host){
   const months=historyMonths(),m=pickHistoryMonth(),idx=months.indexOf(m);
-  const head='<div class="panel-head"><div><h2>Work hours history</h2><div class="panel-sub">Two summaries per month, one for each half: the 1st–15th and the 16th–end of the month.</div></div><div class="swh-headbtns"><button type="button" class="btn btn-light" data-swh="calc">‹ Back to calculator</button><button type="button" class="btn btn-light" data-swh="back">Back to Salary</button></div></div>';
+  const head='<div class="panel-head"><div><h2>Work hours history</h2><div class="panel-sub">Two summaries per month, one for each half: the 1st–15th and the 16th–end of the month.</div></div><div class="swh-headbtns"><button type="button" class="btn btn-light" data-swh="calc">Open calculator</button><button type="button" class="btn btn-light" data-swh="back">Back to Salary</button></div></div>';
   if(!m){host.innerHTML=head+'<div class="swh-empty">Add your salary details and pay schedule first so Savely knows your cutoff dates.</div>';return;}
   const label=MONTH_FULL[Number(m.slice(5,7))-1]+' '+m.slice(0,4);
   const pager='<div class="swh-hpager"><button type="button" class="btn btn-light" data-swh="hprev"'+(idx<=0?' disabled':'')+' aria-label="Previous month">‹</button><strong>'+label+'</strong><button type="button" class="btn btn-light" data-swh="hnext"'+(idx>=months.length-1?' disabled':'')+' aria-label="Next month">›</button></div>';
-  const halves=list.filter(c=>c.start.slice(0,7)===m).sort((a,b)=>a.start.localeCompare(b.start));
+  const halves=list.filter(c=>c.start.slice(0,7)===m&&periodShown(c)).sort((a,b)=>a.start.localeCompare(b.start));
   const cards=halves.map(c=>{
    const sm=summarize(c),a=parse(c.start),b=parse(c.end);
    const title=MON[a.getMonth()]+' '+a.getDate()+'–'+b.getDate()+', '+b.getFullYear();
@@ -26101,6 +26106,7 @@ html body .dug-body>*{margin:0!important}
    if(!sm)return '<div class="swh-hcard is-empty"><div class="swh-hcard-top"><div><small>'+half+'</small><h3>'+title+'</h3></div><span class="swh-hbadge">Not saved</span></div><p class="swh-hnone">No hours saved for this period yet.</p><div class="swh-hpaid">Paid '+esc(fmtDate(c.date))+'</div><button type="button" class="btn btn-primary" data-swh="open" data-date="'+c.date+'">Add hours</button></div>';
    return '<div class="swh-hcard"><div class="swh-hcard-top"><div><small>'+half+'</small><h3>'+title+'</h3></div><span class="swh-hbadge is-saved">Saved</span></div>'+
     '<div class="swh-hbig"><span>Total hours</span><strong>'+durFmt(sm.sec)+'</strong></div>'+
+    '<div class="swh-hdays">'+periodDetail(c)+'</div>'+
     '<div class="swh-hstats"><div><span>Days worked</span><strong>'+sm.days+'</strong></div><div><span>Rate</span><strong>'+(sm.rate>0?peso(sm.rate)+' / hr':'—')+'</strong></div><div><span>Gross pay</span><strong>'+(sm.gross===null?'—':peso(sm.gross))+'</strong></div></div>'+
     '<div class="swh-hpaid">Paid '+esc(fmtDate(c.date))+(sm.savedAt?' · saved '+esc(fmtDate(sm.savedAt.slice(0,10))):'')+'</div>'+
     '<button type="button" class="btn btn-secondary" data-swh="open" data-date="'+c.date+'">Edit hours</button></div>';
@@ -26250,7 +26256,7 @@ html body .dug-body>*{margin:0!important}
   });
  }
  function openPage(){
-  list=buildCutoffs();view='calc';
+  list=buildCutoffs();view='history';histMonth='';
   const c=defaultCutoff();if(c)initState(c);
   wire();render();
  }
@@ -26310,6 +26316,7 @@ html body .swh-pay span{font-size:12px;color:var(--muted)}
 html body .swh-pay strong{font-size:20px}
 html body .swh-pay-gross{background:#e0f3ec!important;border-color:#a9dcc9!important}
 html body .swh-pay-gross strong{color:#0e7556;font-size:24px}
+html body #page-salary #salaryCalendarYearTabs > .salary-icon-btn{min-width:40px!important;width:40px!important;padding:0!important;display:inline-grid!important;place-items:center!important}
 html body .swh-headbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 html body .swh-hpager{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px 0 18px}
 html body .swh-hpager strong{min-width:190px;text-align:center;font-size:20px}
@@ -26322,7 +26329,12 @@ html body .swh-hcard small{font-size:12px;font-weight:700;color:var(--muted)}
 html body .swh-hcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 html body .swh-hbadge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(120,134,150,.15);color:var(--muted)}
 html body .swh-hbadge.is-saved{background:#e0f3ec;color:#0e7556}
-html body .swh-hbig{display:grid;gap:4px;padding:16px;border-radius:14px;background:#e0f3ec;color:#0e7556}
+html body .swh-hbig{display:grid;gap:4px;padding:16px;border-radius:14px;background:#c9422a;color:#fff}
+html body .swh-hdays{display:grid;gap:12px}
+html body .swh-hweek{border:1px solid var(--line,#e2e8f0);border-radius:12px;overflow:hidden}
+html body .swh-hweek-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:rgba(201,66,42,.1);font-size:13px;color:#c9422a}
+html body .swh-hday{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:8px 14px;border-top:1px solid var(--line,#eef2f4);font-size:13px}
+html body .swh-hday strong{font-size:13px}
 html body .swh-hbig span{font-size:12px;font-weight:700}
 html body .swh-hbig strong{font-size:30px}
 html body .swh-hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
