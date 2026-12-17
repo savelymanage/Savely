@@ -25977,12 +25977,20 @@ html body .dug-body>*{margin:0!important}
    for(let m=0;m<12;m++)getSalaryPaydayEntries(sched,y,m).forEach(en=>{if(!salaryCutoffRemoved(en.date))out.push({...en,year:y,monthly});});
   }
   out.sort((a,b)=>a.date.localeCompare(b.date)||a.index-b.index);
-  out.forEach((c,i)=>{c.start=i?addDays(out[i-1].date,1):addDays(c.date,-14);c.label=(c.index===0?'1st':'2nd')+' cutoff · '+fmtDate(c.date);c.selectable=c.date>=isoOf(new Date()).slice(0,7)+'-01';});
+  /* Work period is always a half month: 1–15 or 16–end of month. The payday only says when it is paid. */
+  const period=c=>{
+   const y=Number(c.scheduledDate.slice(0,4)),m=Number(c.scheduledDate.slice(5,7))-1,sd=c.scheduledDay;
+   if(sd>=28)return {start:isoOf(new Date(y,m,16)),end:isoOf(new Date(y,m+1,0))};
+   if(sd<=10){const pm=new Date(y,m-1,1);return {start:isoOf(new Date(pm.getFullYear(),pm.getMonth(),16)),end:isoOf(new Date(y,m,0))};}
+   return {start:isoOf(new Date(y,m,1)),end:isoOf(new Date(y,m,15))};
+  };
+  const rangeLabel=(a,b)=>{const x=parse(a),z=parse(b);return MON[x.getMonth()]+' '+x.getDate()+'–'+(x.getMonth()===z.getMonth()?'':MON[z.getMonth()]+' ')+z.getDate()+', '+z.getFullYear();};
+  out.forEach((c,i)=>{const pr=period(c);c.start=pr.start;c.end=pr.end;c.label=rangeLabel(c.start,c.end)+' · paid '+fmtDate(c.date);c.selectable=c.date>=isoOf(new Date()).slice(0,7)+'-01';});
   return out;
  }
  function defaultCutoff(){
   const today=isoOf(new Date()),sel=list.filter(c=>c.selectable);
-  return sel.find(c=>c.start<=today&&today<=c.date)||sel.find(c=>c.date>=today)||sel[sel.length-1]||list[list.length-1];
+  return sel.find(c=>c.start<=today&&today<=c.end)||sel.find(c=>c.start<=today&&today<=c.date)||sel.find(c=>c.date>=today)||sel[sel.length-1]||list[list.length-1];
  }
  function lastRate(){
   const all=Object.values(data.salaryWorkHours||{}).filter(x=>Number(x.rate)>0).sort((a,b)=>String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
@@ -25990,8 +25998,8 @@ html body .dug-body>*{margin:0!important}
  }
  function initState(c){
   const saved=(data.salaryWorkHours||{})[c.date];
-  st=saved?{cut:c,start:c.start,end:c.date,rate:saved.rate?String(saved.rate):'',rows:JSON.parse(JSON.stringify(saved.rows||{})),weekends:!!saved.weekends,hoursOnly:!!saved.hoursOnly}
-          :{cut:c,start:c.start,end:c.date,rate:lastRate(),rows:{},weekends:false,hoursOnly:false};
+  st=saved?{cut:c,start:c.start,end:c.end,rate:saved.rate?String(saved.rate):'',rows:JSON.parse(JSON.stringify(saved.rows||{})),weekends:!!saved.weekends,hoursOnly:!!saved.hoursOnly}
+          :{cut:c,start:c.start,end:c.end,rate:lastRate(),rows:{},weekends:false,hoursOnly:false};
  }
 
  /* ---------- math ---------- */
