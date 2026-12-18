@@ -26078,6 +26078,7 @@ html body .dug-body>*{margin:0!important}
   let d=b-a;if(d<0)d+=1440;
   return Math.max(0,d-Math.max(0,Number(r.brk)||0))*60;
  }
+ const rowHas=q=>!!q&&!!(q.in||q.out||q.brk||(q.hrs!==undefined&&q.hrs!==null&&q.hrs!==''));
  const hasManual=r=>!!r&&r.hrs!==undefined&&r.hrs!==null&&r.hrs!=='';
  const rowSec=r=>hasManual(r)?Math.max(0,Number(r.hrs)||0):computedSec(r);
  const weekKey=iso=>{const d=parse(iso),dow=(d.getDay()+6)%7;return addDays(iso,-dow);};
@@ -26106,14 +26107,14 @@ html body .dug-body>*{margin:0!important}
   const hasData=q=>!!q&&!!(q.in||q.out||q.brk||hasManual(q));
   const wkDays=k=>[5,6].map(n=>addDays(k,n)).filter(i=>i>=st.start&&i<=st.end);
   const hasWknd=k=>wkDays(k).length>0;
-  const wkOn=k=>!!st.weekends||!!(st.wkEnd&&st.wkEnd[k])||wkDays(k).some(i=>hasData(st.rows[i]));
+  
   const fillHtml=()=>st.hoursOnly?'':'<span class="swh-fill"></span>';
   const closeWeek=()=>{if(openWeek)html+='<div class="swh-row swh-week"><span>Total</span><span></span>'+fillHtml()+'<span data-wk="'+wk+'">0h 00m</span></div>';};
   days().forEach(iso=>{
    const d=parse(iso),dow=d.getDay(),weekend=dow===0||dow===6,r=st.rows[iso]||{};
-   const k=weekKey(iso);st.wkEnd=st.wkEnd||{};
-   if(weekend&&!st.weekends&&!st.wkEnd[k]&&!(r.in||r.out||r.brk||hasManual(r)))return;
-   if(k!==wk){closeWeek();wk=k;wkNum++;openWeek=true;html+='<div class="swh-row swh-weektitle"><span>Week '+wkNum+'</span>'+(hasWknd(k)?'<button type="button" class="swh-addwk'+(wkOn(k)?' is-on':'')+'" data-swh="wkend" data-wkey="'+k+'" title="'+(wkOn(k)?'Hide Saturday & Sunday':'Add Saturday & Sunday')+'" aria-pressed="'+wkOn(k)+'">'+(wkOn(k)?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>')+'<span>Sat &amp; Sun</span></button>':'')+'</div>';}
+   const k=weekKey(iso);st.wkDay=st.wkDay||{};
+   if(weekend&&!st.weekends&&!st.wkDay[iso]&&!(r.in||r.out||r.brk||hasManual(r)))return;
+   if(k!==wk){closeWeek();wk=k;wkNum++;openWeek=true;html+='<div class="swh-row swh-weektitle"><span>Week '+wkNum+'</span>'+(hasWknd(k)?'<div class="swh-wkadd"><button type="button" class="swh-addwk" data-swh="wkmenu" aria-haspopup="true" aria-expanded="false" title="Add Saturday or Sunday" aria-label="Add Saturday or Sunday"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="swh-wkmenu" hidden>'+wkDays(k).map(i=>{const d2=parse(i),on=!!st.weekends||!!st.wkDay[i]||hasData(st.rows[i]);return '<button type="button" class="swh-wkopt'+(on?' is-on':'')+'" data-swh="wkday" data-iso="'+i+'"><span>'+DOW[d2.getDay()]+'</span><em>'+MON[d2.getMonth()]+' '+d2.getDate()+'</em><i>'+(on?'✓':'+')+'</i></button>';}).join('')+'</div></div>':'')+'</div>';}
    const hol=holiday(iso);st.holOn=st.holOn||{};const holOn=hol&&(!!st.holOn[iso]||!!(r.in||r.out||r.brk||hasManual(r)));const off=hol&&!holOn?' disabled':'';
    html+='<div class="swh-row swh-day'+(weekend?' is-weekend':'')+(hol?' is-holiday':'')+(hol&&!holOn?' is-holoff':'')+'" data-iso="'+iso+'">'+
     '<span class="swh-dayname">'+(hol?'<button type="button" class="swh-hol'+(holOn?' is-on':'')+'" data-swh="hol" data-iso="'+iso+'" aria-pressed="'+holOn+'" title="'+(holOn?'Tap to turn off (did not work this holiday)':'Tap if you worked this holiday')+'">'+(holOn?eyeOn:eyeOff)+'</button>':'')+MON[d.getMonth()]+' '+d.getDate()+'</span>'+
@@ -26176,15 +26177,9 @@ html body .dug-body>*{margin:0!important}
   histMonth=withData.length?withData[withData.length-1]:(months.includes(cur)?cur:months[months.length-1]);
   return histMonth;
  }
- function renderHistory(host){
-  const months=historyMonths(),m=pickHistoryMonth(),idx=months.indexOf(m);
-  const pager=m?'<div class="swh-hpager"><button type="button" class="btn btn-light" data-swh="hprev"'+(idx<=0?' disabled':'')+' aria-label="Previous month">‹</button><strong>'+MONTH_FULL[Number(m.slice(5,7))-1]+' '+m.slice(0,4)+'</strong><button type="button" class="btn btn-light" data-swh="hnext"'+(idx>=months.length-1?' disabled':'')+' aria-label="Next month">›</button></div>':'';
-  const hasP=idx>0,hasN=idx>-1&&idx<months.length-1;
-  const dots=m?'<div class="swh-hdots" role="group" aria-label="Months"><button type="button" class="swh-hdot'+(hasP?'':' is-none')+'" data-swh="hprev"'+(hasP?'':' disabled')+' aria-label="Previous month"></button><button type="button" class="swh-hdot is-cur" aria-label="Current month" aria-current="true"></button><button type="button" class="swh-hdot'+(hasN?'':' is-none')+'" data-swh="hnext"'+(hasN?'':' disabled')+' aria-label="Next month"></button></div>':'';
-  const head='<div class="panel-head"><div><h2>Work hours history</h2><div class="panel-sub">Two summaries per month, one for each half: the 1st–15th and the 16th–end of the month.</div></div>'+pager+'</div>';
-  if(!m){host.innerHTML=head+'<div class="swh-empty">Add your salary details and pay schedule first so Savely knows your cutoff dates.</div>';return;}
+ function cardsFor(m){
   const halves=list.filter(c=>c.start.slice(0,7)===m&&periodShown(c)).sort((a,b)=>a.start.localeCompare(b.start));
-  const cards=halves.map(c=>{
+  return halves.map(c=>{
    const sm=summarize(c),a=parse(c.start),b=parse(c.end);
    const title=MON[a.getMonth()]+' '+a.getDate()+'–'+b.getDate()+', '+b.getFullYear();
    const half=a.getDate()===1?'First half':'Second half';
@@ -26195,8 +26190,27 @@ html body .dug-body>*{margin:0!important}
     '<div class="swh-hstats"><div><span>Days worked</span><strong>'+sm.days+'</strong></div><div><span>Rate</span><strong>'+(sm.rate>0?peso(sm.rate)+' / hr':'—')+'</strong></div><div><span>Gross pay</span><strong>'+(sm.gross===null?'—':peso(sm.gross))+'</strong></div></div></div>'+
     '<div class="swh-hpaid">Paid '+esc(fmtDate(c.date))+(sm.savedAt?' · saved '+esc(fmtDate(sm.savedAt.slice(0,10))):'')+'</div></div>';
   }).join('');
-  const dir=histDir;histDir=0;
-  host.innerHTML=head+dots+'<div class="swh-hgrid'+(dir>0?' slide-next':dir<0?' slide-prev':'')+'">'+(cards||'<div class="swh-empty">No cutoffs for this month.</div>')+'</div>';
+ }
+ function updHistUI(host,ms,i){
+  const st2=host.querySelector('.swh-hpager strong'),m=ms[i];
+  if(st2&&m)st2.textContent=MONTH_FULL[Number(m.slice(5,7))-1]+' '+m.slice(0,4);
+  host.querySelectorAll('[data-swh=hprev]').forEach(b=>{b.disabled=i<=0;});
+  host.querySelectorAll('[data-swh=hnext]').forEach(b=>{b.disabled=i>=ms.length-1;});
+ }
+ function renderHistory(host){
+  const months=historyMonths(),m=pickHistoryMonth(),idx=months.indexOf(m);
+  const pager=m?'<div class="swh-hpager"><button type="button" class="btn btn-light" data-swh="hprev"'+(idx<=0?' disabled':'')+' aria-label="Previous month">‹</button><strong>'+MONTH_FULL[Number(m.slice(5,7))-1]+' '+m.slice(0,4)+'</strong><button type="button" class="btn btn-light" data-swh="hnext"'+(idx>=months.length-1?' disabled':'')+' aria-label="Next month">›</button></div>':'';
+  const head='<div class="panel-head"><div><h2>Work hours history</h2><div class="panel-sub">Two summaries per month, one for each half: the 1st–15th and the 16th–end of the month.</div></div>'+pager+'</div>';
+  if(!m){host.innerHTML=head+'<div class="swh-empty">Add your salary details and pay schedule first so Savely knows your cutoff dates.</div>';return;}
+  const panes=months.map(mm=>'<div class="swh-hpane" data-m="'+mm+'"><div class="swh-hgrid">'+(cardsFor(mm)||'<div class="swh-empty">No cutoffs for this month.</div>')+'</div></div>').join('');
+  const dots='<div class="cf-dots swh-hdots2" role="group" aria-label="Months"><button type="button" data-swh="hprev"'+(idx<=0?' disabled':'')+' aria-label="Previous month"></button><button type="button" aria-current="true" aria-label="Current month"></button><button type="button" data-swh="hnext"'+(idx>=months.length-1?' disabled':'')+' aria-label="Next month"></button></div>';
+  host.innerHTML=head+'<div class="swh-htrack" id="swhTrack">'+panes+'</div>'+dots;
+  const tr=host.querySelector('#swhTrack');
+  tr.scrollLeft=idx*tr.clientWidth;
+  tr.addEventListener('scroll',()=>{clearTimeout(tr._t);tr._t=setTimeout(()=>{
+   const ms=historyMonths(),i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)),mm=ms[i];
+   if(mm&&mm!==histMonth){histMonth=mm;updHistUI(host,ms,i);}
+  },90);},{passive:true});
  }
  function recalc(){
   const host=root();if(!host)return;
@@ -26291,18 +26305,23 @@ html body .dug-body>*{margin:0!important}
  function wire(){
   const host=root();if(!host||host.dataset.wired)return;host.dataset.wired='1';
   host.addEventListener('click',e=>{
+   if(!e.target.closest('.swh-wkadd'))host.querySelectorAll('.swh-wkmenu').forEach(x=>x.setAttribute('hidden',''));
    const b=e.target.closest('[data-swh]');if(!b)return;
    const a=b.dataset.swh;
    if(a==='back')window.showPage('salary');
    else if(a==='salary'){window.showPage('salary');document.getElementById('salaryDetailsOpenButton')?.click();}
    else if(a==='eye'){st.weekends=!st.weekends;render();}
-   else if(a==='wkend'){st.wkEnd=st.wkEnd||{};const k=b.dataset.wkey,on=!!st.weekends||!!st.wkEnd[k]||[5,6].some(n=>{const i=addDays(k,n),q=st.rows[i];return i>=st.start&&i<=st.end&&q&&(q.in||q.out||q.brk||hasManual(q));});
-    if(on){st.weekends=false;delete st.wkEnd[k];[5,6].forEach(n=>{delete st.rows[addDays(k,n)];});}else st.wkEnd[k]=true;render();}
+   else if(a==='wkmenu'){const menu=b.parentNode.querySelector('.swh-wkmenu'),open=menu.hasAttribute('hidden');host.querySelectorAll('.swh-wkmenu').forEach(x=>x.setAttribute('hidden',''));host.querySelectorAll('.swh-addwk').forEach(x=>x.setAttribute('aria-expanded','false'));if(open){menu.removeAttribute('hidden');b.setAttribute('aria-expanded','true');}}
+   else if(a==='wkday'){st.wkDay=st.wkDay||{};const iso=b.dataset.iso;
+    if(st.weekends){days().forEach(i=>{const w=parse(i).getDay();if(w===0||w===6)st.wkDay[i]=true;});st.weekends=false;}
+    const on=!!st.wkDay[iso]||rowHas(st.rows[iso]);
+    if(on){delete st.wkDay[iso];delete st.rows[iso];}else st.wkDay[iso]=true;
+    render();}
    else if(a==='hol'){st.holOn=st.holOn||{};const iso=b.dataset.iso,on=!!st.holOn[iso]||!!(st.rows[iso]&&(st.rows[iso].in||st.rows[iso].out||st.rows[iso].brk||hasManual(st.rows[iso])));if(on){delete st.holOn[iso];delete st.rows[iso];}else st.holOn[iso]=true;render();}
    else if(a==='mode'){st.hoursOnly=!st.hoursOnly;render();}
    else if(a==='history'){view='history';histMonth=st.cut.start.slice(0,7);render();window.scrollTo(0,0);}
    else if(a==='calc'){view='calc';render();window.scrollTo(0,0);}
-   else if(a==='hprev'||a==='hnext'){const ms=historyMonths(),i=ms.indexOf(histMonth)+(a==='hnext'?1:-1);if(ms[i]){histDir=a==='hnext'?1:-1;histMonth=ms[i];render();}}
+   else if(a==='hprev'||a==='hnext'){const tr=host.querySelector('#swhTrack'),ms=historyMonths(),i=ms.indexOf(histMonth)+(a==='hnext'?1:-1);if(ms[i]){if(tr)tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'});else{histMonth=ms[i];render();}}}
    else if(a==='open'){const c2=list.find(x=>x.date===b.dataset.date);if(c2){initState(c2);view='calc';render();window.scrollTo(0,0);}}
    else if(a==='save')save();
    else if(a==='clear'){st.rows={};render();}
@@ -26336,15 +26355,6 @@ html body .dug-body>*{margin:0!important}
     if(hasManual(r))el.value=durFmt(r.hrs);else if(el.value.trim()){el.value='';toast('Hours should look like 5h 30m, 5:30 or 5.5');}
    }
   });
-  let tx=null,ty=null;
-  host.addEventListener('touchstart',e=>{if(view!=='history'||!e.touches[0]){tx=null;return;}tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
-  host.addEventListener('touchend',e=>{
-   if(tx===null||view!=='history')return;
-   const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
-   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
-   const ms=historyMonths(),i=ms.indexOf(histMonth)+(dx<0?1:-1);
-   if(ms[i]){histDir=dx<0?1:-1;histMonth=ms[i];render();}
-  },{passive:true});
   host.addEventListener('paste',e=>{
    const el=e.target,row=el.closest&&el.closest('.swh-day');if(!row||!el.dataset.f)return;
    const text=(e.clipboardData||window.clipboardData).getData('text');if(!text)return;
@@ -26594,6 +26604,46 @@ html body .swh-hcard .swh-hbig .swh-hstats strong{font-size:28px!important;line-
  html body .swh-hcard .swh-hbig .swh-hbig-main span,html body .swh-hcard .swh-hbig .swh-hstats span{font-size:14px}
 }
 </style>
+<style id="savely-work-hours-css-v8">
+/* history: month slider */
+html body .swh-htrack{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:22px;overscroll-behavior-x:contain}
+html body .swh-htrack::-webkit-scrollbar{display:none}
+html body .swh-hpane{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box}
+html body .swh-hpane .swh-hgrid{margin-top:0}
+html body .swh-hdots2{margin:20px 0 4px}
+html body .swh-hdots2 button:disabled{opacity:.35;cursor:default}
+/* history green card: moderate text */
+html body .swh-hcard .swh-hbig{padding:24px;gap:18px}
+html body .swh-hcard .swh-hbig .swh-hbig-main span{font-size:15px!important}
+html body .swh-hcard .swh-hbig .swh-hbig-main strong{font-size:30px!important;line-height:1.15}
+html body .swh-hcard .swh-hbig .swh-hstats span{font-size:13px!important}
+html body .swh-hcard .swh-hbig .swh-hstats strong{font-size:19px!important;line-height:1.2}
+/* calculator green containers */
+html body .swh-page .swh-pay>div{padding:26px 26px;min-height:130px;gap:8px;align-content:center}
+html body .swh-page .swh-pay>div>span{font-size:15px!important;font-weight:700}
+html body .swh-page .swh-pay>div>strong{font-size:28px!important;line-height:1.15}
+html body .swh-page .swh-pay>div>small{font-size:15px!important;font-weight:700}
+html body .swh-page .swh-pay-gross>strong{font-size:30px!important}
+/* calculator normal text */
+html body .swh-page .swh-headrow{font-size:14px}
+html body .swh-page .swh-day,html body .swh-page .swh-week,html body .swh-page .swh-weektitle{font-size:15px}
+html body .swh-page .swh-day input{font-size:15px;min-height:42px}
+html body .swh-page .swh-field span{font-size:13.5px}
+/* add Sat/Sun: green icon button + picker */
+html body .swh-wkadd{position:relative;display:inline-flex}
+html body .swh-addwk{width:34px;height:34px;padding:0;display:inline-grid;place-items:center;border:0;border-radius:10px;background:#128765;color:#fff;cursor:pointer;box-shadow:0 4px 10px -4px rgba(18,135,101,.6)}
+html body .swh-addwk:hover{background:#0e7556}
+html body .swh-addwk span{display:none}
+html body .swh-wkmenu{position:absolute;right:0;top:40px;z-index:30;min-width:210px;padding:6px;background:var(--panel,#fff);border:1px solid var(--line,#e2e8f0);border-radius:14px;box-shadow:0 18px 40px -16px rgba(16,40,32,.35)}
+html body .swh-wkmenu[hidden]{display:none}
+html body .swh-wkopt{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+html body .swh-wkopt:hover{background:rgba(18,135,101,.08)}
+html body .swh-wkopt span{flex:1}
+html body .swh-wkopt em{font-style:normal;font-weight:600;color:var(--muted);font-size:13px}
+html body .swh-wkopt i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e0f3ec;color:#0e7556;font-size:13px;font-weight:800}
+html body .swh-wkopt.is-on i{background:#128765;color:#fff}
+</style>
+
 
 
 
