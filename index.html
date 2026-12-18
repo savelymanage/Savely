@@ -5358,7 +5358,7 @@ html body .sv-range button{padding:0 16px!important}
 <button type="button" class="financial-tab" data-settings-tab="backup">Data Backup</button>
 <button type="button" class="financial-tab" data-settings-tab="security">Local Security</button>
 <button type="button" class="financial-tab" data-settings-tab="account">Account</button><button type="button" class="financial-tab" data-settings-tab="themes">Themes</button><button type="button" class="financial-tab" data-settings-tab="version-history">Version History</button>
-</div><div class="section-grid"><div class="panel" id="settingsDateTimePanel" data-settings-panel="datetime"><div class="panel-head"><div><h2>Date &amp; time</h2><div class="panel-sub">Your local time, updated every second.</div></div><span class="pill">LIVE</span></div><div class="dt-hero"><div class="dt-hero-glow" aria-hidden="true"></div><div class="dt-hero-body"><div id="settingsLiveDateTime" aria-live="off"><div class="dt-time"><span class="dt-hm">--:--</span></div><div class="dt-date">Loading date…</div></div><div class="dt-chips"><span class="dt-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="dateTimeZoneLabel">Timezone: Asia/Manila (UTC+8)</span></span></div></div><button class="dt-edit" type="button" onclick="openDateTimeSettings()">✎ Edit date &amp; time</button></div><div class="dt-loc" id="weatherLocationSettings"><div class="dt-loc-icon" aria-hidden="true">📍</div><div class="dt-loc-copy"><strong>Weather location</strong><div class="panel-sub">Choose a Philippine region, province, city/municipality, and barangay.</div><div id="weatherLocationSummary" class="dt-loc-summary">Using device location when available</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openWeatherLocationSettings()">✎ Edit location</button></div></div><div class="panel" id="settingsBackupPanel" data-settings-panel="backup"><div class="panel-head"><div><h2>Data backup</h2><div class="panel-sub">Save a copy of your records or restore a backup.</div></div></div><p class="muted">Your data is stored locally and synced to your signed-in account when Supabase database setup is complete. Export a backup regularly.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-primary" onclick="backupJSON()">↓ Download backup</button><label class="btn btn-light">↑ Restore backup<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label><button class="btn btn-danger" type="button" onclick="deleteAllRecords()">Delete all your records</button></div></div><div class="panel" id="settingsRecurringPanel" data-settings-panel="recurring"><div class="panel-head"><div><h2>Recurring deposits</h2><div class="panel-sub">Track planned deposits. This file does not execute bank transfers.</div></div><button class="btn btn-primary" onclick="openModal('recurring')">＋ Add schedule</button></div><div id="recurringList"></div></div><div class="panel" id="settingsSecurityPanel" data-settings-panel="security"><div class="panel-head"><div><h2>Local security</h2></div></div><p class="muted">Savely uses Supabase email one-time-code authentication. Cloud financial-data sync requires the savely_user_data table and row-level security policies to be configured.</p><div class="theme-choice-card" id="savelyFpSetting" style="margin:14px 0"><div class="theme-choice-copy"><div class="theme-choice-icon">🔐</div><div><strong>Fingerprint to show figures</strong><div class="panel-sub" id="savelyFpNote">On phones, tapping the eye icon to show hidden amounts asks for your fingerprint or face unlock.</div></div></div><label style="display:inline-flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="savelyFpToggle" style="width:20px;height:20px"> On</label></div><button class="btn btn-danger" onclick="resetData()">Reset all local data</button></div><div class="panel" id="settingsThemesPanel" data-settings-panel="themes"><div class="panel-head"><div><h2>Themes</h2><div class="panel-sub">Personalize the appearance of Savely on this device.</div></div></div><div class="theme-choice-card"><div class="theme-choice-copy"><div class="theme-choice-icon" id="themeModeIcon">🌗</div><div><strong>Day &amp; night mode</strong><p class="muted" style="margin:4px 0 0">Automatically switches to a dark UI at night and returns to the white UI in the morning.</p></div></div><div class="field" style="min-width:180px;max-width:220px"><label for="themeModeSelect">Theme mode</label><select id="themeModeSelect" aria-label="Theme mode"><option value="auto">Automatic (Day &amp; Night)</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div></div><div class="panel-sub" id="themeStatus" style="margin-top:12px">Automatic mode: light from 6:00 AM to 5:59 PM, dark from 6:00 PM to 5:59 AM.</div><div class="xmas-card" id="xmasCard"><div class="xmas-top"><div class="theme-choice-copy"><div class="theme-choice-icon">🎄</div><div><strong>Christmas theme</strong><p class="muted" style="margin:4px 0 0">Snow, twinkling lights and a festive look. Available every December only.</p></div></div><label class="xmas-switch" aria-label="Turn Christmas theme on or off"><input type="checkbox" id="xmasToggle"><span></span></label></div><div class="xmas-cd" id="xmasCountdown" aria-live="off"></div><div class="panel-sub" id="xmasNote"></div></div></div><div class="panel" id="settingsVersionHistoryPanel" data-settings-panel="version-history"><div class="panel-head"><div><h2>Version history</h2><div class="panel-sub">Review Savely updates by version and importance.</div></div></div><div id="savelyVersionHistory"></div></div><div class="panel" id="settingsAccountPanel" data-settings-panel="account"><div class="panel-head"><div><h2>Account &amp; session</h2><div class="panel-sub">Manage your current Savely session.</div></div><span class="pill">ACCOUNT</span></div><p class="muted">Log out to return to the Savely welcome screen. Your locally saved savings data will remain in this browser unless you reset or clear it.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-danger" type="button" id="settingsLogoutButton">↪ Log out</button></div></div></div></div></section>
+</div><div class="section-grid"><div class="panel" id="settingsDateTimePanel" data-settings-panel="datetime"><div class="panel-head"><div><h2>Date &amp; time</h2><div class="panel-sub">Your local time, updated every second.</div></div><span class="pill">LIVE</span></div><div class="dt-hero"><div class="dt-hero-glow" aria-hidden="true"></div><div class="dt-hero-body"><div id="settingsLiveDateTime" aria-live="off"><div class="dt-time"><span class="dt-hm">--:--</span></div><div class="dt-date">Loading date…</div></div><div class="dt-chips"><span class="dt-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="dateTimeZoneLabel">Timezone: Asia/Manila (UTC+8)</span></span></div></div><button class="dt-edit" type="button" onclick="openDateTimeSettings()">✎ Edit date &amp; time</button></div><div class="dt-loc" id="weatherLocationSettings"><div class="dt-loc-icon" aria-hidden="true">📍</div><div class="dt-loc-copy"><strong>Weather location</strong><div class="panel-sub">Choose a Philippine region, province, city/municipality, and barangay.</div><div id="weatherLocationSummary" class="dt-loc-summary">Using device location when available</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openWeatherLocationSettings()">✎ Edit location</button></div></div><div class="panel" id="settingsBackupPanel" data-settings-panel="backup"><div class="panel-head"><div><h2>Data backup</h2><div class="panel-sub">Save a copy of your records or restore a backup.</div></div></div><p class="muted">Your data is stored locally and synced to your signed-in account when Supabase database setup is complete. Export a backup regularly.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-primary" onclick="backupJSON()">↓ Download backup</button><label class="btn btn-light">↑ Restore backup<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label><button class="btn btn-danger" type="button" onclick="deleteAllRecords()">Delete all your records</button></div></div><div class="panel" id="settingsRecurringPanel" data-settings-panel="recurring"><div class="panel-head"><div><h2>Recurring deposits</h2><div class="panel-sub">Track planned deposits. This file does not execute bank transfers.</div></div><button class="btn btn-primary" onclick="openModal('recurring')">＋ Add schedule</button></div><div id="recurringList"></div></div><div class="panel" id="settingsSecurityPanel" data-settings-panel="security"><div class="panel-head"><div><h2>Local security</h2></div></div><p class="muted">Savely uses Supabase email one-time-code authentication. Cloud financial-data sync requires the savely_user_data table and row-level security policies to be configured.</p><div class="theme-choice-card" id="savelyFpSetting" style="margin:14px 0"><div class="theme-choice-copy"><div class="theme-choice-icon">🔐</div><div><strong>Fingerprint to show figures</strong><div class="panel-sub" id="savelyFpNote">On phones, tapping the eye icon to show hidden amounts asks for your fingerprint or face unlock.</div></div></div><label style="display:inline-flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="savelyFpToggle" style="width:20px;height:20px"> On</label></div><button class="btn btn-danger" onclick="resetData()">Reset all local data</button></div><div class="panel" id="settingsThemesPanel" data-settings-panel="themes"><div class="panel-head"><div><h2>Themes</h2><div class="panel-sub">Personalize the appearance of Savely on this device.</div></div></div><div class="theme-choice-card"><div class="theme-choice-copy"><div class="theme-choice-icon" id="themeModeIcon">🌗</div><div><strong>Day &amp; night mode</strong><p class="muted" style="margin:4px 0 0">Automatically switches to a dark UI at night and returns to the white UI in the morning.</p></div></div><div class="field" style="min-width:180px;max-width:220px"><label for="themeModeSelect">Theme mode</label><select id="themeModeSelect" aria-label="Theme mode"><option value="auto">Automatic (Day &amp; Night)</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div></div><div class="panel-sub" id="themeStatus" style="margin-top:12px">Automatic mode: light from 6:00 AM to 5:59 PM, dark from 6:00 PM to 5:59 AM.</div><div class="xmas-card" id="xmasCard"><div class="xmas-top"><div class="theme-choice-copy"><div class="theme-choice-icon">🎄</div><div><strong>Christmas theme</strong><p class="muted" style="margin:4px 0 0">Snow, twinkling lights and a festive look. Available every December only.</p></div></div><label class="xmas-switch" aria-label="Turn Christmas theme on or off"><input type="checkbox" id="xmasToggle"><span></span></label></div><div class="xmas-cd" id="xmasCountdown" aria-live="off"></div><div class="panel-sub" id="xmasNote"></div></div><div class="doom-card" id="doomCard"><div class="doom-top"><div class="theme-choice-copy"><div class="theme-choice-icon doom-icon">☠️</div><div><strong>Doomsday theme</strong><p class="muted" style="margin:4px 0 0">Dark emerald look with a green glow, deco lines and floating embers. Inspired by Avengers: Doomsday (Dec 18, 2026).</p></div></div><label class="doom-switch" aria-label="Turn Doomsday theme on or off"><input type="checkbox" id="doomToggle"><span></span></label></div><div class="doom-cd" id="doomCountdown" aria-live="off"></div><div class="panel-sub" id="doomNote"></div></div></div><div class="panel" id="settingsVersionHistoryPanel" data-settings-panel="version-history"><div class="panel-head"><div><h2>Version history</h2><div class="panel-sub">Review Savely updates by version and importance.</div></div></div><div id="savelyVersionHistory"></div></div><div class="panel" id="settingsAccountPanel" data-settings-panel="account"><div class="panel-head"><div><h2>Account &amp; session</h2><div class="panel-sub">Manage your current Savely session.</div></div><span class="pill">ACCOUNT</span></div><p class="muted">Log out to return to the Savely welcome screen. Your locally saved savings data will remain in this browser unless you reset or clear it.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-danger" type="button" id="settingsLogoutButton">↪ Log out</button></div></div></div></div></section>
 
   
 
@@ -12791,6 +12791,9 @@ accrueRealtimeInterest();
  const status=document.getElementById('themeStatus');
  const icon=document.getElementById('themeModeIcon');
  const XK='savely_christmas_theme';
+  const DK='savely_doomsday_theme';
+  const doomOn=()=>{try{return localStorage.getItem(DK)==='1'&&localStorage.getItem(XK)!=='1'}catch(e){return false}};
+  window.savelyDoomActive=doomOn;
  const nowD=()=>{try{return typeof getDisplayedDateTime==='function'?getDisplayedDateTime():new Date()}catch(e){return new Date()}};
  const isDec=()=>nowD().getMonth()===11;
  const xmasOn=()=>{try{return isDec()&&localStorage.getItem(XK)==='1'}catch(e){return false}};
@@ -12804,7 +12807,8 @@ accrueRealtimeInterest();
  }
  function applyTheme(mode){
   const xmas=xmasOn();
-  const actual=xmas?'light':effectiveTheme(mode);
+  const doom=!xmas&&doomOn();
+   const actual=xmas?'light':(doom?'dark':effectiveTheme(mode));
   const root=document.documentElement;
   // Enable transitions only for an actual day/night change, not initial page paint.
   const wasDark=document.body.classList.contains('dark-theme');
@@ -12816,10 +12820,12 @@ accrueRealtimeInterest();
   }
   document.body.classList.toggle('dark-theme',willBeDark);
   document.body.classList.toggle('christmas-theme',xmas);
+   document.body.classList.toggle('doomsday-theme',doom);
   if(select && select.value!==mode) select.value=mode;
-  if(icon) icon.textContent=xmas?'🎄':(mode==='auto'?'🌗':(actual==='dark'?'☾':'☀️'));
+  if(icon) icon.textContent=xmas?'🎄':doom?'☠️':(mode==='auto'?'🌗':(actual==='dark'?'☾':'☀️'));
   if(status){
    if(xmas) status.textContent='Christmas theme is on and replaces day & night mode until you turn it off.';
+    else if(doom) status.textContent='Doomsday theme is on and replaces day & night mode until you turn it off.';
    else if(mode==='auto') status.textContent='Automatic mode is on. '+(actual==='dark'?'Night theme is active. It will return to the white theme at 6:00 AM.':'Day theme is active. Dark theme will turn on at 6:00 PM.');
    else if(mode==='christmas') status.textContent='Christmas theme is on. Merry Christmas! 🎄';
    else status.textContent=actual==='dark'?'Dark mode is enabled on this device.':'Light mode is enabled on this device.';
@@ -12859,8 +12865,26 @@ accrueRealtimeInterest();
   // keep the page in sync (e.g. the month changed while the app was open)
   if(document.body.classList.contains('christmas-theme')!==xmasOn())applyTheme(curMode());
  }
- if(xToggle)xToggle.addEventListener('change',()=>{try{localStorage.setItem(XK,xToggle.checked?'1':'0')}catch(e){}applyTheme(curMode());xmasTick();});
- if(select)select.addEventListener('change',()=>{try{localStorage.setItem(XK,'0')}catch(e){}applyTheme(select.value);xmasTick();});
+ if(xToggle)xToggle.addEventListener('change',()=>{try{localStorage.setItem(XK,xToggle.checked?'1':'0');if(xToggle.checked)localStorage.setItem(DK,'0')}catch(e){}applyTheme(curMode());xmasTick();doomTick();});
+ if(select)select.addEventListener('change',()=>{try{localStorage.setItem(XK,'0');localStorage.setItem(DK,'0')}catch(e){}applyTheme(select.value);xmasTick();doomTick();});
+  // ---- Doomsday theme: separate card, always available ----
+  const dToggle=document.getElementById('doomToggle'),dCd=document.getElementById('doomCountdown'),dNote=document.getElementById('doomNote');
+  function doomTick(){
+   if(!dCd)return;
+   const now=nowD(),target=new Date(2026,11,18,0,0,0),on=doomOn();
+   if(now>=target){dCd.innerHTML='<div class="doom-here">Doomsday is here · in theaters since Dec 18, 2026</div>';}
+   else{
+    let d=target-now;
+    const dd=Math.floor(d/864e5);d%=864e5;const hh=Math.floor(d/36e5);d%=36e5;const mm=Math.floor(d/6e4),ss=Math.floor((d%6e4)/1000);
+    const box=(v,l)=>'<div class="doom-box"><b>'+String(v).padStart(2,'0')+'</b><span>'+l+'</span></div>';
+    dCd.innerHTML=box(dd,'Days')+box(hh,'Hours')+box(mm,'Minutes')+box(ss,'Seconds');
+   }
+   if(dToggle)dToggle.checked=on;
+   if(dNote)dNote.textContent=on?'Doomsday theme is on. Pick Light, Dark or Auto above, or turn it off here, to go back.':'Turn it on for a dark emerald look. It replaces day & night mode while it is on.';
+   if(document.body.classList.contains('doomsday-theme')!==on)applyTheme(curMode());
+  }
+  if(dToggle)dToggle.addEventListener('change',()=>{try{localStorage.setItem(DK,dToggle.checked?'1':'0');if(dToggle.checked)localStorage.setItem(XK,'0')}catch(e){}applyTheme(curMode());xmasTick();doomTick();});
+  doomTick();window.setInterval(doomTick,1000);
  xmasTick();window.setInterval(xmasTick,1000);
  // Re-evaluate automatic mode at minute boundaries and whenever the page becomes active.
  window.setInterval(()=>{const mode=(select&&select.value)||saved;if(mode==='auto')applyTheme(mode)},60000);
@@ -22651,6 +22675,53 @@ html body #debtFilterDots button[aria-current="true"]{width:24px!important;backg
  grid.after(box);update();
 })();
 </script>
+
+<style id="savely-doomsday-theme">
+/* Doomsday theme: near-black base, emerald glow, deco lines */
+body.doomsday-theme{--bg:#040806;--panel:#0b1410;--card:#0b1410;--surface:#0f1b15;--soft:#08110c;--text:#e6f4ec;--muted:#a3bdae;--line:#1b3a2b;--green:#1fb774;--green2:#0f2e21;--nav-ink:#5ff0a8;--shadow:0 14px 34px -18px rgba(31,183,116,.35);color-scheme:dark}
+html body.doomsday-theme{background:radial-gradient(ellipse at 50% -12%,rgba(53,217,138,.24),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(30,140,90,.2),transparent 50%),repeating-linear-gradient(90deg,rgba(53,217,138,.04) 0 1px,transparent 1px 72px),repeating-linear-gradient(0deg,rgba(53,217,138,.03) 0 1px,transparent 1px 72px),linear-gradient(180deg,#050a07,#020403) fixed!important}
+html body.doomsday-theme .app,html body.doomsday-theme .app > .main,html body.doomsday-theme .main{background:transparent!important}
+html body.doomsday-theme .app > .sidebar,html body.doomsday-theme .app > aside.sidebar{background:linear-gradient(180deg,#0b2a1b 0%,#06150e 55%,#020604 100%)!important;border-right:1px solid #1f5a3f}
+html body.doomsday-theme .panel{border-color:#1b3a2b;box-shadow:0 0 0 1px rgba(53,217,138,.04),0 18px 40px -24px rgba(53,217,138,.3)}
+.doom-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;display:none;background:linear-gradient(90deg,transparent,#35d98a,#b7ffd9,#35d98a,transparent);box-shadow:0 0 14px 2px rgba(53,217,138,.6);animation:doomPulse 3.2s ease-in-out infinite}
+body.doomsday-theme .doom-bar{display:block}
+@keyframes doomPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.doom-embers{position:fixed;inset:0;z-index:58;pointer-events:none;overflow:hidden;display:none}
+body.doomsday-theme .doom-embers{display:block}
+.doom-embers i{position:absolute;bottom:-14px;width:5px;height:5px;border-radius:50%;background:#7dffb8;box-shadow:0 0 8px 2px rgba(53,217,138,.85);animation:doomRise linear infinite}
+@keyframes doomRise{0%{transform:translate3d(0,0,0) scale(1);opacity:0}10%{opacity:.9}100%{transform:translate3d(40px,-108vh,0) scale(.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.doom-embers i,.doom-bar{animation:none}}
+/* settings card */
+.doom-card{position:relative;overflow:hidden;margin-top:16px;padding:20px;border:1px solid #1f5a3f;border-radius:16px;color:#e6f4ec;background:radial-gradient(circle at 88% -25%,rgba(53,217,138,.32),transparent 55%),repeating-linear-gradient(45deg,rgba(53,217,138,.06) 0 1px,transparent 1px 14px),linear-gradient(135deg,#04100a,#0b2418 62%,#06140d)}
+.doom-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.doom-card strong{color:#fff;letter-spacing:.04em}
+.doom-card .muted{color:#a9c7b8}
+.doom-icon{background:#0f2e21;border:1px solid #1f5a3f}
+.doom-cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 12px}
+.doom-box{padding:14px 6px;border-radius:14px;text-align:center;background:rgba(5,16,11,.7);border:1px solid #1f5a3f}
+.doom-box b{display:block;font-size:clamp(22px,4vw,32px);font-weight:800;font-variant-numeric:tabular-nums;color:#5ff0a8;line-height:1.1;text-shadow:0 0 12px rgba(53,217,138,.6)}
+.doom-box span{display:block;margin-top:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8fb3a1}
+.doom-here{grid-column:1/-1;padding:18px;border-radius:14px;text-align:center;font-size:18px;font-weight:800;letter-spacing:.04em;color:#5ff0a8;background:rgba(5,16,11,.7);border:1px solid #1f5a3f;text-shadow:0 0 14px rgba(53,217,138,.6)}
+.doom-card .panel-sub{color:#a9c7b8}
+.doom-switch{position:relative;display:inline-block;width:52px;height:30px;flex:0 0 52px}
+.doom-switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.doom-switch span{position:absolute;inset:0;border-radius:999px;background:#2a3b33;transition:background .2s}
+.doom-switch span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35);transition:transform .2s}
+.doom-switch input:checked+span{background:#1fb774;box-shadow:0 0 12px rgba(53,217,138,.6)}
+.doom-switch input:checked+span::after{transform:translateX(22px)}
+.doom-switch input:focus-visible+span{outline:2px solid #5ff0a8;outline-offset:2px}
+@media(max-width:600px){.doom-top{align-items:flex-start}.doom-box{padding:11px 2px}}
+</style>
+<script id="savely-doomsday-theme-js">
+(function(){
+ if(!document.querySelector('.doom-bar')){const b=document.createElement('div');b.className='doom-bar';b.setAttribute('aria-hidden','true');document.body.appendChild(b);}
+ if(!document.querySelector('.doom-embers')){
+  const e=document.createElement('div');e.className='doom-embers';e.setAttribute('aria-hidden','true');
+  for(let i=0;i<40;i++){const d=document.createElement('i');
+   d.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;width:'+(3+Math.random()*4).toFixed(1)+'px;height:'+(3+Math.random()*4).toFixed(1)+'px;animation-duration:'+(9+Math.random()*10).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s';e.appendChild(d);}
+  document.body.appendChild(e);}
+})();
+</script>
 </body>
 </html>
 <style id="savely-metro-snapshot-monitor-v1">
@@ -25920,7 +25991,7 @@ html body .dug-body>*{margin:0!important}
  const toMin=t=>{if(!/^\d{1,2}:\d{2}/.test(t||''))return null;const p=t.split(':');return Number(p[0])*60+Number(p[1]);};
  const eyeOn='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
  const eyeOff='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.4 18.4 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/></svg>';
- let st=null,list=[];
+ let st=null,list=[],histDir=0;
  const root=()=>document.getElementById('swhPage');
 
  /* ---------- parsing (typing + pasting) ---------- */
@@ -26024,17 +26095,21 @@ html body .dug-body>*{margin:0!important}
   const holidays={};
   const holiday=iso=>{const y=Number(iso.slice(0,4));if(!holidays[y])holidays[y]=getPhilippineHolidays(y);return holidays[y].has(iso);};
   let html='',wk='',wkNum=0,openWeek=false;
+  const hasData=q=>!!q&&!!(q.in||q.out||q.brk||hasManual(q));
+  const wkDays=k=>[5,6].map(n=>addDays(k,n)).filter(i=>i>=st.start&&i<=st.end);
+  const hasWknd=k=>wkDays(k).length>0;
+  const wkOn=k=>!!st.weekends||!!(st.wkEnd&&st.wkEnd[k])||wkDays(k).some(i=>hasData(st.rows[i]));
   const fillHtml=()=>st.hoursOnly?'':'<span class="swh-fill"></span>';
   const closeWeek=()=>{if(openWeek)html+='<div class="swh-row swh-week"><span>Total</span><span></span>'+fillHtml()+'<span data-wk="'+wk+'">0h 00m</span></div>';};
   days().forEach(iso=>{
    const d=parse(iso),dow=d.getDay(),weekend=dow===0||dow===6,r=st.rows[iso]||{};
-   if(weekend&&!st.weekends&&!(r.in||r.out||hasManual(r)))return;
-   const k=weekKey(iso);
-   if(k!==wk){closeWeek();wk=k;wkNum++;openWeek=true;html+='<div class="swh-row swh-weektitle"><span>Week '+wkNum+'</span></div>';}
+   const k=weekKey(iso);st.wkEnd=st.wkEnd||{};
+   if(weekend&&!st.weekends&&!st.wkEnd[k]&&!(r.in||r.out||r.brk||hasManual(r)))return;
+   if(k!==wk){closeWeek();wk=k;wkNum++;openWeek=true;html+='<div class="swh-row swh-weektitle"><span>Week '+wkNum+'</span>'+(hasWknd(k)?'<button type="button" class="swh-addwk'+(wkOn(k)?' is-on':'')+'" data-swh="wkend" data-wk="'+k+'" title="'+(wkOn(k)?'Hide Saturday & Sunday':'Add Saturday & Sunday')+'" aria-pressed="'+wkOn(k)+'">'+(wkOn(k)?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>')+'<span>Sat &amp; Sun</span></button>':'')+'</div>';}
    const hol=holiday(iso);st.holOn=st.holOn||{};const holOn=hol&&(!!st.holOn[iso]||!!(r.in||r.out||r.brk||hasManual(r)));const off=hol&&!holOn?' disabled':'';
    html+='<div class="swh-row swh-day'+(weekend?' is-weekend':'')+(hol?' is-holiday':'')+(hol&&!holOn?' is-holoff':'')+'" data-iso="'+iso+'">'+
-    '<span class="swh-dayname">'+(hol?'<button type="button" class="swh-hol'+(holOn?' is-on':'')+'" data-swh="hol" data-iso="'+iso+'" role="switch" aria-checked="'+holOn+'" title="'+(holOn?'Turn off (did not work this holiday)':'Turn on if you worked this holiday')+'"><span class="swh-hol-eye">'+(holOn?eyeOn:eyeOff)+'</span><i class="swh-track"><i class="swh-thumb"></i></i></button>':'')+DOW[dow]+(hol?'<em>Holiday</em>':'')+'</span>'+
-    '<span class="swh-date">'+MON[d.getMonth()]+' '+d.getDate()+'</span>'+
+    '<span class="swh-dayname">'+(hol?'<button type="button" class="swh-hol'+(holOn?' is-on':'')+'" data-swh="hol" data-iso="'+iso+'" aria-pressed="'+holOn+'" title="'+(holOn?'Tap to turn off (did not work this holiday)':'Tap if you worked this holiday')+'">'+(holOn?eyeOn:eyeOff)+'</button>':'')+MON[d.getMonth()]+' '+d.getDate()+'</span>'+
+    '<span class="swh-date">'+DOW[dow]+(hol?'<em>Holiday</em>':'')+'</span>'+
     (st.hoursOnly?'':
     '<input type="text" data-f="in"'+off+' autocomplete="off" placeholder="--:-- --" aria-label="Time in '+iso+'" value="'+time12(r.in)+'">'+
     '<input type="text" data-f="out"'+off+' autocomplete="off" placeholder="--:-- --" aria-label="Time out '+iso+'" value="'+time12(r.out)+'">'+
@@ -26050,7 +26125,7 @@ html body .dug-body>*{margin:0!important}
     '<label class="swh-field"><span>Rate per hour (₱)</span><input type="number" id="swhRate" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 120.00" value="'+esc(st.rate)+'"></label>'+
     '<button type="button" class="swh-switch'+(st.hoursOnly?' is-on':'')+'" role="switch" data-swh="mode" aria-checked="'+st.hoursOnly+'" title="'+(st.hoursOnly?'Switch back to time in / time out':'Switch to entering hours only')+'"><i class="swh-track"><i class="swh-thumb"></i></i><span>Hours only</span></button>'+
    '</div>'+
-   '<div class="swh-sheet'+(st.hoursOnly?' is-hoursonly':'')+'"><div class="swh-row swh-headrow"><span>Day</span><span class="swh-datehead">Date<button type="button" class="swh-eye'+(st.weekends?' is-on':'')+'" data-swh="eye" aria-pressed="'+st.weekends+'" title="'+(st.weekends?'Hide Saturdays and Sundays':'Show Saturdays and Sundays (optional work days)')+'">'+(st.weekends?eyeOn:eyeOff)+'</button></span>'+(st.hoursOnly?'':'<span>Time in</span><span>Time out</span><span>Break (min)</span>')+'<span>Hours</span></div>'+html+
+   '<div class="swh-sheet'+(st.hoursOnly?' is-hoursonly':'')+'"><div class="swh-row swh-headrow"><span>Date</span><span>Day</span>'+(st.hoursOnly?'':'<span>Time in</span><span>Time out</span><span>Break (min)</span>')+'<span>Hours</span></div>'+html+
    '</div>'+
    '<div class="swh-pay"><div><span>Total hours</span><strong id="swhPayHours">0h 00m</strong><small id="swhPayDays">0 days worked</small></div><div><span>Rate</span><strong id="swhPayRate">—</strong></div><div class="swh-pay-gross"><span>Gross pay for this cutoff</span><strong id="swhPayGross">₱0.00</strong></div></div>'+
    '<p class="swh-note">Saving updates the gross amount of the selected cutoff. Its deductions and transfers stay as they are.</p>'+
@@ -26096,6 +26171,8 @@ html body .dug-body>*{margin:0!important}
  function renderHistory(host){
   const months=historyMonths(),m=pickHistoryMonth(),idx=months.indexOf(m);
   const pager=m?'<div class="swh-hpager"><button type="button" class="btn btn-light" data-swh="hprev"'+(idx<=0?' disabled':'')+' aria-label="Previous month">‹</button><strong>'+MONTH_FULL[Number(m.slice(5,7))-1]+' '+m.slice(0,4)+'</strong><button type="button" class="btn btn-light" data-swh="hnext"'+(idx>=months.length-1?' disabled':'')+' aria-label="Next month">›</button></div>':'';
+  const hasP=idx>0,hasN=idx>-1&&idx<months.length-1;
+  const dots=m?'<div class="swh-hdots" role="group" aria-label="Months"><button type="button" class="swh-hdot'+(hasP?'':' is-none')+'" data-swh="hprev"'+(hasP?'':' disabled')+' aria-label="Previous month"></button><button type="button" class="swh-hdot is-cur" aria-label="Current month" aria-current="true"></button><button type="button" class="swh-hdot'+(hasN?'':' is-none')+'" data-swh="hnext"'+(hasN?'':' disabled')+' aria-label="Next month"></button></div>':'';
   const head='<div class="panel-head"><div><h2>Work hours history</h2><div class="panel-sub">Two summaries per month, one for each half: the 1st–15th and the 16th–end of the month.</div></div>'+pager+'</div>';
   if(!m){host.innerHTML=head+'<div class="swh-empty">Add your salary details and pay schedule first so Savely knows your cutoff dates.</div>';return;}
   const halves=list.filter(c=>c.start.slice(0,7)===m&&periodShown(c)).sort((a,b)=>a.start.localeCompare(b.start));
@@ -26110,7 +26187,8 @@ html body .dug-body>*{margin:0!important}
     '<div class="swh-hstats"><div><span>Days worked</span><strong>'+sm.days+'</strong></div><div><span>Rate</span><strong>'+(sm.rate>0?peso(sm.rate)+' / hr':'—')+'</strong></div><div><span>Gross pay</span><strong>'+(sm.gross===null?'—':peso(sm.gross))+'</strong></div></div></div>'+
     '<div class="swh-hpaid">Paid '+esc(fmtDate(c.date))+(sm.savedAt?' · saved '+esc(fmtDate(sm.savedAt.slice(0,10))):'')+'</div></div>';
   }).join('');
-  host.innerHTML=head+'<div class="swh-hgrid">'+(cards||'<div class="swh-empty">No cutoffs for this month.</div>')+'</div>';
+  const dir=histDir;histDir=0;
+  host.innerHTML=head+dots+'<div class="swh-hgrid'+(dir>0?' slide-next':dir<0?' slide-prev':'')+'">'+(cards||'<div class="swh-empty">No cutoffs for this month.</div>')+'</div>';
  }
  function recalc(){
   const host=root();if(!host)return;
@@ -26210,11 +26288,13 @@ html body .dug-body>*{margin:0!important}
    if(a==='back')window.showPage('salary');
    else if(a==='salary'){window.showPage('salary');document.getElementById('salaryDetailsOpenButton')?.click();}
    else if(a==='eye'){st.weekends=!st.weekends;render();}
+   else if(a==='wkend'){st.wkEnd=st.wkEnd||{};const k=b.dataset.wk,on=!!st.weekends||!!st.wkEnd[k]||[5,6].some(n=>{const i=addDays(k,n),q=st.rows[i];return i>=st.start&&i<=st.end&&q&&(q.in||q.out||q.brk||hasManual(q));});
+    if(on){st.weekends=false;delete st.wkEnd[k];[5,6].forEach(n=>{delete st.rows[addDays(k,n)];});}else st.wkEnd[k]=true;render();}
    else if(a==='hol'){st.holOn=st.holOn||{};const iso=b.dataset.iso,on=!!st.holOn[iso]||!!(st.rows[iso]&&(st.rows[iso].in||st.rows[iso].out||st.rows[iso].brk||hasManual(st.rows[iso])));if(on){delete st.holOn[iso];delete st.rows[iso];}else st.holOn[iso]=true;render();}
    else if(a==='mode'){st.hoursOnly=!st.hoursOnly;render();}
    else if(a==='history'){view='history';histMonth=st.cut.start.slice(0,7);render();window.scrollTo(0,0);}
    else if(a==='calc'){view='calc';render();window.scrollTo(0,0);}
-   else if(a==='hprev'||a==='hnext'){const ms=historyMonths(),i=ms.indexOf(histMonth)+(a==='hnext'?1:-1);if(ms[i]){histMonth=ms[i];render();}}
+   else if(a==='hprev'||a==='hnext'){const ms=historyMonths(),i=ms.indexOf(histMonth)+(a==='hnext'?1:-1);if(ms[i]){histDir=a==='hnext'?1:-1;histMonth=ms[i];render();}}
    else if(a==='open'){const c2=list.find(x=>x.date===b.dataset.date);if(c2){initState(c2);view='calc';render();window.scrollTo(0,0);}}
    else if(a==='save')save();
    else if(a==='clear'){st.rows={};render();}
@@ -26248,6 +26328,15 @@ html body .dug-body>*{margin:0!important}
     if(hasManual(r))el.value=durFmt(r.hrs);else if(el.value.trim()){el.value='';toast('Hours should look like 5h 30m, 5:30 or 5.5');}
    }
   });
+  let tx=null,ty=null;
+  host.addEventListener('touchstart',e=>{if(view!=='history'||!e.touches[0]){tx=null;return;}tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+  host.addEventListener('touchend',e=>{
+   if(tx===null||view!=='history')return;
+   const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
+   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+   const ms=historyMonths(),i=ms.indexOf(histMonth)+(dx<0?1:-1);
+   if(ms[i]){histDir=dx<0?1:-1;histMonth=ms[i];render();}
+  },{passive:true});
   host.addEventListener('paste',e=>{
    const el=e.target,row=el.closest&&el.closest('.swh-day');if(!row||!el.dataset.f)return;
    const text=(e.clipboardData||window.clipboardData).getData('text');if(!text)return;
@@ -26436,5 +26525,47 @@ html body .swh-hweek-title{padding:12px 18px 6px;font-size:13px;font-weight:800;
 html body .swh-hcard .swh-iconbtn.btn-secondary{background:#128765;border-color:#128765;color:#fff}
 html body .swh-hcard .swh-iconbtn.btn-secondary:hover{background:#0e7556;border-color:#0e7556}
 </style>
+<style id="savely-work-hours-css-v5">
+html body .swh-weektitle{text-align:left}
+html body .swh-dayname{gap:8px;flex-wrap:nowrap}
+html body .swh-date{color:var(--text);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+html body .swh-day.is-holiday .swh-date em{display:inline-block;padding:2px 8px;border-radius:99px;background:#fff0e0;color:#c2610c;font-size:10px;font-style:normal;font-weight:800}
+html body .swh-hol{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;gap:0;border:1px solid var(--line,#d8e0e4);border-radius:9px;background:var(--panel,#fff);color:var(--muted);cursor:pointer}
+html body .swh-hol svg{width:16px;height:16px}
+html body .swh-hol.is-on{background:#128765;border-color:#128765;color:#fff}
+html body .swh-hdots{display:flex;justify-content:center;align-items:center;gap:10px;margin:16px 0 0}
+html body .swh-hdot{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#b9dccf;cursor:pointer;transition:transform .15s,background .15s}
+html body .swh-hdot:hover:not([disabled]){background:#128765;transform:scale(1.2)}
+html body .swh-hdot.is-cur{width:26px;border-radius:99px;background:#128765;cursor:default}
+html body .swh-hdot.is-none{opacity:.35;cursor:default}
+html body .swh-hgrid.slide-next{animation:swhSlideNext .35s ease both}
+html body .swh-hgrid.slide-prev{animation:swhSlidePrev .35s ease both}
+@keyframes swhSlideNext{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes swhSlidePrev{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html body .swh-hgrid.slide-next,html body .swh-hgrid.slide-prev{animation:none}}
+</style>
+<style id="savely-work-hours-css-v6">
+html body .swh-weektitle{display:flex;justify-content:space-between;align-items:center;gap:10px}
+html body .swh-addwk{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border:1px dashed #128765;border-radius:99px;background:#effaf4;color:#0e7556;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+html body .swh-addwk:hover{background:#d9f3e6}
+html body .swh-addwk.is-on{border-style:solid;background:#128765;color:#fff}
+/* bigger text in history */
+html body .swh-hcard h3{font-size:26px}
+html body .swh-hcard small{font-size:14px}
+html body .swh-hbadge{font-size:13px;padding:5px 12px}
+html body .swh-hweek-title{font-size:17px;padding:16px 20px 8px}
+html body .swh-hday{font-size:16px;padding:13px 20px}
+html body .swh-hday strong{font-size:16px}
+html body .swh-hweek-head{font-size:16px;padding:14px 20px}
+html body .swh-hbig{padding:30px;gap:24px}
+html body .swh-hbig-main span{font-size:19px}
+html body .swh-hbig-main strong{font-size:44px}
+html body .swh-hbig .swh-hstats span{font-size:16px}
+html body .swh-hbig .swh-hstats strong{font-size:24px}
+html body .swh-hpaid{font-size:14px}
+@media(max-width:700px){html body .swh-hbig-main strong{font-size:32px}html body .swh-hbig .swh-hstats strong{font-size:18px}html body .swh-hbig-main span,html body .swh-hbig .swh-hstats span{font-size:14px}html body .swh-hcard h3{font-size:22px}}
+</style>
+
+
 
 
