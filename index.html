@@ -26025,21 +26025,21 @@ html body .dug-body>*{margin:0!important}
   const holiday=iso=>{const y=Number(iso.slice(0,4));if(!holidays[y])holidays[y]=getPhilippineHolidays(y);return holidays[y].has(iso);};
   let html='',wk='',wkNum=0,openWeek=false;
   const fillHtml=()=>st.hoursOnly?'':'<span class="swh-fill"></span>';
-  const closeWeek=()=>{if(openWeek)html+='<div class="swh-row swh-week"><span>Total</span><span>Week '+wkNum+'</span>'+fillHtml()+'<span data-wk="'+wk+'">0h 00m</span></div>';};
+  const closeWeek=()=>{if(openWeek)html+='<div class="swh-row swh-week"><span>Total</span><span></span>'+fillHtml()+'<span data-wk="'+wk+'">0h 00m</span></div>';};
   days().forEach(iso=>{
    const d=parse(iso),dow=d.getDay(),weekend=dow===0||dow===6,r=st.rows[iso]||{};
    if(weekend&&!st.weekends&&!(r.in||r.out||hasManual(r)))return;
    const k=weekKey(iso);
-   if(k!==wk){closeWeek();wk=k;wkNum++;openWeek=true;}
-   const hol=holiday(iso);
-   html+='<div class="swh-row swh-day'+(weekend?' is-weekend':'')+(hol?' is-holiday':'')+'" data-iso="'+iso+'">'+
-    '<span class="swh-dayname">'+DOW[dow]+(hol?'<em>Holiday</em>':'')+'</span>'+
+   if(k!==wk){closeWeek();wk=k;wkNum++;openWeek=true;html+='<div class="swh-row swh-weektitle"><span>Week '+wkNum+'</span></div>';}
+   const hol=holiday(iso);st.holOn=st.holOn||{};const holOn=hol&&(!!st.holOn[iso]||!!(r.in||r.out||r.brk||hasManual(r)));const off=hol&&!holOn?' disabled':'';
+   html+='<div class="swh-row swh-day'+(weekend?' is-weekend':'')+(hol?' is-holiday':'')+(hol&&!holOn?' is-holoff':'')+'" data-iso="'+iso+'">'+
+    '<span class="swh-dayname">'+(hol?'<button type="button" class="swh-hol'+(holOn?' is-on':'')+'" data-swh="hol" data-iso="'+iso+'" role="switch" aria-checked="'+holOn+'" title="'+(holOn?'Turn off (did not work this holiday)':'Turn on if you worked this holiday')+'"><span class="swh-hol-eye">'+(holOn?eyeOn:eyeOff)+'</span><i class="swh-track"><i class="swh-thumb"></i></i></button>':'')+DOW[dow]+(hol?'<em>Holiday</em>':'')+'</span>'+
     '<span class="swh-date">'+MON[d.getMonth()]+' '+d.getDate()+'</span>'+
     (st.hoursOnly?'':
-    '<input type="text" data-f="in" autocomplete="off" placeholder="--:-- --" aria-label="Time in '+iso+'" value="'+time12(r.in)+'">'+
-    '<input type="text" data-f="out" autocomplete="off" placeholder="--:-- --" aria-label="Time out '+iso+'" value="'+time12(r.out)+'">'+
-    '<input type="number" min="0" step="5" inputmode="numeric" data-f="brk" placeholder="0" aria-label="Break minutes '+iso+'" value="'+(r.brk||'')+'">')+
-    '<input type="text" class="swh-hrs'+(hasManual(r)?' is-manual':'')+'" data-f="hrs" inputmode="text" autocomplete="off" placeholder="—" aria-label="Hours '+iso+'" value="'+(hasManual(r)?durFmt(r.hrs):'')+'"></div>';
+    '<input type="text" data-f="in"'+off+' autocomplete="off" placeholder="--:-- --" aria-label="Time in '+iso+'" value="'+time12(r.in)+'">'+
+    '<input type="text" data-f="out"'+off+' autocomplete="off" placeholder="--:-- --" aria-label="Time out '+iso+'" value="'+time12(r.out)+'">'+
+    '<input type="number" min="0" step="5" inputmode="numeric" data-f="brk"'+off+' placeholder="0" aria-label="Break minutes '+iso+'" value="'+(r.brk||'')+'">')+
+    '<input type="text" class="swh-hrs'+(hasManual(r)?' is-manual':'')+'" data-f="hrs"'+off+' inputmode="text" autocomplete="off" placeholder="—" aria-label="Hours '+iso+'" value="'+(hasManual(r)?durFmt(r.hrs):'')+'"></div>';
   });
   closeWeek();
   const opts=list.filter(c=>c.selectable).map(c=>'<option value="'+c.date+'"'+(c.date===st.cut.date?' selected':'')+'>'+esc(c.label)+'</option>').join('');
@@ -26051,8 +26051,8 @@ html body .dug-body>*{margin:0!important}
     '<button type="button" class="swh-switch'+(st.hoursOnly?' is-on':'')+'" role="switch" data-swh="mode" aria-checked="'+st.hoursOnly+'" title="'+(st.hoursOnly?'Switch back to time in / time out':'Switch to entering hours only')+'"><i class="swh-track"><i class="swh-thumb"></i></i><span>Hours only</span></button>'+
    '</div>'+
    '<div class="swh-sheet'+(st.hoursOnly?' is-hoursonly':'')+'"><div class="swh-row swh-headrow"><span>Day</span><span class="swh-datehead">Date<button type="button" class="swh-eye'+(st.weekends?' is-on':'')+'" data-swh="eye" aria-pressed="'+st.weekends+'" title="'+(st.weekends?'Hide Saturdays and Sundays':'Show Saturdays and Sundays (optional work days)')+'">'+(st.weekends?eyeOn:eyeOff)+'</button></span>'+(st.hoursOnly?'':'<span>Time in</span><span>Time out</span><span>Break (min)</span>')+'<span>Hours</span></div>'+html+
-   '<div class="swh-row swh-overall"><span>Overall total</span><span id="swhDays">0</span>'+fillHtml()+'<span id="swhTotal">0h 00m</span></div></div>'+
-   '<div class="swh-pay"><div><span>Total hours</span><strong id="swhPayHours">0h 00m</strong></div><div><span>Rate</span><strong id="swhPayRate">—</strong></div><div class="swh-pay-gross"><span>Gross pay for this cutoff</span><strong id="swhPayGross">₱0.00</strong></div></div>'+
+   '</div>'+
+   '<div class="swh-pay"><div><span>Total hours</span><strong id="swhPayHours">0h 00m</strong><small id="swhPayDays">0 days worked</small></div><div><span>Rate</span><strong id="swhPayRate">—</strong></div><div class="swh-pay-gross"><span>Gross pay for this cutoff</span><strong id="swhPayGross">₱0.00</strong></div></div>'+
    '<p class="swh-note">Saving updates the gross amount of the selected cutoff. Its deductions and transfers stay as they are.</p>'+
    '<div class="form-actions" style="justify-content:flex-end"><button type="button" class="btn btn-secondary" data-swh="clear">Clear hours</button><button type="button" class="btn btn-primary" data-swh="save">Save to cutoff</button></div>';
   recalc();
@@ -26079,9 +26079,9 @@ html body .dug-body>*{margin:0!important}
   Object.keys(rec.rows||{}).sort().forEach(iso=>{if(iso<c.start||iso>c.end)return;const v=rowSec(rec.rows[iso]);if(v>0)(byWeek[weekKey(iso)]=byWeek[weekKey(iso)]||[]).push([iso,v]);});
   return Object.keys(byWeek).sort().map(k=>{
    const items=byWeek[k],tot=items.reduce((a,x)=>a+x[1],0);
-   return '<div class="swh-hweek">'+
+   return '<div class="swh-hweek"><div class="swh-hweek-title">Week '+(wkOrder.indexOf(k)+1)+'</div>'+
     items.map(x=>{const d=parse(x[0]);return '<div class="swh-hday"><span>'+MON[d.getMonth()]+' '+d.getDate()+'</span><span>'+DOW[d.getDay()]+'</span><strong>'+durFmt(x[1])+'</strong></div>';}).join('')+
-    '<div class="swh-hweek-head"><span>Week '+(wkOrder.indexOf(k)+1)+' total</span><strong>'+durFmt(tot)+'</strong></div></div>';
+    '<div class="swh-hweek-head"><span>Total</span><strong>'+durFmt(tot)+'</strong></div></div>';
   }).join('');
  }
  function days0(c){const out=[];let cur=c.start,g=0;while(cur<=c.end&&g++<40){out.push(cur);cur=addDays(cur,1);}return out;}
@@ -26123,7 +26123,7 @@ html body .dug-body>*{margin:0!important}
   });
   host.querySelectorAll('[data-wk]').forEach(el=>{el.textContent=durFmt(t.wk[el.dataset.wk]||0);});
   const set=(id,v)=>{const el=host.querySelector('#'+id);if(el)el.textContent=v;};
-  set('swhDays',String(t.count));set('swhTotal',durFmt(t.total));set('swhPayHours',durFmt(t.total));
+  set('swhPayDays',t.count+(t.count===1?' day worked':' days worked'));set('swhPayHours',durFmt(t.total));
   set('swhPayRate',rate>0?peso(rate)+' / hr':'—');
   set('swhPayGross',peso(Math.round(t.total/3600*rate*100)/100));
  }
@@ -26210,6 +26210,7 @@ html body .dug-body>*{margin:0!important}
    if(a==='back')window.showPage('salary');
    else if(a==='salary'){window.showPage('salary');document.getElementById('salaryDetailsOpenButton')?.click();}
    else if(a==='eye'){st.weekends=!st.weekends;render();}
+   else if(a==='hol'){st.holOn=st.holOn||{};const iso=b.dataset.iso,on=!!st.holOn[iso]||!!(st.rows[iso]&&(st.rows[iso].in||st.rows[iso].out||st.rows[iso].brk||hasManual(st.rows[iso])));if(on){delete st.holOn[iso];delete st.rows[iso];}else st.holOn[iso]=true;render();}
    else if(a==='mode'){st.hoursOnly=!st.hoursOnly;render();}
    else if(a==='history'){view='history';histMonth=st.cut.start.slice(0,7);render();window.scrollTo(0,0);}
    else if(a==='calc'){view='calc';render();window.scrollTo(0,0);}
@@ -26411,4 +26412,29 @@ html body .swh-hbig .swh-hstats strong{color:#fff;font-size:16px}
 html body .swh-hcard.is-empty{background:transparent;box-shadow:none;border-style:dashed}
 @media(max-width:700px){html body .swh-hbig-main strong{font-size:28px}html body .swh-hpager strong{min-width:120px}}
 </style>
+<style id="savely-work-hours-css-v4">
+/* v4: week titles on top, holiday toggle, green pay cards, green edit button */
+html body .swh-weektitle{display:block;background:transparent;padding:14px 20px 6px;font-size:13px;font-weight:800;color:#0e7556;border-top:1px solid rgba(120,134,150,.13)}
+html body .swh-headrow+.swh-weektitle{border-top:0}
+html body .swh-weektitle+.swh-day{border-top:0}
+html body .swh-week>span:first-child{text-align:left}
+html body .swh-dayname{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+html body .swh-hol{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 7px;border:1px solid var(--line,#d8e0e4);border-radius:99px;background:var(--panel,#fff);color:var(--muted);cursor:pointer;font:inherit}
+html body .swh-hol svg{width:15px;height:15px;display:block}
+html body .swh-hol .swh-hol-eye{display:inline-grid;place-items:center}
+html body .swh-hol .swh-track{width:30px;height:16px}
+html body .swh-hol .swh-thumb{width:12px;height:12px}
+html body .swh-hol.is-on{background:#e0f3ec;border-color:#128765;color:#0e7556}
+html body .swh-hol.is-on .swh-track{background:#128765}
+html body .swh-hol.is-on .swh-thumb{transform:translateX(14px)}
+html body .swh-day.is-holoff input{background:#e6e9e8;color:var(--muted);cursor:not-allowed;opacity:.75;border-color:transparent;box-shadow:none}
+html body .swh-pay div{background:#128765;border-color:#128765}
+html body .swh-pay span{color:rgba(255,255,255,.82)}
+html body .swh-pay strong{color:#fff}
+html body .swh-pay small{color:rgba(255,255,255,.8);font-size:12px;font-weight:600}
+html body .swh-hweek-title{padding:12px 18px 6px;font-size:13px;font-weight:800;color:#0e7556;text-align:left}
+html body .swh-hcard .swh-iconbtn.btn-secondary{background:#128765;border-color:#128765;color:#fff}
+html body .swh-hcard .swh-iconbtn.btn-secondary:hover{background:#0e7556;border-color:#0e7556}
+</style>
+
 
