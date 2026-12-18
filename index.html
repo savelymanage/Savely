@@ -26151,15 +26151,22 @@ html body .dug-body>*{margin:0!important}
  const periodShown=c=>!!summarize(c)||c.end>=todayIso();
  function historyMonths(){return [...new Set(list.filter(periodShown).map(c=>c.start.slice(0,7)))].sort();}
  function periodDetail(c){
-  const rec=(data.salaryWorkHours||{})[c.date];if(!rec)return '';
-  const wkOrder=[];days0(c).forEach(iso=>{const k=weekKey(iso);if(!wkOrder.includes(k))wkOrder.push(k);});
-  const byWeek={};
-  Object.keys(rec.rows||{}).sort().forEach(iso=>{if(iso<c.start||iso>c.end)return;const v=rowSec(rec.rows[iso]);if(v>0)(byWeek[weekKey(iso)]=byWeek[weekKey(iso)]||[]).push([iso,v]);});
-  return Object.keys(byWeek).sort().map(k=>{
-   const items=byWeek[k],tot=items.reduce((a,x)=>a+x[1],0);
+  /* Every working day of the cutoff is listed right away; days with no hours yet show a dash. */
+  const rec=(data.salaryWorkHours||{})[c.date]||{},rows=rec.rows||{};
+  const hol={};const isHol=iso=>{const y=Number(iso.slice(0,4));if(!hol[y])hol[y]=getPhilippineHolidays(y);return hol[y].has(iso);};
+  const byWeek={},wkOrder=[];
+  days0(c).forEach(iso=>{
+   const k=weekKey(iso),dow=parse(iso).getDay(),v=rowSec(rows[iso]);
+   if(!wkOrder.includes(k))wkOrder.push(k);
+   const weekend=dow===0||dow===6;
+   if(v<=0&&(weekend&&!rec.weekends||isHol(iso)))return;
+   (byWeek[k]=byWeek[k]||[]).push([iso,v]);
+  });
+  return wkOrder.filter(k=>byWeek[k]).map(k=>{
+   const items=byWeek[k],tot=items.reduce((x,y)=>x+y[1],0);
    return '<div class="swh-hweek"><div class="swh-hweek-title">Week '+(wkOrder.indexOf(k)+1)+'</div>'+
-    items.map(x=>{const d=parse(x[0]);return '<div class="swh-hday"><span>'+MON[d.getMonth()]+' '+d.getDate()+'</span><span>'+DOW[d.getDay()]+'</span><strong>'+durFmt(x[1])+'</strong></div>';}).join('')+
-    '<div class="swh-hweek-head"><span>Total</span><strong>'+durFmt(tot)+'</strong></div></div>';
+    items.map(x=>{const d=parse(x[0]);return '<div class="swh-hday"><span>'+MON[d.getMonth()]+' '+d.getDate()+'</span><span>'+DOW[d.getDay()]+'</span><strong'+(x[1]>0?'':' class="is-blank"')+'>'+(x[1]>0?durFmt(x[1]):'—')+'</strong></div>';}).join('')+
+    '<div class="swh-hweek-head"><span>Total</span><strong'+(tot>0?'':' class="is-blank"')+'>'+(tot>0?durFmt(tot):'—')+'</strong></div></div>';
   }).join('');
  }
  function days0(c){const out=[];let cur=c.start,g=0;while(cur<=c.end&&g++<40){out.push(cur);cur=addDays(cur,1);}return out;}
@@ -26177,7 +26184,7 @@ html body .dug-body>*{margin:0!important}
    const sm=summarize(c),a=parse(c.start),b=parse(c.end);
    const title=MON[a.getMonth()]+' '+a.getDate()+'–'+b.getDate()+', '+b.getFullYear();
    const half=a.getDate()===1?'First half':'Second half';
-   if(!sm)return '<div class="swh-hcard is-empty"><div class="swh-hcard-top"><div><small>'+half+'</small><h3>'+title+'</h3></div><div class="swh-hcard-act"><span class="swh-hbadge">Not saved</span><button type="button" class="btn btn-primary swh-iconbtn" data-swh="open" data-date="'+c.date+'" title="Add hours" aria-label="Add hours"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div><p class="swh-hnone">No hours saved for this period yet.</p><div class="swh-hpaid">Paid '+esc(fmtDate(c.date))+'</div></div>';
+   if(!sm)return '<div class="swh-hcard is-empty"><div class="swh-hcard-top"><div><small>'+half+'</small><h3>'+title+'</h3></div><div class="swh-hcard-act"><span class="swh-hbadge">Not saved</span><button type="button" class="btn btn-primary swh-iconbtn" data-swh="open" data-date="'+c.date+'" title="Add hours" aria-label="Add hours"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div><div class="swh-hdays">'+periodDetail(c)+'</div><p class="swh-hnone">No hours saved for this period yet.</p><div class="swh-hpaid">Paid '+esc(fmtDate(c.date))+'</div></div>';
    return '<div class="swh-hcard"><div class="swh-hcard-top"><div><small>'+half+'</small><h3>'+title+'</h3></div><div class="swh-hcard-act"><span class="swh-hbadge is-saved">Saved</span><button type="button" class="btn btn-secondary swh-iconbtn" data-swh="open" data-date="'+c.date+'" title="Edit hours" aria-label="Edit hours"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div></div>'+
     '<div class="swh-hdays">'+periodDetail(c)+'</div>'+
     '<div class="swh-hbig"><div class="swh-hbig-main"><span>Total hours</span><strong>'+durFmt(sm.sec)+'</strong></div>'+
@@ -26733,5 +26740,57 @@ html body #page-debt #debtCalendarGrid.ms-drag,html body #page-salary #salaryCal
  const now=()=>new Date();
  wire('debtCalendarGrid','debtCalendarMonthLabel','changeDebtMonth',()=>{const n=now();return debtCalendarCursor>new Date(n.getFullYear(),n.getMonth(),1);});
  wire('salaryCalendarGrid','salaryCalendarMonthLabel','changeSalaryCalendarMonth',()=>{const n=now();return salaryCalendarCursor>new Date(n.getFullYear(),n.getMonth(),1);});
+})();
+</script>
+
+<style id="savely-work-hours-normal-inputs-v1">
+/* Filled hour boxes use the normal input look (no light green) */
+html body .swh-day input.swh-hrs,
+html body .swh-day input.swh-hrs.is-manual,
+html body .swh-day input.swh-hrs.has-calc{background:var(--panel,#fff);border:1px solid var(--line,#e2e8f0);color:var(--text,#16231d);box-shadow:none}
+html body .swh-day input.swh-hrs.is-manual{font-weight:800}
+html body .swh-day input.swh-hrs.has-calc::placeholder{color:var(--text,#16231d);opacity:1}
+html body .swh-day input.swh-hrs:hover{border-color:rgba(18,135,101,.4)}
+html body .swh-day input.swh-hrs:focus{border-color:#128765;background:var(--panel,#fff);box-shadow:0 0 0 3px rgba(18,135,101,.16)}
+html body .swh-day.is-holoff input.swh-hrs{background:#e6e9e8;color:var(--muted);border-color:transparent}
+</style>
+
+<style id="savely-work-hours-history-drag-v1">
+html body .swh-hday strong.is-blank,html body .swh-hweek-head strong.is-blank{color:var(--muted,#8a97a0);font-weight:600}
+html body .swh-htrack{cursor:grab}
+html body .swh-htrack.is-dragging{cursor:grabbing;scroll-snap-type:none!important;scroll-behavior:auto!important;user-select:none}
+html body .swh-htrack.is-dragging *{pointer-events:none}
+</style>
+<script id="savely-work-hours-history-drag-v1-js">
+(function(){
+ /* Mouse / pen drag for the month slider (touch already scrolls natively). */
+ let d=null,block=false;
+ document.addEventListener('pointerdown',e=>{
+  const tr=e.target.closest&&e.target.closest('#swhTrack');
+  if(!tr||e.pointerType==='touch'||e.button!==0||e.target.closest('button,input,select,a'))return;
+  d={tr:tr,x:e.clientX,y:e.clientY,sl:tr.scrollLeft,t:Date.now(),drag:false,dx:0,id:e.pointerId};
+ });
+ window.addEventListener('pointermove',e=>{
+  if(!d||e.pointerId!==d.id)return;
+  const dx=e.clientX-d.x;
+  if(!d.drag){if(Math.abs(dx)<8)return;d.drag=true;d.tr.classList.add('is-dragging');}
+  d.dx=dx;d.tr.scrollLeft=d.sl-dx;
+ });
+ function end(e){
+  if(!d||(e&&e.pointerId!==d.id))return;
+  const s=d;d=null;
+  if(!s.drag)return;
+  block=true;setTimeout(()=>{block=false;},80);
+  const tr=s.tr,w=tr.clientWidth||1,panes=tr.children.length,start=Math.round(s.sl/w);
+  const speed=Math.abs(s.dx)/Math.max(Date.now()-s.t,1);
+  let i=start;
+  if(Math.abs(s.dx)>w*.14||(Math.abs(s.dx)>30&&speed>.35))i=start+(s.dx<0?1:-1);
+  i=Math.max(0,Math.min(panes-1,i));
+  tr.classList.remove('is-dragging');
+  tr.scrollTo({left:i*w,behavior:'smooth'});
+ }
+ window.addEventListener('pointerup',end);
+ window.addEventListener('pointercancel',end);
+ document.addEventListener('click',e=>{if(block){e.stopPropagation();e.preventDefault();}},true);
 })();
 </script>
