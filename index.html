@@ -5767,6 +5767,84 @@ html body #settingsDateTimePanel .dt-hero :is(.dt-date,.dt-chip){color:#dcf7ea!i
 .auth-brand-mark{background:linear-gradient(145deg,#15966f,#087b5a)!important} html body .auth-submit{background:linear-gradient(145deg,#15966f,#087b5a)!important}
 html body .auth-tabs button.active,body.dark-theme .auth-tabs button.active{color:#0f7a5a!important}
 body.dark-theme,body.doomsday-theme{--bar-debt:linear-gradient(#ee6a6a,#c93c3c)!important}
+/* ---------- 51. Floating dark sidebar ---------- */
+@media(min-width:761px){
+  .app > aside.sidebar.sidebar{margin:14px 0 14px 14px!important; height:calc(100vh - 28px)!important; min-height:0!important; max-height:calc(100vh - 28px)!important; top:14px!important; border:0!important; border-radius:22px!important; width:auto!important; box-shadow:0 22px 40px -26px rgba(5,40,30,.9)!important}
+  body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar.sidebar{background:radial-gradient(320px 240px at 100% 100%,rgba(47,181,133,.55),transparent 70%),linear-gradient(160deg,#093f30,#0c5a43)!important}
+  .app:not(.sidebar-collapsed) > aside.sidebar.sidebar{padding:20px 12px 12px!important}
+  .app:not(.sidebar-collapsed) > aside.sidebar .brand{margin:0 0 18px!important; padding:0 8px!important}
+  .app:not(.sidebar-collapsed) > aside.sidebar .side-bottom{border:0!important; border-radius:13px!important; background:rgba(255,255,255,.12)!important; padding:13px 14px!important}
+  body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar .brand .brand-mark.brand-mark{background:rgba(255,255,255,.16)!important; color:#fff!important; box-shadow:none!important}
+  .app > aside.sidebar #nav{gap:1px!important}
+  .app > aside.sidebar #nav button{position:relative!important; border-radius:11px!important; overflow:visible!important}
+  .app:not(.sidebar-collapsed) > aside.sidebar #nav button{height:39px!important; min-height:39px!important}
+  body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button:not(.active){color:#e4f3ec!important}
+  body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button.active,body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button.active:hover{background:rgba(255,255,255,.17)!important; color:#fff!important; box-shadow:none!important}
+  .app > aside.sidebar #nav button:is([data-page="financial-list"],[data-page="holidays"],[data-page="cards"],[data-page="settings"]){margin-top:9px!important}
+  .app > aside.sidebar #nav button:is([data-page="financial-list"],[data-page="holidays"],[data-page="cards"],[data-page="settings"])::before{content:""!important; display:block!important; position:absolute!important; left:12px!important; right:12px!important; top:-5px!important; bottom:auto!important; width:auto!important; height:1px!important; border-radius:0!important; background:rgba(255,255,255,.17)!important; opacity:1!important; transform:none!important; box-shadow:none!important}
+  .app:not(.sidebar-collapsed) > aside.sidebar #nav button.active::after{content:""!important; display:block!important; position:absolute!important; right:12px!important; left:auto!important; top:50%!important; bottom:auto!important; width:7px!important; height:7px!important; margin-top:-3.5px!important; border-radius:50%!important; background:#7df0bd!important; opacity:1!important; transform:none!important; box-shadow:none!important}
+  body.christmas-theme .app > aside.sidebar #nav button.active::after{background:#8f1d26!important}
+}
+@media(min-width:761px){
+  .app > aside.sidebar.sidebar{box-sizing:border-box!important; width:231px!important; min-width:0!important; max-width:231px!important}
+  .app.sidebar-collapsed > aside.sidebar.sidebar{width:62px!important; max-width:62px!important; padding-left:7px!important; padding-right:7px!important}
+  .app.sidebar-collapsed > main.main{padding-left:34px!important}
+}
+@media(min-width:761px) and (max-height:690px){.app > aside.sidebar .side-bottom{display:none!important}}
+/* ---------- 52. Monthly summary ---------- */
+html body:not(.expense-editor-active):has(#page-monthly-summary.active) main.main > header.topbar{display:none!important}
+.savely-mobile-fab-item[hidden]{display:none!important}
+#page-monthly-summary .ms-head{display:flex!important; align-items:center!important; gap:12px!important; margin:0 0 20px!important}
+#page-monthly-summary .ms-title{flex:1!important; min-width:0!important}
+#page-monthly-summary .ms-title h1{margin:0!important; color:var(--text)!important}
+#page-monthly-summary .ms-title p{margin:2px 0 0!important; font-size:14px!important; color:var(--muted)!important}
+#page-monthly-summary :is(.ms-back,.ms-year){height:42px!important; border:1px solid var(--line)!important; background-color:var(--panel)!important; color:var(--text)!important; border-radius:10px!important; font-family:var(--font-ui)!important; font-size:14px!important; font-weight:560!important; flex:none!important; cursor:pointer!important}
+#page-monthly-summary .ms-back{width:42px!important; display:grid!important; place-items:center!important; padding:0!important}
+#page-monthly-summary .ms-year{width:auto!important; min-width:92px!important; padding:0 10px!important}
+#page-monthly-summary :is(.ms-back,.ms-year):hover{border-color:var(--act)!important}
+#page-monthly-summary .ms-cards{display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important; gap:14px!important; margin:0 0 16px!important}
+#page-monthly-summary .ms-card{border-radius:16px!important; padding:16px 17px!important; color:#fff!important; font-size:13.5px!important; line-height:1.4!important; border:0!important; min-width:0!important}
+#page-monthly-summary .ms-amount{font-size:clamp(17px,1.62vw,23px)!important; font-weight:600!important; letter-spacing:-.04em!important; margin:4px 0 3px!important; white-space:nowrap!important; font-variant-numeric:tabular-nums!important; line-height:1.3!important}
+#page-monthly-summary .is-savings{background:var(--hero)!important} #page-monthly-summary .is-salary{background:var(--h-blue)!important} #page-monthly-summary .is-debt{background:var(--h-red)!important}
+#page-monthly-summary .is-expenses{background:linear-gradient(130deg,#a34a08,#c8690c 60%,#d27a1c)!important}
+#page-monthly-summary .is-gain{background:var(--panel)!important; border:1px solid var(--line)!important; color:var(--muted)!important}
+#page-monthly-summary .ms-n{position:relative!important; color:inherit!important; font-size:inherit!important; font-weight:inherit!important}
+#page-monthly-summary .ms-n.up{color:var(--green)!important} #page-monthly-summary .ms-n.down{color:var(--red)!important} #page-monthly-summary .ms-n.zero{color:var(--muted)!important}
+#page-monthly-summary .ms-card:not(.is-gain) .ms-n.zero{color:#fff!important}
+body[data-savely-figures="hidden"] #page-monthly-summary .ms-n{color:transparent!important; -webkit-text-fill-color:transparent!important; user-select:none!important}
+body[data-savely-figures="hidden"] #page-monthly-summary .ms-n::after{content:"******"!important; position:absolute!important; right:0!important; top:0!important; color:var(--text)!important; -webkit-text-fill-color:currentColor!important}
+body[data-savely-figures="hidden"] #page-monthly-summary .ms-card .ms-n::after{right:auto!important; left:0!important; color:#fff!important} body[data-savely-figures="hidden"] #page-monthly-summary .is-gain .ms-n::after{color:var(--text)!important}
+#page-monthly-summary .ms-list{background:var(--panel)!important; border:1px solid var(--line)!important; border-radius:16px!important; overflow:hidden!important; box-shadow:0 14px 30px -20px rgba(15,45,36,.28)!important}
+#page-monthly-summary table{width:100%!important; border-collapse:collapse!important; margin:0!important; min-width:0!important; background:none!important; border:0!important}
+#page-monthly-summary :is(th,td){padding:0 clamp(8px,1.5vw,22px)!important; height:46px!important; border:0!important; border-bottom:1px solid var(--line)!important; background:none!important; font-size:14.5px!important; font-weight:450!important; text-align:right!important; white-space:nowrap!important; color:var(--text)!important; text-transform:none!important; letter-spacing:0!important; font-variant-numeric:tabular-nums!important}
+#page-monthly-summary tr > :first-child{text-align:left!important}
+#page-monthly-summary :is(tbody,tfoot) th{font-weight:560!important}
+#page-monthly-summary thead :is(th){height:42px!important; background:var(--soft)!important; color:var(--muted)!important; font-size:13.5px!important}
+#page-monthly-summary thead [class^="k-"]::before{content:""!important; display:inline-block!important; width:8px!important; height:8px!important; border-radius:50%!important; margin-right:7px!important; background:#12a577!important}
+#page-monthly-summary thead .k-p::before{background:#3a62d6!important} #page-monthly-summary thead .k-d::before{background:#d94858!important} #page-monthly-summary thead .k-x::before{background:#d9822b!important}
+#page-monthly-summary .ms-gain{font-weight:600!important}
+#page-monthly-summary .is-current > *{background:var(--tint-b)!important; font-weight:600!important}
+#page-monthly-summary tfoot :is(th,td){height:64px!important; background:var(--soft)!important; font-weight:600!important; border-bottom:0!important}
+#page-monthly-summary tbody tr:last-child > *{border-bottom:1px solid var(--line)!important}
+#page-monthly-summary tfoot .ms-gain .ms-n{display:block!important; line-height:1.45!important}
+#page-monthly-summary .ms-note{display:block!important; font-size:12.5px!important; font-weight:420!important; color:var(--muted)!important}
+@media(min-width:761px) and (max-width:1180px){#page-monthly-summary .ms-cards{grid-template-columns:repeat(6,minmax(0,1fr))!important} #page-monthly-summary .ms-card{grid-column:span 2!important} #page-monthly-summary .ms-card:nth-child(-n+2){grid-column:span 3!important} #page-monthly-summary .ms-amount{font-size:20px!important} #page-monthly-summary :is(th,td){font-size:13px!important; padding:0 8px!important}}
+@media(max-width:760px){
+  #page-monthly-summary .ms-head{gap:10px!important; margin:4px 0 14px!important} #page-monthly-summary .ms-title h1{font-size:21px!important} #page-monthly-summary .ms-title p{display:none!important}
+  #page-monthly-summary .ms-cards{grid-template-columns:1fr 1fr!important; gap:9px!important} #page-monthly-summary .ms-card{padding:12px 14px!important} #page-monthly-summary .ms-amount{font-size:clamp(16px,5.2vw,20px)!important} #page-monthly-summary .is-gain{grid-column:1/-1!important; order:-1!important}
+}
+@media(max-width:1000px){
+  #page-monthly-summary table,#page-monthly-summary :is(tbody,tfoot){display:block!important} #page-monthly-summary thead{display:none!important}
+  #page-monthly-summary tr{display:grid!important; grid-template-columns:1fr 1fr!important; gap:9px 14px!important; padding:14px 16px!important; border-bottom:1px solid var(--line)!important}
+  #page-monthly-summary tr > *{display:block!important; height:auto!important; padding:0!important; border:0!important; text-align:left!important; background:none!important}
+  #page-monthly-summary tr > th{grid-area:1/1!important; font-size:15.5px!important; font-weight:600!important} #page-monthly-summary tr > .ms-gain{grid-area:1/2!important; text-align:right!important}
+  #page-monthly-summary td[data-label]::before{content:attr(data-label)!important; display:block!important; font-size:12.5px!important; font-weight:420!important; color:var(--muted)!important; line-height:1.5!important}
+  #page-monthly-summary tr.is-current{background:var(--tint-b)!important} #page-monthly-summary .is-current > *{background:none!important} #page-monthly-summary tfoot tr{background:var(--soft)!important; border:0!important} #page-monthly-summary tbody tr:last-child > *{border:0!important} #page-monthly-summary tfoot :is(th,td){height:auto!important; background:none!important}
+  body[data-savely-figures="hidden"] #page-monthly-summary td[data-label] .ms-n::after{right:auto!important; left:0!important}
+}
+
+#page-monthly-summary .ms-year{appearance:none!important; -webkit-appearance:none!important; padding:0 34px 0 14px!important; background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%)!important; background-size:5px 5px!important; background-repeat:no-repeat!important; background-position:right 19px center,right 14px center!important}
+@media(min-width:761px) and (max-width:1000px){#page-monthly-summary tr{grid-template-columns:repeat(4,minmax(0,1fr))!important} #page-monthly-summary tr > th{grid-area:1/1/2/3!important} #page-monthly-summary tr > .ms-gain{grid-area:1/3/2/5!important}}
 
 }
 </style>
@@ -5969,6 +6047,7 @@ body.dark-theme,body.doomsday-theme{--bar-debt:linear-gradient(#ee6a6a,#c93c3c)!
   </section>
   <section class="page" id="page-transactions"><div class="panel"><div class="panel-head"><div><h2>Transactions</h2><div class="panel-sub">Every deposit, withdrawal, and expense in one place.</div></div><button class="btn btn-primary" onclick="openModal('transaction')">＋ Add transaction</button></div><div class="table-wrap" id="allTransactions"></div></div></section>
   <section class="page" id="page-accounts"><div class="panel"><div class="panel-head"><div><h2>Savings accounts</h2><div class="panel-sub">Keep different savings pots organized.</div></div><button class="btn btn-primary" onclick="openModal('account')">＋ New account</button></div><div class="section-grid" id="allAccounts"></div><div class="footer-note">Account balances are calculated from each account's opening balance and transactions.</div></div></section>
+  <section class="page" id="page-monthly-summary" aria-label="Monthly summary"></section>
   <section class="page" id="page-goals"><div class="panel"><div class="panel-head"><div><h2>Your savings goals</h2><div class="panel-sub">Give your money a purpose and track your progress.</div></div><button class="btn btn-primary" onclick="openModal('goal')">＋ Create Savings Goal</button></div><div class="section-grid" id="allGoals"></div></div></section>
 
   <section class="page" id="page-cards" aria-label="Cards"></section>
@@ -9430,7 +9509,7 @@ function viewDebtHistory(id){
 }
 function closeDebtHistory(){const modal=document.getElementById('savelyDebtHistoryModal');if(modal)modal.remove();}
 
-function render(){ensureDebtReceivableLinks();updateLiveDateTime();renderDashboard();updateSavingsTotalAsOf();renderTransactions();renderAccounts();renderGoals();renderBudget();renderReports();renderRecurring();renderSavingsList();renderSalaryPage();renderDebtPage()}
+function render(){setTimeout(()=>window.renderMonthlySummary?.(),0);ensureDebtReceivableLinks();updateLiveDateTime();renderDashboard();updateSavingsTotalAsOf();renderTransactions();renderAccounts();renderGoals();renderBudget();renderReports();renderRecurring();renderSavingsList();renderSalaryPage();renderDebtPage()}
 
 let summaryCarouselIndex=0,summaryCarouselBound=false,summaryCarouselAutoTimer=null,summaryCarouselResumeTimer=null;
 const SUMMARY_CAROUSEL_INTERVAL=5000;
@@ -12919,7 +12998,7 @@ function showPage(p){document.body.classList.toggle('expense-calendar-no-heading
   savelyLiveLocationMap.invalidateSize();
  }
   if(window.__savelyLiveLocationWatchId===null||window.__savelyLiveLocationWatchId===undefined)startSavelyLiveLocation();
-},180);if(p==='debt')renderDebtPage();if(p==='financial-list'){savingsTrendMonth=null;savingsTrendSelectedAmount=null;savingsTrendSelectedBank=null;savingsTrendSelectedAt=null;savingsTrendZoom=1;savingsTrendPan=0;const graphWrap=document.getElementById('savingsTrendCanvasWrap');if(graphWrap){delete graphWrap.dataset.expanded;graphWrap.style.height='280px';graphWrap.style.overflowX='hidden';}requestAnimationFrame(()=>requestAnimationFrame(()=>{try{renderSavingsTrend()}catch(e){console.error('Savings trend redraw failed:',e)}}));}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));const titles={interest:['MAKE YOUR MONEY WORK','Interest Calculator'],workhours:['TRACK YOUR TIME','Work hours'],dashboard:['YOUR MONEY, IN FOCUS',getTimeBasedGreeting()],transactions:['MONEY MOVEMENT','Transactions'],accounts:['YOUR SAVINGS, ORGANIZED','Accounts'],goals:['MAKE IT HAPPEN','Savings goals'],budget:['SPEND WITH INTENTION','Expenses'],interest:['LET YOUR MONEY GROW','Interest calculator'],workhours:['TRACK YOUR TIME','Work hours'],reports:['YOUR FINANCIAL SNAPSHOT','Reports'],settings:['YOUR DATA, YOUR CONTROL','Settings & backup'],'financial-list':['YOUR SAVINGS, ORGANIZED','Savings'],salary:['YOUR INCOME, ORGANIZED','Salary'],debt:['PAYMENTS & COLLECTIONS','Debt'],'live-map':['ROADS & CONDITIONS','Live Map'],cards:['YOUR FINANCES, ORGANIZED','Cards'],'live-location':['LIVE MONITOR','Live Monitor'],'metro-snapshot':['PUBLIC CAMERA IMAGES','Metro Manila Snapshot'],'construction-map':['PUBLIC INFRASTRUCTURE','Construction Map'],'radio':['AUDIO & ENTERTAINMENT','Radio'],holidays:['','Calendars'],billing:['HOUSEHOLD UTILITIES','Billing'],'expense-editor':['EXPENSE MANAGEMENT','Edit expenses']};document.getElementById('eyebrow').textContent=titles[p][0];document.getElementById('pageTitle').textContent=titles[p][1];const pageDescriptions={dashboard:'A clear view of your savings, income, and financial progress.','financial-list':'Track balances across your banks, digital wallets, and cash accounts.',salary:'Manage your monthly take-home pay, cutoffs, and payday schedule.',goals:'Set savings targets, assign banks, and monitor your progress.',interest:'Estimate how your money can grow using bank interest rates.',workhours:'Log the hours you worked and turn them into your cutoff pay.',settings:'Customize Savely, manage your data, and control your preferences.',transactions:'Review deposits, withdrawals, and expenses in one place.',accounts:'Organize your accounts and track account activity.',budget:'Add expenses and review your spending by date in one calendar.',reports:'Review your financial activity and export your records.',debt:'Manage repayments, due dates, installments, and money you have lent to others.','live-map':'View nearby road conditions and travel information.',cards:'','live-location':'','metro-snapshot':'View the latest available public camera snapshots across Metro Manila.','construction-map':'Explore mapped public works projects and their recorded locations.','radio':'',holidays:'',billing:'Estimate your household water bill using your meter readings and current rate assumptions.','expense-editor':'Organize each purchase by category and time of day. Review your changes before applying them.'};const pageDescription=document.getElementById('pageDescription');if(pageDescription)pageDescription.textContent=pageDescriptions[p]||'';const topbar=document.querySelector('.topbar');if(topbar)topbar.classList.toggle('savings-header-hidden',p==='financial-list');const dashUser=document.getElementById('dashboardUsername');if(dashUser)dashUser.hidden=p!=='dashboard'||!window.savelyDashboardUsername;if(p==='reports')renderReports();window.scrollTo({top:0,left:0,behavior:'instant'})}
+},180);if(p==='debt')renderDebtPage();if(p==='financial-list'){savingsTrendMonth=null;savingsTrendSelectedAmount=null;savingsTrendSelectedBank=null;savingsTrendSelectedAt=null;savingsTrendZoom=1;savingsTrendPan=0;const graphWrap=document.getElementById('savingsTrendCanvasWrap');if(graphWrap){delete graphWrap.dataset.expanded;graphWrap.style.height='280px';graphWrap.style.overflowX='hidden';}requestAnimationFrame(()=>requestAnimationFrame(()=>{try{renderSavingsTrend()}catch(e){console.error('Savings trend redraw failed:',e)}}));}document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===(p==='monthly-summary'?'dashboard':p)));const titles={interest:['MAKE YOUR MONEY WORK','Interest Calculator'],workhours:['TRACK YOUR TIME','Work hours'],dashboard:['YOUR MONEY, IN FOCUS',getTimeBasedGreeting()],transactions:['MONEY MOVEMENT','Transactions'],accounts:['YOUR SAVINGS, ORGANIZED','Accounts'],goals:['MAKE IT HAPPEN','Savings goals'],'monthly-summary':['','Monthly summary'],budget:['SPEND WITH INTENTION','Expenses'],interest:['LET YOUR MONEY GROW','Interest calculator'],workhours:['TRACK YOUR TIME','Work hours'],reports:['YOUR FINANCIAL SNAPSHOT','Reports'],settings:['YOUR DATA, YOUR CONTROL','Settings & backup'],'financial-list':['YOUR SAVINGS, ORGANIZED','Savings'],salary:['YOUR INCOME, ORGANIZED','Salary'],debt:['PAYMENTS & COLLECTIONS','Debt'],'live-map':['ROADS & CONDITIONS','Live Map'],cards:['YOUR FINANCES, ORGANIZED','Cards'],'live-location':['LIVE MONITOR','Live Monitor'],'metro-snapshot':['PUBLIC CAMERA IMAGES','Metro Manila Snapshot'],'construction-map':['PUBLIC INFRASTRUCTURE','Construction Map'],'radio':['AUDIO & ENTERTAINMENT','Radio'],holidays:['','Calendars'],billing:['HOUSEHOLD UTILITIES','Billing'],'expense-editor':['EXPENSE MANAGEMENT','Edit expenses']};document.getElementById('eyebrow').textContent=titles[p][0];document.getElementById('pageTitle').textContent=titles[p][1];const pageDescriptions={dashboard:'A clear view of your savings, income, and financial progress.','financial-list':'Track balances across your banks, digital wallets, and cash accounts.',salary:'Manage your monthly take-home pay, cutoffs, and payday schedule.',goals:'Set savings targets, assign banks, and monitor your progress.',interest:'Estimate how your money can grow using bank interest rates.',workhours:'Log the hours you worked and turn them into your cutoff pay.',settings:'Customize Savely, manage your data, and control your preferences.',transactions:'Review deposits, withdrawals, and expenses in one place.',accounts:'Organize your accounts and track account activity.',budget:'Add expenses and review your spending by date in one calendar.',reports:'Review your financial activity and export your records.',debt:'Manage repayments, due dates, installments, and money you have lent to others.','live-map':'View nearby road conditions and travel information.',cards:'','live-location':'','metro-snapshot':'View the latest available public camera snapshots across Metro Manila.','construction-map':'Explore mapped public works projects and their recorded locations.','radio':'',holidays:'',billing:'Estimate your household water bill using your meter readings and current rate assumptions.','expense-editor':'Organize each purchase by category and time of day. Review your changes before applying them.'};const pageDescription=document.getElementById('pageDescription');if(pageDescription)pageDescription.textContent=pageDescriptions[p]||'';const topbar=document.querySelector('.topbar');if(topbar)topbar.classList.toggle('savings-header-hidden',p==='financial-list');const dashUser=document.getElementById('dashboardUsername');if(dashUser)dashUser.hidden=p!=='dashboard'||!window.savelyDashboardUsername;if(p==='reports')renderReports();window.scrollTo({top:0,left:0,behavior:'instant'})}
 document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function openModal(kind,goalToEdit=null){const form=document.getElementById('modalForm'),title=document.getElementById('modalTitle'),desc=document.getElementById('modalDesc');let accountOptions=data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');let field=(label,name,type='text',value='',extra='')=>`<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;let select=(label,name,opts)=>`<div class="field"><label>${label}</label><select name="${name}">${opts}</select></div>`;let fullfield=(label,name,type='text',value='',extra='')=>`<div class="field full"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;let body='';
 if(kind==='transaction'){title.textContent='Add transaction';desc.textContent='Record a deposit, withdrawal, interest credit, or expense.';body=`<div class="form-grid">${fullfield('Description','description','text','','required maxlength="100"')}${select('Transaction type','type','<option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option><option value="expense">Expense</option><option value="interest">Interest credit</option>')}${select('Account','accountId',accountOptions)}${field('Amount (₱)','amount','number','','required min=".01" step=".01"')}${field('Date','date','date',todayISO(),'required')}${field('Category','category','text','General','maxlength="60"')}</div>`}
@@ -18747,6 +18826,10 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
       <span class="savely-mobile-fab-label" id="savelyMobileHideFiguresLabel">Hide figures</span>
       <span class="savely-mobile-fab-icon savely-mobile-fab-utility" id="savelyMobileHideFiguresIcon" aria-hidden="true">◉</span>
     </button>
+    <button type="button" class="savely-mobile-fab-item" id="savelyMobileMonthlyAction" hidden>
+      <span class="savely-mobile-fab-label">Monthly summary</span>
+      <span class="savely-mobile-fab-icon savely-mobile-fab-utility" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.500h16M9.500 9.500V20M4 14.700h16"/></svg></span>
+    </button>
     <button type="button" class="savely-mobile-fab-item" id="savelyMobileWeatherAction">
       <span class="savely-mobile-fab-label">Weather</span>
       <span class="savely-mobile-fab-icon savely-mobile-fab-utility" aria-hidden="true">☀</span>
@@ -18900,6 +18983,7 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     addButton.hidden=!action;
     // Interest Calculator is a Savings-only quick action, not a permanent sidebar item.
     if(interestButton)interestButton.hidden=page!=='page-financial-list';
+    const monthlyButton=document.getElementById('savelyMobileMonthlyAction');if(monthlyButton)monthlyButton.hidden=page!=='page-dashboard';
     if(action){
       addLabel.textContent=action.label;
       addIcon.textContent=action.icon;
@@ -18938,6 +19022,7 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     if(typeof window.toggleOverviewFigures==='function')window.toggleOverviewFigures();
     setTimeout(syncHideFigures,30);
   });
+  document.getElementById('savelyMobileMonthlyAction')?.addEventListener('click',()=>{close();window.openMonthlySummary?.();});
   weatherButton.addEventListener('click',()=>{
     close();
     document.getElementById('savelyWeather')?.click();
@@ -23739,6 +23824,51 @@ if(document.fonts&&document.fonts.ready)document.fonts.load('600 13px "Savely Ge
  // Redraw the savings graph when its box changes width (for example when a scrollbar appears).
  new ResizeObserver(function(){clearTimeout(t);t=setTimeout(function(){var c=document.getElementById('savingsTrendChart');
   try{if(c&&c._savM&&w.clientWidth>0&&Math.abs(c.offsetWidth-Math.max(300,w.clientWidth))>1)renderSavingsTrend()}catch(e){}},120)}).observe(w);})();
+
+/* Monthly summary page: read-only totals per month. Opened from the quick actions on Overview. */
+(function(){
+ var page=document.getElementById('page-monthly-summary');if(!page)return;
+ var year=0,N=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ var r2=function(v){return Math.round((Number(v)||0)*100)/100},money=function(v){return peso(r2(v))};
+ var num=function(v,c){return '<span class="ms-n'+(c?' '+c:'')+'">'+v+'</span>'};
+ function gain(v){v=r2(v);return v?num((v>0?'▲ +':'▼ −')+money(Math.abs(v)),v>0?'up':'down'):num(money(0),'zero')}
+ function salary(y){
+  var out=new Array(12).fill(0),s=salarySettingsForYear(y),amt=Math.max(0,Number(s.monthlySalary)||0),now=new Date();
+  if(!amt||!s.salaryUpdatedAt)return out;
+  var sch=({'1':'5-20','5':'5-20','10':'10-25','15':'15-30','20':'5-20','25':'10-25','30':'15-30'})[String(s.salaryPayDay||'custom')]||String(s.salaryPayDay||'custom');
+  if(sch==='custom'){for(var m=0;m<12;m++)if(new Date(y,m,1)<=now)out[m]=amt;return out}
+  var today=salaryCalendarISO(now.getFullYear(),now.getMonth(),now.getDate());
+  salaryCutoffHistoryEntries(y,Object.assign({},s,{salaryPayDay:sch})).forEach(function(e){
+   if(salaryCutoffRemoved(e.date)||e.date>today||Number(e.date.slice(0,4))!==y)return;out[Number(e.date.slice(5,7))-1]+=e.net});
+  return out.map(r2);
+ }
+ function expenses(y){var out=new Array(12).fill(0);(Array.isArray(data.transactions)?data.transactions:[]).forEach(function(t){
+  if(!t||t.type!=='expense'||String(t.date||'').slice(0,4)!==String(y))return;var m=Number(String(t.date).slice(5,7))-1;if(m>=0&&m<12)out[m]+=Number(t.amount)||0});return out.map(r2)}
+ function years(){
+  var now=new Date().getFullYear(),lo=now,see=function(y){y=Number(y);if(y>=2000&&y<lo)lo=y};
+  (data.transactions||[]).forEach(function(t){if(t&&t.type==='expense')see(String(t.date||'').slice(0,4))});
+  (data.debtRecords||[]).forEach(function(r){if(r&&r.direction==='owed')see(String(r.dueDate||'').slice(0,4))});
+  (data.savingsList||[]).concat(data.deletedSavings||[]).forEach(function(x){((x&&x.graphHistory)||[]).forEach(function(p){if(p&&p.at)see(new Date(Number(p.at)).getFullYear())})});
+  var a=[];for(var y=now;y>=lo;y--)a.push(y);return a}
+ function draw(){
+  var now=new Date(),ys=years();if(ys.indexOf(year)<0)year=ys[0];
+  var last=year===now.getFullYear()?now.getMonth():11,S=cashflowMonthEndBalances(year).map(r2),prev=r2(cashflowMonthEndBalances(year-1)[11]),P=salary(year),D=cashflowMonthlyDebt(year),X=expenses(year);
+  var G=S.map(function(v,i){return r2(v-(i?S[i-1]:prev))}),up=0,down=0,sum=function(a){return a.slice(0,last+1).reduce(function(x,y){return x+y},0)};
+  G.slice(0,last+1).forEach(function(v){if(v>0)up+=v;else down-=v});
+  var before=last?N[last-1]:'December '+(year-1);
+  var cell=function(l,v){return '<td data-label="'+l+'">'+num(money(v),r2(v)?'':'zero')+'</td>'},rows='';
+  for(var i=last;i>=0;i--)rows+='<tr'+(i===last&&year===now.getFullYear()?' class="is-current"':'')+'><th scope="row">'+N[i]+'</th>'+cell('Savings',S[i])+'<td class="ms-gain">'+gain(G[i])+'</td>'+cell('Salary',P[i])+cell('Debt',D[i])+cell('Expenses',X[i])+'</tr>';
+  var card=function(c,l,v,f){return '<div class="ms-card '+c+'"><span>'+l+'</span><div class="ms-amount">'+v+'</div><span class="ms-foot">'+f+'</span></div>'};
+  page.innerHTML='<div class="ms-head"><button type="button" class="ms-back" aria-label="Back to Overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ms-title"><h1>Monthly summary</h1><p>Savings, salary, debt, and expenses for each month</p></div><select class="ms-year" aria-label="Year">'+ys.map(function(y){return '<option'+(y===year?' selected':'')+'>'+y+'</option>'}).join('')+'</select></div>'
+  +'<div class="ms-cards">'+card('is-savings','Savings',num(money(S[last])),'As of '+N[last])+card('is-gain','Savings gain / loss',gain(G[last]),'vs. '+before)+card('is-salary','Salary',num(money(P[last])),N[last])+card('is-debt','Debt',num(money(D[last])),'Due in '+N[last])+card('is-expenses','Expenses',num(money(X[last])),N[last])+'</div>'
+  +'<div class="ms-list"><table><thead><tr><th scope="col">Month</th><th scope="col" class="k-s">Savings</th><th scope="col">Gain / loss</th><th scope="col" class="k-p">Salary</th><th scope="col" class="k-d">Debt</th><th scope="col" class="k-x">Expenses</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th scope="row">'+year+' total</th><td data-label="Savings">'+num(money(S[last]))+'<span class="ms-note">latest balance</span></td><td class="ms-gain">'+num('▲ +'+money(up),'up')+num('▼ −'+money(down),'down')+'</td>'+cell('Salary',sum(P))+cell('Debt',sum(D))+cell('Expenses',sum(X))+'</tr></tfoot></table></div>';
+ }
+ window.renderMonthlySummary=function(){if(page.classList.contains('active'))try{draw()}catch(e){console.error('Monthly summary failed:',e)}};
+ window.openMonthlySummary=function(){year=new Date().getFullYear();try{draw()}catch(e){console.error('Monthly summary failed:',e)}window.showPage('monthly-summary')};
+ page.addEventListener('click',function(e){if(e.target.closest('.ms-back'))window.showPage('dashboard')});
+ page.addEventListener('change',function(e){if(e.target.matches('.ms-year')){year=Number(e.target.value);draw();page.querySelector('.ms-year').focus()}});
+ new MutationObserver(function(){if(page.classList.contains('active')&&!page.firstChild)draw()}).observe(page,{attributes:true,attributeFilter:['class']});
+})();
 </script>
 </body>
 </html>
