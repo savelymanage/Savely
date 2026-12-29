@@ -5684,6 +5684,89 @@ html body #page-budget .expenses-summary-main{align-items:flex-start!important; 
   .salary-calendar-holiday,.salary-calendar-event,.salary-calendar-holiday .sc-name{font-size:10.5px!important}
 }
 @media(min-width:1000px) and (max-width:1200px){#stats .savings-total-asof{font-size:12px!important; letter-spacing:-.02em!important; white-space:normal!important}}
+/* ---------- 50. Original Savely colours ---------- */
+body:not(.doomsday-theme):not(.dark-theme){--bg:#f4f6f2!important; --panel:#fff!important; --card:#fff!important; --surface:#fff!important; --soft:#f0f4f1!important; --text:#10201a!important; --muted:#52605b!important; --line:#e1e8e3!important; --green:#0f7a5a!important; --green2:#e1f3ea!important; --blue:#3f63e0!important; --blue2:#ecf0ff!important; --orange:#d9822b!important; --red:#d4465a!important; --ink:#10201a!important; --tint-a:#d9f1e4!important; --tint-b:#eaf8f1!important;
+ --owe-bg:#ffe7e7!important; --owe-tx:#bd3030!important; --owe-bd:#dc4a4a!important; --owe-day:#fff7f7!important; --lent-bg:#e2f7ed!important; --lent-tx:#08784f!important; --lent-day:#f3fbf6!important; --sp-bg:#dbeafe!important; --sp-tx:#1d4ed8!important; --rg-bg:#fff0e8!important; --rg-tx:#b54708!important; --past:#e9ecef!important; --past-tx:#6c757d!important; --blue-tx:#3a62d6!important; --cell:#c9d5cd!important; --next:linear-gradient(100deg,#f0fbf5 0%,#fff 78%)!important}
+body.dark-theme:not(.doomsday-theme){--bg:#0b1411!important; --panel:#121d19!important; --card:#121d19!important; --surface:#121d19!important; --soft:#0e1814!important; --text:#e8f1ed!important; --muted:#b3c3bc!important; --line:#243630!important; --green:#6fe0b0!important; --green2:#13392f!important; --blue:#9cbcff!important; --blue2:#202d4c!important; --red:#ff8a96!important; --tint-a:#16382f!important; --tint-b:#12302a!important;
+ --owe-bg:#40201f!important; --owe-tx:#ff9b96!important; --owe-bd:#dc4a4a!important; --owe-day:#241514!important; --lent-bg:#14382e!important; --lent-tx:#6fe0b0!important; --lent-day:#12302a!important; --sp-bg:#1b2a4d!important; --sp-tx:#9cbcff!important; --rg-bg:#3a2518!important; --rg-tx:#ffb98a!important; --past:#14201b!important; --past-tx:#8fa39a!important; --blue-tx:#9cbcff!important; --cell:#243630!important; --next:linear-gradient(90deg,#143a30,#121d19)!important}
+body.doomsday-theme{--owe-bg:#40201f!important; --owe-tx:#ff9b96!important; --owe-bd:#dc4a4a!important; --owe-day:#241514!important; --lent-bg:#24380c!important; --lent-tx:#c4f25a!important; --lent-day:#1b2b09!important; --sp-bg:#1b2a4d!important; --sp-tx:#9cbcff!important; --rg-bg:#3a2518!important; --rg-tx:#ffb98a!important; --past:#10170a!important; --past-tx:#9aa88a!important; --blue-tx:#9cbcff!important; --cell:#26360f!important; --next:none!important}
+body{--h-blue:radial-gradient(520px 260px at 8% -10%,rgba(150,180,255,.42),transparent 65%),linear-gradient(135deg,#2547a8 0%,#3a62d6 55%,#6f93f0 100%)!important; --h-red:radial-gradient(520px 260px at 8% -10%,rgba(255,170,175,.42),transparent 65%),linear-gradient(135deg,#b02c3c 0%,#d94858 55%,#f07c84 100%)!important; --h-orange:linear-gradient(130deg,#c2570c 0%,#e8870f 54%,#f6b04a 100%)!important}
+body:not(.christmas-theme):not(.doomsday-theme){--hero:radial-gradient(520px 260px at 8% -10%,rgba(120,230,185,.42),transparent 65%),radial-gradient(420px 300px at 100% 110%,rgba(90,220,170,.28),transparent 65%),linear-gradient(135deg,#0a6b50 0%,#12875f 48%,#2fb585 100%)!important}
+body:not(.doomsday-theme){--act:#0f7a5a!important; --act-hover:#0f6b4f!important; --btn:linear-gradient(145deg,#15966f,#087b5a)!important; --btn-h:linear-gradient(145deg,#12875f,#0a6b50)!important; --prog:linear-gradient(90deg,#12775a,#1b9a75)!important; --bar-now:#0f7a5a!important; --bar-old:#12a577!important; --chart-save:#15966d!important; --chart-save-a:#0f7a5a!important; --chart-save-b:#2fb585!important; --glow:0 20px 34px -24px rgba(18,135,101,.75)!important; --glow-s:0 6px 14px -8px rgba(19,135,101,.55)!important}
+body{--bar-debt:linear-gradient(#ee6a6a,#c93c3c)!important}
+.cf-dot-debt{background:#d84a4a!important}
+body:not(.christmas-theme):not(.doomsday-theme){background:radial-gradient(900px 420px at 100% -8%,rgba(15,122,90,.09),transparent 62%) no-repeat fixed,var(--bg) fixed!important}
+/* containers stand off the page */
+:is(.panel,.live-location-stat-grid,.debt-record-view-switcher),#page-holidays .holiday-stat-grid,html body #page-goals .goal-card{border-color:var(--line)!important; box-shadow:0 1px 2px rgba(15,45,36,.05),0 14px 30px -20px rgba(15,45,36,.28)!important}
+#page-goals > .panel{box-shadow:none!important}
+/* dark green sidebar */
+@media(min-width:761px){body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar{background:radial-gradient(420px 260px at 0% 0%,rgba(120,235,185,.2),transparent 70%),linear-gradient(#0f6b4f 0%,#0b4f3b 62%,#093f30 100%)!important; border-right:0!important}
+ body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar :is(.brand span,.brand div div,.brand div div span,.side-bottom strong,.side-bottom p){color:#fff!important}
+ body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar .brand-mark{background:linear-gradient(145deg,#fff,#d8f3e6)!important; color:#0f6b4f!important}
+ body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button:not(.active){color:#fff!important}
+ body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button:not(.active):hover{background:rgba(255,255,255,.12)!important; color:#fff!important}
+ body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button.active,body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button.active:hover{background:#fff!important; color:#168765!important; box-shadow:0 3px 11px rgba(8,67,48,.12)!important}
+ .app:not(.sidebar-collapsed) > aside.sidebar .side-bottom{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important; border:1px solid rgba(255,255,255,.16)!important; border-radius:12px!important}}
+/* savings green, salary blue, debt red */
+#stats [data-summary-card="income"] .stat.stat,#page-salary .salary-hero-copy{--fg:#fff!important; --fg2:#e6ecff!important; color:#fff!important; border:0!important; background:var(--h-blue)!important; box-shadow:0 20px 34px -24px rgba(58,98,214,.75)!important}
+#stats [data-summary-card="debt"] .stat.stat,#debtSummaryCarousel .dcar-half-owe,#debtSummaryCarousel .dcar-slide[data-tone="red"]{--fg:#fff!important; --fg2:#ffe9eb!important; color:#fff!important; border:0!important; background:var(--h-red)!important; box-shadow:0 20px 34px -24px rgba(217,72,88,.75)!important}
+#debtSummaryCarousel .dcar-half-lent{--fg:#fff!important; --fg2:#e6ecff!important; color:#fff!important; border:0!important; background:var(--h-blue)!important; box-shadow:0 20px 34px -24px rgba(58,98,214,.75)!important}
+#debtSummaryCarousel .dcar-slide[data-tone="orange"]{background:var(--h-orange)!important}
+html body #page-salary .salary-hero-total{color:#e6ecff!important}
+html body .salary-hero-countdown > div{background:var(--blue2)!important}
+html body .salary-hero-countdown > div strong{color:var(--blue-tx)!important}
+#stats .summary-carousel-slide .savely-hero-eye.savely-hero-eye{background:rgba(255,255,255,.18)!important; color:#fff!important}
+#page-salary #salaryDetailsOpenButton{background:var(--btn)!important}
+/* savings total gets its own green container */
+html body #financialCategoryStats .stat{--fg:#fff!important; --fg2:#dcf7ea!important; background:var(--hero)!important; color:#fff!important; border:0!important; border-radius:var(--r-hero)!important; padding:18px 20px!important; box-shadow:var(--glow)!important}
+#financialCategoryStats.cards{margin:0 0 16px!important}
+html body #financialCategoryStats :is(.sv-hero-eyebrow,.stat-foot){color:#fff!important; font-weight:540!important}
+html body #financialCategoryStats .savely-hero-eye{background:rgba(255,255,255,.18)!important; border:0!important; color:#fff!important}
+#savingsTrendPanel{border-top:1px solid var(--line)!important; border-radius:var(--r-panel)!important; padding-top:20px!important}
+.interest-chip{background:var(--tint-b)!important; color:var(--green)!important}
+html body .financial-settings-wrap button{background:#0f7a5a!important; border-color:#0f7a5a!important; color:#fff!important}
+/* calendars */
+:is(#debtCalendarGrid,#salaryCalendarGrid,#expensesCalendarGrid){background:var(--cell)!important; border-color:var(--cell)!important}
+:is(.debt-calendar-weekdays,.salary-calendar-weekdays,.expenses-calendar-weekdays){background:var(--soft)!important; border-color:var(--cell)!important}
+.salary-calendar-holiday{background:var(--rg-bg)!important; color:var(--rg-tx)!important}
+.salary-calendar-holiday.is-special-non-working{background:var(--sp-bg)!important; color:var(--sp-tx)!important}
+.salary-calendar-key:nth-child(2) i{background:#f97316!important} .salary-calendar-key:nth-child(3) i{background:#2563eb!important}
+#debtCalendarGrid > .is-outside{background:var(--soft)!important}
+#debtCalendarGrid > .has-owed{background:var(--owe-day)!important; box-shadow:inset 0 0 0 1.5px var(--owe-bd)!important}
+#debtCalendarGrid > .has-lent{background:var(--lent-day)!important; box-shadow:inset 0 0 0 1.5px #15966f!important}
+.debt-day-chip.direction-owed,.debt-day-chip.direction-owed.overdue{background:var(--owe-bg)!important; color:var(--owe-tx)!important}
+.debt-day-chip.direction-lent{background:var(--lent-bg)!important; color:var(--lent-tx)!important}
+.debt-dot-upcoming{background:#3977d7!important}
+html body .debt-direction-tag:not(.lent){background:var(--owe-bg)!important; color:var(--owe-tx)!important}
+html body .debt-direction-tag.lent{background:var(--lent-bg)!important; color:var(--lent-tx)!important}
+html body .dug:not(.is-lent) .dug-amt strong{color:var(--red)!important} html body .dug.is-lent .dug-amt strong{color:var(--green)!important}
+.dug:not(.is-lent) .sdh-bar b{background:#d33f50!important}
+html body #debtDeleteAll{background:#dc2626!important; color:#fff!important; padding:6px 12px!important}
+#expensesCalendarGrid > .is-past:not(.has-expenses){background:var(--past)!important}
+#expensesCalendarGrid > .is-past:not(.has-expenses) .expenses-day-number{color:var(--past-tx)!important}
+#expensesCalendarGrid > .has-expenses{background:linear-gradient(160deg,var(--tint-b),var(--tint-a))!important; box-shadow:inset 0 0 0 1px #8fd3b3!important}
+body.dark-theme #expensesCalendarGrid > .has-expenses{box-shadow:inset 0 0 0 1px #2f8f6d!important}
+#expensesCalendarGrid .expenses-day-total{color:var(--green)!important}
+#expensesCalendarGrid > .is-today{background:linear-gradient(145deg,var(--tint-a),var(--tint-b))!important; box-shadow:inset 0 0 0 2px #168765!important}
+/* calendars page, goals, controls */
+.holiday-type.special,.holiday-type:not(.regular){background:var(--sp-bg)!important; color:var(--sp-tx)!important}
+#page-holidays .holiday-row.next{background:var(--next)!important; box-shadow:inset 3px 0 0 #15966d!important; padding-left:14px!important; padding-right:10px!important}
+#page-holidays .holiday-countdown-text span,#page-holidays .holiday-row.next .holiday-countdown-text span{background:var(--tint-b)!important; color:var(--green)!important}
+html body :is(.holiday-filters,.debt-filters,.debt-upcoming-filters,.sv-view,.savely-live-map-mode-switch,.savely-traffic-provider-switch,.interest-bank-tabs,.personal-event-view-tabs){background:var(--soft)!important; box-shadow:inset 0 0 0 1px var(--line)!important}
+html body :is(.holiday-filters,.debt-filters,.debt-upcoming-filters,.savely-live-map-mode-switch,.savely-traffic-provider-switch,.interest-bank-tabs,.personal-event-view-tabs) button.active,html body .sv-view button[aria-pressed="true"]{background:#0f7a5a!important; color:#fff!important; box-shadow:0 2px 8px rgba(16,140,100,.18)!important}
+body.dark-theme :is(.holiday-filters,.debt-filters,.debt-upcoming-filters,.savely-live-map-mode-switch,.savely-traffic-provider-switch,.interest-bank-tabs) button.active,body.dark-theme .sv-view button[aria-pressed="true"]{background:#0f7a5a!important; color:#fff!important}
+.goal-meta .mini{background:var(--blue2)!important; color:var(--blue)!important}
+#svRing stop:first-child{stop-color:#12775a!important} #svRing stop:last-child{stop-color:#2fb585!important}
+html body #settingsDateTimePanel .dt-hero{--fg:#fff!important; --fg2:#dcf7ea!important; background:linear-gradient(135deg,#0c6b4d 0%,#12906a 100%)!important; border:0!important; border-radius:14px!important; padding:18px 20px!important; color:#fff!important}
+html body #settingsDateTimePanel .dt-hero :is(.dt-hm,.dt-sec,.dt-ampm){color:#fff!important}
+html body #settingsDateTimePanel .dt-hero :is(.dt-date,.dt-chip){color:#dcf7ea!important}
+.dt-loc{border:1px solid var(--line)!important; border-radius:14px!important; padding:16px 18px!important; margin-top:14px!important}
+/* log in and sign up */
+#savely-auth-gate.auth-gate{background:#f4f6f2!important}
+.auth-story{background:radial-gradient(420px 260px at 0% 0%,rgba(120,235,185,.2),transparent 70%),radial-gradient(70% 55% at 100% 100%,rgba(47,181,133,.75),transparent 70%),linear-gradient(150deg,#093f30 0%,#0f6b4f 55%,#12875f 100%)!important}
+.auth-brand-mark{background:linear-gradient(145deg,#15966f,#087b5a)!important} html body .auth-submit{background:linear-gradient(145deg,#15966f,#087b5a)!important}
+html body .auth-tabs button.active,body.dark-theme .auth-tabs button.active{color:#0f7a5a!important}
+body.dark-theme,body.doomsday-theme{--bar-debt:linear-gradient(#ee6a6a,#c93c3c)!important}
 
 }
 </style>
@@ -12956,7 +13039,7 @@ function deleteGoal(id){const goal=(Array.isArray(data.goals)?data.goals:[]).fin
 function showGoalDeleteConfirm(id,name){let modal=document.getElementById('goalDeleteConfirm');if(!modal){modal=document.createElement('div');modal.id='goalDeleteConfirm';modal.className='modal-backdrop';modal.style.zIndex='99999';modal.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="goalDeleteTitle" style="max-width:430px"><h2 id="goalDeleteTitle">Delete savings goal?</h2><p id="goalDeleteMessage" style="margin:12px 0 24px;color:var(--muted)">Are you sure you want to delete this savings goal?</p><div class="form-actions"><button type="button" class="btn btn-light" id="goalDeleteNo">No</button><button type="button" class="btn btn-primary" id="goalDeleteYes" style="background:var(--red,#dc2626)">Yes, delete</button></div></div>`;document.body.appendChild(modal);}modal.querySelector('#goalDeleteMessage').textContent='Are you sure you want to delete this savings goal "'+name+'"?';modal.style.display='flex';const yes=modal.querySelector('#goalDeleteYes'),no=modal.querySelector('#goalDeleteNo');savelyDeleteCountdown(yes);yes.onclick=function(){const before=data.goals;data.goals=(Array.isArray(data.goals)?data.goals:[]).filter(g=>String(g.id)!==String(id));try{localStorage.setItem(STORE,JSON.stringify(data));modal.style.display='none';renderGoals();toast('Savings goal deleted.');}catch(err){data.goals=before;console.error('Could not delete savings goal:',err);toast('Could not delete the goal. Browser storage may be unavailable.');}};no.onclick=function(){modal.style.display='none';};modal.onclick=function(e){if(e.target===modal)modal.style.display='none';};}
 
 function deleteRecurring(id){data.recurring=data.recurring.filter(r=>r.id!==id);save();toast('Schedule removed.')}
-document.getElementById('interestForm').addEventListener('submit',e=>{e.preventDefault();let p=+document.getElementById('principal').value,r=+document.getElementById('rate').value/100,d=+document.getElementById('days').value;let total=document.getElementById('compound').value==='daily'?p*Math.pow(1+r/365,d):p*(1+r*d/365);let interest=total-p;document.getElementById('interestResult').innerHTML=`<div style="background:var(--green2);padding:17px;border-radius:13px"><div class="panel-sub" style="color:var(--green)">ESTIMATED INTEREST</div><div class="goal-amount" style="color:var(--green)">${peso(interest)}</div><div class="between" style="margin-top:12px"><span>Estimated total</span><strong style="color:var(--text)">${peso(total)}</strong></div><div class="between" style="margin-top:6px"><span>Annual rate · duration</span><strong style="color:var(--text)">${(r*100).toFixed(2)}% · ${d} days</strong></div></div>`});
+document.getElementById('interestForm')?.addEventListener('submit',e=>{e.preventDefault();let p=+document.getElementById('principal').value,r=+document.getElementById('rate').value/100,d=+document.getElementById('days').value;let total=document.getElementById('compound').value==='daily'?p*Math.pow(1+r/365,d):p*(1+r*d/365);let interest=total-p;document.getElementById('interestResult').innerHTML=`<div style="background:var(--green2);padding:17px;border-radius:13px"><div class="panel-sub" style="color:var(--green)">ESTIMATED INTEREST</div><div class="goal-amount" style="color:var(--green)">${peso(interest)}</div><div class="between" style="margin-top:12px"><span>Estimated total</span><strong style="color:var(--text)">${peso(total)}</strong></div><div class="between" style="margin-top:6px"><span>Annual rate · duration</span><strong style="color:var(--text)">${(r*100).toFixed(2)}% · ${d} days</strong></div></div>`});
 document.getElementById('reportFrom').value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);document.getElementById('reportTo').value=todayISO();document.getElementById('reportFrom').addEventListener('change',renderReports);document.getElementById('reportTo').addEventListener('change',renderReports);
 function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 function exportCSV(){let from=document.getElementById('reportFrom').value,to=document.getElementById('reportTo').value;let list=data.transactions.filter(t=>t.date>=from&&t.date<=to);let rows=[['Date','Description','Type','Category','Account','Amount'],...list.map(t=>[t.date,t.description,t.type,t.category,data.accounts.find(a=>a.id===t.accountId)?.name||'',t.amount])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('savely-transactions.csv',csv,'text/csv');toast('CSV report exported.')}
@@ -12967,7 +13050,7 @@ function resetData(){deleteAllRecords()}
 document.querySelector('.top-actions .btn').classList.add('main-add');
 document.querySelectorAll('.mobile-label').forEach(e=>e.style.display='none');
 if(matchMedia('(max-width:720px)').matches){document.querySelectorAll('.desktop-label').forEach(e=>e.style.display='none');document.querySelectorAll('.mobile-label').forEach(e=>e.style.display='inline')}
-render();updateLiveDateTime();setFinancialCategory('Savings');document.getElementById('interestForm').dispatchEvent(new Event('submit',{cancelable:true}));
+render();updateLiveDateTime();setFinancialCategory('Savings');document.getElementById('interestForm')?.dispatchEvent(new Event('submit',{cancelable:true}));
 
 // Live panel is display-only: update every second, but never write these ticks to history or graph.
 function saveMayaInterestRates(itemId){
@@ -13022,8 +13105,6 @@ setInterval(()=>{if(document.hidden)return;try{updateLiveDateTime();}catch(err){
 setInterval(()=>{if(document.hidden)return;try{watchSavingsChanges();updateSavingsTotalAsOf();updateFinancialSavingsAsOf();}catch(err){console.error('Savings total timestamp update failed:',err);}},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{updateLiveDateTime();updateSavingsTotalAsOf();updateFinancialSavingsAsOf();updateMariBankLivePanel();}catch(err){console.error('Savely live clock refresh failed:',err);}}});
 setInterval(()=>{if(document.hidden)return;try{updateMariBankLivePanel();}catch(err){console.error('MariBank live estimate update failed:',err);}},1000);
-setInterval(accrueRealtimeInterest,30000);
-accrueRealtimeInterest();
 </script>
 <div class="confirm-dialog-backdrop" id="savelyConfirmBackdrop" role="dialog" aria-modal="true" aria-labelledby="savelyConfirmTitle" aria-describedby="savelyConfirmMessage" onclick="if(event.target===this)resolveSavelyConfirm(false)"><div class="confirm-dialog"><div class="confirm-dialog-icon" aria-hidden="true">⚠</div><h2 id="savelyConfirmTitle">Please confirm</h2><p class="confirm-message" id="savelyConfirmMessage"></p><div class="confirm-details" id="savelyConfirmDetails" style="display:none"></div><div class="confirm-dialog-actions"><button type="button" class="confirm-cancel" id="savelyConfirmCancel" onclick="resolveSavelyConfirm(false)">Cancel</button><button type="button" class="confirm-apply" id="savelyConfirmApply" onclick="resolveSavelyConfirm(true)">Apply changes</button></div></div></div><div class="modal-backdrop" id="dateTimeSettingsBackdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dateTimeSettingsTitle" onclick="if(event.target===this)closeDateTimeSettings()"><div class="modal"><div class="modal-head"><h2 id="dateTimeSettingsTitle">Date &amp; time settings</h2><button type="button" class="icon-btn" onclick="closeDateTimeSettings()" aria-label="Close">×</button></div><p class="muted">Set the date and exact time. The clock will continue ticking from your chosen values.</p><div class="form-grid" style="gap:14px"><div class="form-group"><label for="dateTimeDate">Date</label><input type="date" id="dateTimeDate" required style="width:100%;min-height:44px"></div><div class="form-group"><label for="dateTimeClock">Time (hours, minutes, seconds)</label><input type="time" id="dateTimeClock" step="1" required style="width:100%;min-height:44px"></div><div class="form-group"><label for="dateTimeTimezone">Timezone</label><select id="dateTimeTimezone" style="width:100%;min-height:44px"><option value="Asia/Manila">Philippines — Asia/Manila (PHT, UTC+8)</option><option value="Asia/Singapore">Singapore — Asia/Singapore (UTC+8)</option><option value="Asia/Tokyo">Japan — Asia/Tokyo (UTC+9)</option><option value="Australia/Sydney">Sydney — Australia/Sydney</option><option value="Europe/London">London — Europe/London</option><option value="America/New_York">New York — America/New_York</option><option value="America/Los_Angeles">Los Angeles — America/Los_Angeles</option><option value="UTC">UTC</option></select></div><div class="form-group"><label for="dateTimeFormat">Time format</label><select id="dateTimeFormat" style="width:100%;min-height:44px"><option value="12">12-hour (AM/PM)</option><option value="24">24-hour</option></select></div></div><div class="form-actions"><button class="btn btn-secondary" type="button" onclick="closeDateTimeSettings()">Cancel</button><button class="btn btn-primary" type="button" onclick="saveDateTimeSettings()">Save settings</button></div></div></div><div class="modal-backdrop interest-backdrop" id="mariBankInterestBackdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="mariBankInterestTitle" onclick="if(event.target===this)closeMariBankInterest()"><button type="button" class="interest-exit" onclick="closeMariBankInterest()" aria-label="Exit interest details">×</button><div class="modal interest-modal"><div class="modal-head"><div><h2 id="mariBankInterestTitle">MariBank interest</h2><div class="muted">Savings account · estimated earnings</div></div></div><div id="mariBankInterestContent"></div><div class="footer-note">Rates verified from MariBank’s official fees and rates page. 3.25% p.a. applies to the first ₱1,000,000; 3.75% p.a. applies to the portion above ₱1,000,000. Daily interest is based on the previous day’s ending balance and subject to 20% withholding tax. Estimates assume the balance stays unchanged and use 365 days.</div><div class="form-actions"><button class="btn btn-secondary" type="button" onclick="closeMariBankInterest()">Close</button><a class="btn btn-secondary" href="https://www.maribank.ph/fees-rates" target="_blank" rel="noopener">Official rates</a></div></div></div><div class="modal-backdrop" id="mariBankInterestBackdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="mariBankInterestTitle" onclick="if(event.target===this)closeMariBankInterest()"><div class="modal"><div class="modal-head"><h2 id="mariBankInterestTitle">MariBank interest estimate</h2><button type="button" class="icon-btn" onclick="closeMariBankInterest()" aria-label="Close">×</button></div><p class="muted">Official savings rate: 3.25% p.a. on balances up to ₱1,000,000 and 3.75% p.a. on the portion above ₱1,000,000. Interest is credited daily, subject to 20% withholding tax.</p><div class="form-group"><label for="mariBankBalance">Account balance (₱)</label><input id="mariBankBalance" type="number" min="0" step="0.01" value="0" oninput="calculateMariBankInterest()"></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0"><div class="stat-card"><div class="muted">Daily net</div><strong id="mariBankDaily">₱0.00</strong></div><div class="stat-card"><div class="muted">Monthly net*</div><strong id="mariBankMonthly">₱0.00</strong></div><div class="stat-card"><div class="muted">Annual net*</div><strong id="mariBankAnnual">₱0.00</strong></div></div><div class="muted" style="font-size:12px">*Estimates assume a constant balance and 365 days per year; monthly is annual divided by 12. Actual daily credit uses the previous day's ending balance and may vary.</div><p style="margin-top:12px"><a href="https://www.maribank.ph/product/savings" target="_blank" rel="noopener noreferrer">Check MariBank's official savings rates ↗</a></p><div class="form-actions"><button class="btn btn-primary" type="button" onclick="closeMariBankInterest()">Done</button></div></div></div>
 <script>
@@ -23653,6 +23734,11 @@ body.doomsday-theme .doom-bar{display:block}
  document.querySelectorAll('.page').forEach(function(p){new MutationObserver(look).observe(p,{attributes:true,attributeFilter:['class']})});look();
 })();
 if(document.fonts&&document.fonts.ready)document.fonts.load('600 13px "Savely Geist"').then(function(){try{if(typeof renderSavingsTrend==='function'&&document.getElementById('savingsTrendChart')._savM)renderSavingsTrend()}catch(e){}});
+
+(function(){var w=document.getElementById('savingsTrendCanvasWrap'),t=0;if(!w||!window.ResizeObserver)return;
+ // Redraw the savings graph when its box changes width (for example when a scrollbar appears).
+ new ResizeObserver(function(){clearTimeout(t);t=setTimeout(function(){var c=document.getElementById('savingsTrendChart');
+  try{if(c&&c._savM&&w.clientWidth>0&&Math.abs(c.offsetWidth-Math.max(300,w.clientWidth))>1)renderSavingsTrend()}catch(e){}},120)}).observe(w);})();
 </script>
 </body>
 </html>
@@ -25902,8 +25988,7 @@ html body #stats.cards .summary-carousel-slide .stat [class*="delta"]{align-self
 </style>
 
 <script>
-/* The big main script stops early on a missing #interestForm, so the daily-interest accrual at its end never ran.
-   Run it from here so MariBank (and other daily-interest banks) always get their daily records. */
+/* The only place that runs the daily-interest accrual. Run it from here so MariBank (and other daily-interest banks) always get their daily records. */
 (function(){
  function run(){try{if(typeof accrueRealtimeInterest==='function')accrueRealtimeInterest();}catch(e){console.error('Daily interest accrual failed:',e);}}
  run();
