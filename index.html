@@ -6287,11 +6287,264 @@ html body:is(.dark-theme,.doomsday-theme) #page-holidays#page-holidays .personal
 html body:is(.dark-theme,.doomsday-theme) .live-location-map-controls.live-location-map-controls strong{color:var(--text)!important}
 html body:is(.dark-theme,.doomsday-theme) .savely-debt-direction-icon.savely-debt-direction-icon{color:var(--red)!important}
 html body:is(.dark-theme,.doomsday-theme):not(#x1):not(#x2) .goal-item-tab.goal-item-tab.goal-item-tab.active{background:var(--btn)!important; border-color:transparent!important; color:#fff!important}
+/* ---------- 95. Savings page ---------- */
+ html body[data-sv] #page-financial-list#page-financial-list.active{display:grid!important; gap:18px!important; align-items:stretch!important} html body[data-sv] #page-financial-list#page-financial-list.active> *{margin:0!important; min-width:0!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats{display:block!important; height:auto!important; min-height:0!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card{margin:0!important; box-sizing:border-box!important; width:100%!important; height:100%!important; min-height:0!important; position:relative!important}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel,html body[data-sv] #page-financial-list#page-financial-list.active > .panel:not(#savingsTrendPanel){background:var(--panel)!important; border:0!important; border-radius:26px!important; box-shadow:0 1px 2px rgba(15,45,36,.05),0 26px 46px -36px rgba(8,60,44,.55)!important; padding:22px 26px!important; box-sizing:border-box!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel .panel-head h2,html body[data-sv] #page-financial-list#page-financial-list.active > .panel:not(#savingsTrendPanel) .panel-head h2{font-size:16px!important}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable,html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable table{display:block!important; width:100%!important; overflow:visible!important; border:0!important; background:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable{margin:0!important; padding:0!important; overflow:visible!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable table{min-width:0!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable thead{display:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody{display:grid!important; width:100%!important}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row{display:grid!important; border:0!important; position:relative!important; min-width:0!important; box-sizing:border-box!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row > td{display:block!important; width:auto!important; min-width:0!important; padding:0!important; border:0!important; background:none!important; text-align:left!important; white-space:normal!important}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title{min-width:0!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > .financial-bank-logo{margin:0 12px 0 0!important; box-sizing:border-box!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(3){position:static!important; inset:auto!important; max-width:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(4),html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(4) *{white-space:nowrap!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip{display:inline-block!important; width:auto!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > span:last-child{font-size:15px!important; font-weight:600!important; letter-spacing:-.015em!important; min-width:0!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .savely-private-number{letter-spacing:-.03em!important}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip{font-size:12px!important; padding:3px 9px!important; border-radius:9px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-sub{font-size:12px!important; margin-top:4px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(5){font-size:12.5px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(2){font-size:12.5px!important; color:var(--muted)!important}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .savings-item-menu-button{width:34px!important; height:34px!important; min-width:34px!important; min-height:34px!important; border:0!important; border-radius:11px!important; background:var(--soft)!important}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel,html body[data-sv] #page-financial-list#page-financial-list.active > .panel:not(#savingsTrendPanel){background:var(--panel)!important; border:0!important; border-radius:22px!important; box-shadow:0 1px 2px rgba(15,45,36,.04)!important; padding:24px 26px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel .panel-head h2,html body[data-sv] #page-financial-list#page-financial-list.active > .panel:not(#savingsTrendPanel) .panel-head h2{font-size:15px!important; font-weight:600!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel .panel-sub,html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel #savingsTrendMeta{font-size:12.5px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel #savingsMonthPrev,html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel #savingsMonthNext,html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel .smp-trigger{border:0!important; box-shadow:none!important; background:var(--soft)!important; border-radius:12px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel #savingsTrendCanvasWrap,html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel #savingsTrendChart{background:none!important; border-radius:0!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel .footer-note{font-size:12px!important} html body[data-sv] #page-financial-list#page-financial-list.active > .panel:not(#savingsTrendPanel) .panel-head button{border:0!important; background:none!important; box-shadow:none!important} html body[data-sv] #page-financial-list#page-financial-list.active{grid-template-columns:minmax(0,1fr)!important; gap:16px!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card{background:none!important; box-shadow:none!important; border:0!important; border-radius:0!important; height:auto!important; color:var(--text)!important; --fg:var(--text)!important; --fg2:var(--muted)!important; display:grid!important; justify-content:start!important; align-content:start!important; align-items:center!important; gap:0 10px!important; overflow:visible!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card *{color:inherit!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card::before,html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card::after{display:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-copy{display:contents!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-eyebrow{grid-area:1/1!important; margin:0!important; color:var(--muted)!important; font-weight:450!important; font-size:13.5px!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-amount{grid-area:2/1!important; margin:5px 0 0!important; font-size:42px!important; font-weight:600!important; letter-spacing:-.055em!important; line-height:1.05!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .stat-foot{grid-area:3/1!important; margin:9px 0 0!important; padding:0!important; background:none!important; color:var(--green)!important; font-weight:500!important; font-size:13px!important; width:auto!important; justify-self:start!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-asof{grid-area:4/1!important; position:static!important; margin:4px 0 0!important; font-size:12.5px!important; color:var(--muted)!important; justify-self:start!important; width:auto!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .savely-hero-eye{grid-area:2/2!important; position:static!important; margin:5px 0 0!important; width:36px!important; height:36px!important; min-height:36px!important; padding:0!important; background:none!important; color:var(--muted)!important; pointer-events:auto!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats{grid-area:1/1!important; z-index:2!important; pointer-events:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel{grid-area:1/1!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card{justify-content:center!important; justify-items:center!important; padding:var(--st,92px) 20px 0!important; position:relative!important; text-align:center!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .stat-foot,html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-asof{justify-self:center!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .savely-hero-eye{grid-area:auto!important; position:absolute!important; inset:calc(var(--st,92px) + 20px) auto auto calc(50% + 142px)!important; margin:0!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-amount{font-size:46px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel #svSlider{margin-top:128px!important} html body[data-sv] #page-financial-list#page-financial-list.active > .panel:not(#savingsTrendPanel){background:none!important; box-shadow:none!important; padding:6px 0 0!important}
+@media(min-width:1000px){
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > span:last-child{white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(2){white-space:nowrap!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > .financial-bank-logo{width:38px!important; min-width:38px!important; max-width:38px!important; height:38px!important; flex:0 0 38px!important; border-radius:50%!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody{grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:12px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row{background:var(--panel)!important; border:0!important; border-radius:22px!important; box-shadow:0 1px 2px rgba(15,45,36,.04)!important; padding:16px!important; grid-template-columns:minmax(0,1fr) auto!important; align-items:center!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title{align-items:flex-start!important; min-height:42px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(1){grid-area:1/1!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(2){grid-area:1/1!important; padding:21px 0 0 50px!important; align-self:start!important; pointer-events:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(6){grid-area:1/2!important; align-self:start!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .savings-item-menu-button{background:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(4){grid-area:2/1!important; font-size:20px!important; margin-top:16px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(3){grid-area:2/2!important; margin-top:16px!important; justify-self:center!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(5){grid-area:3/1/4/3!important; margin-top:6px!important; min-height:20px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip{padding:0!important; background:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-sub{display:inline!important; margin:0 0 0 8px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-sub{display:block!important; margin:3px 0 0!important}
+}
+@media(max-width:999px){
+ html body[data-sv] #page-financial-list#page-financial-list.active > .panel:not(#savingsTrendPanel) .panel-head{margin-bottom:6px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel{padding:18px 16px!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card{padding-top:var(--st,176px)!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-amount{font-size:38px!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .savely-hero-eye{inset:calc(var(--st,176px) - 4px) auto auto calc(50% + 44px)!important; height:26px!important; min-height:26px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel #svSlider{margin-top:132px!important}
+}
+@media(max-width:560px){
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody{grid-template-columns:minmax(0,1fr)!important; gap:9px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > span:last-child{white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(2){white-space:nowrap!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > .financial-bank-logo{width:40px!important; min-width:40px!important; max-width:40px!important; height:40px!important; flex:0 0 40px!important; border-radius:50%!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row{grid-template-columns:minmax(0,1fr) auto 32px!important; column-gap:10px!important; padding:13px 4px!important; align-items:center!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title{align-items:flex-start!important; min-height:42px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(1){grid-area:1/1/3/2!important; align-self:start!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > span:last-child{padding-top:1px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(2){grid-area:1/1/3/2!important; padding:23px 0 0 52px!important; align-self:start!important; pointer-events:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(4){grid-area:1/2!important; justify-self:end!important; font-size:15.5px!important; padding-right:20px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(3){grid-area:1/2!important; justify-self:end!important; width:16px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(5){grid-area:3/1/4/4!important; justify-self:stretch!important; margin-top:7px!important; padding-left:52px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip{padding:0!important; background:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-sub{display:inline!important; margin:0 0 0 8px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(6){grid-area:1/3/3/4!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .savings-item-menu-button{width:32px!important; height:32px!important; min-width:32px!important; min-height:32px!important; background:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row{background:var(--panel)!important; border:0!important; border-radius:22px!important; box-shadow:0 1px 2px rgba(15,45,36,.04)!important; padding:13px 8px 13px 13px!important}
+}
+@media(min-width:561px) and (max-width:999px){
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > span:last-child{white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(2){white-space:nowrap!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > .financial-bank-logo{width:38px!important; min-width:38px!important; max-width:38px!important; height:38px!important; flex:0 0 38px!important; border-radius:50%!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody{grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:12px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row{background:var(--panel)!important; border:0!important; border-radius:22px!important; box-shadow:0 1px 2px rgba(15,45,36,.04)!important; padding:16px!important; grid-template-columns:minmax(0,1fr) auto!important; align-items:center!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title{align-items:flex-start!important; min-height:42px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(1){grid-area:1/1!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(2){grid-area:1/1!important; padding:21px 0 0 50px!important; align-self:start!important; pointer-events:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(6){grid-area:1/2!important; align-self:start!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .savings-item-menu-button{background:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(4){grid-area:2/1!important; font-size:20px!important; margin-top:16px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(3){grid-area:2/2!important; margin-top:16px!important; justify-self:center!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row td:nth-child(5){grid-area:3/1/4/3!important; margin-top:6px!important; min-height:20px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip{padding:0!important; background:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-sub{display:inline!important; margin:0 0 0 8px!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-sub{display:block!important; margin:3px 0 0!important}
+}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsTrendPanel .footer-note{border-top:1px solid var(--line)!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-amount,html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .stat-foot{text-align:center!important} html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .sv-hero-amount::after,html body[data-sv] #page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card .stat-foot::after{left:0!important; right:0!important; width:auto!important; text-align:center!important; justify-content:center!important}
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row{align-content:start!important; --k1:#0a6a4d!important; --k2:#1fa67d!important; --kt:color-mix(in srgb,var(--k1) 45%,var(--k2))!important; border-radius:20px!important; box-shadow:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row:hover{transform:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .savings-item-menu-button{background:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > .financial-bank-logo{box-shadow:none!important} html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .tx-title > span:last-child,html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip{font-weight:600!important}
+html body[data-sv][data-cd="1"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row{background:color-mix(in srgb,var(--kt) 11%,var(--panel))!important}
+html body[data-sv][data-cd="1"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row:hover{background:color-mix(in srgb,var(--kt) 17%,var(--panel))!important}
+html body[data-sv][data-cd="1"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip{color:color-mix(in srgb,var(--kt) 82%,var(--text))!important}
+html body.dark-theme[data-sv][data-cd="1"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip,html body.dark-theme[data-sv][data-cd="x"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row .interest-chip{color:color-mix(in srgb,var(--kt) 48%,#fff)!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="BDO" i]{--k1:#003b8a!important; --k2:#0a5fc4!important; --k3:#ffb81c!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="BPI" i]{--k1:#8f0d12!important; --k2:#d63a3c!important; --k3:#e0bd2c!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="BanKo" i]{--k1:#8c0000!important; --k2:#c40d0d!important; --k3:#fdb71c!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Metrobank" i]{--k1:#2f62b4!important; --k2:#7a3fae!important; --k3:#8fd0ff!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="UnionBank" i]{--k1:#d23f0c!important; --k2:#f28a0a!important; --k3:#ffd08a!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="UnionDigital" i]{--k1:#3c2f6e!important; --k2:#6d52a8!important; --k3:#b9a2ef!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="RCBC" i]{--k1:#1c56ad!important; --k2:#3a86dc!important; --k3:#bfe0ff!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="PNB" i]{--k1:#0c2762!important; --k2:#21509f!important; --k3:#e04a3f!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Landbank" i]{--k1:#08701c!important; --k2:#43a51a!important; --k3:#c8f04a!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Security Bank" i]{--k1:#1f3042!important; --k2:#38546f!important; --k3:#98cb3d!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="China Bank" i]{--k1:#7a0803!important; --k2:#cf160b!important; --k3:#ffb3a6!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Chinabank" i]{--k1:#7a0803!important; --k2:#cf160b!important; --k3:#ffb3a6!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="EastWest" i]{--k1:#5d1a78!important; --k2:#b01070!important; --k3:#d6e24c!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="PSBank" i]{--k1:#00479c!important; --k2:#0c66c8!important; --k3:#f0383c!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="AUB" i]{--k1:#a81a1c!important; --k2:#d8412f!important; --k3:#e3bb55!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Bank of Commerce" i]{--k1:#14235c!important; --k2:#2b4796!important; --k3:#f5cd1e!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="PBCOM" i]{--k1:#980c12!important; --k2:#e02a30!important; --k3:#ffc1bd!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Philtrust" i]{--k1:#152f63!important; --k2:#274d92!important; --k3:#e6cf3f!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Maya" i]{--k1:#050807!important; --k2:#10372a!important; --k3:#35f3a1!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="GCash" i]{--k1:#0046c4!important; --k2:#0a80ff!important; --k3:#5cc8ff!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="GoTyme" i]{--k1:#063b46!important; --k2:#00879a!important; --k3:#0af5f5!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="MariBank" i]{--k1:#cf4b00!important; --k2:#f2771c!important; --k3:#3b83f0!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="SeaBank" i]{--k1:#cf4b00!important; --k2:#f2771c!important; --k3:#3b83f0!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="CIMB" i]{--k1:#86060f!important; --k2:#cd0a22!important; --k3:#ff9f9a!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Tonik" i]{--k1:#5636dc!important; --k2:#8463ff!important; --k3:#d4c6ff!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="UNO" i]{--k1:#2413b8!important; --k2:#a31fc4!important; --k3:#ff7a3c!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="OwnBank" i]{--k1:#050505!important; --k2:#262a28!important; --k3:#0ad653!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Own Bank" i]{--k1:#050505!important; --k2:#262a28!important; --k3:#0ad653!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Netbank" i]{--k1:#0a357f!important; --k2:#1450b8!important; --k3:#a9c8ff!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank^="Cash" i],html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="bill" i]{--k1:#54397f!important; --k2:#8a63b8!important; --k3:#e6d3fb!important}
+html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank^="Peso" i],html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="coin" i],html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="lent" i],html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank^="Other" i]{--k1:#3a475b!important; --k2:#71819a!important; --k3:#c9d3e2!important}
+@media(max-width:560px){
+ html body[data-sv] #page-financial-list#page-financial-list.active #svRange{display:grid!important; grid-template-columns:1.25fr 1fr 1fr .9fr!important; gap:6px!important; width:100%!important; padding:0!important; overflow:visible!important} html body[data-sv] #page-financial-list#page-financial-list.active #svRange button{min-width:0!important; width:100%!important; padding:0 2px!important; font-size:12.5px!important; white-space:nowrap!important}
+}
+@media(min-width:561px) and (max-width:999px){
+ html body[data-sv] #page-financial-list#page-financial-list.active #savingsListTable tbody{grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:12px!important}
+}
+html body[data-sv][data-cd="1"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Maya" i]{--kt:#10a868!important}
+html body[data-sv][data-cd="1"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="OwnBank" i]{--kt:#0aa647!important}
+html body[data-sv][data-cd="1"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="Own Bank" i]{--kt:#0aa647!important}
+html body[data-sv][data-cd="1"] #page-financial-list#page-financial-list.active #savingsListTable tbody tr.financial-draggable-row[data-trend-bank*="GoTyme" i]{--kt:#00a5b0!important}
+html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view .salary-calendar-head,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view .salary-calendar-month-row,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view .salary-calendar-month-row > *,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view .salary-calendar-weekdays,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view #salaryCalendarGrid,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view #salaryCalendarYearGrid,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view #salaryCalendarDetails,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view #salaryHolidayUpdateStatus,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view #salaryCalendarDots,html body #page-salary#page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel.is-history-view .salary-calendar-legend{display:none!important}
+html body #page-debt#page-debt#page-debt#page-debt[data-debt-view="records"] > .debt-calendar-panel.debt-calendar-panel{display:none!important}
+.ph-fade{display:none!important}
+/* ---------- 97. Phone sizes ---------- */
+@media(max-width:700px){
+html body[data-ph]{--phbg:#f3f5f1!important}
+html body.dark-theme[data-ph]{--phbg:#0f1012!important}
+html body.christmas-theme[data-ph]{--phbg:transparent!important}
+html body[data-ph][data-ph] #nav#nav#nav{left:12px!important; right:74px!important; width:auto!important; max-width:none!important; bottom:calc(10px + env(safe-area-inset-bottom))!important; height:58px!important; min-height:0!important; padding:4px 0!important; gap:0!important; scroll-padding:0!important; border-radius:20px!important; border:0!important; justify-content:flex-start!important; overflow-x:auto!important; overflow-y:hidden!important; scroll-snap-type:x mandatory!important; scrollbar-width:none!important; background:var(--panel)!important; box-shadow:0 1px 2px rgba(15,45,36,.08),0 14px 30px -12px rgba(8,50,37,.34)!important}
+html body[data-ph][data-ph] #nav#nav#nav#nav#nav button[data-page][data-page]{align-self:center!important; flex:0 0 20%!important; width:20%!important; min-width:0!important; max-width:none!important; height:50px!important; min-height:50px!important; max-height:none!important; margin:0!important; padding:0 1px!important; line-height:1!important; display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:4px!important; border-radius:16px!important; scroll-snap-align:start!important; background:none!important; box-shadow:none!important; color:var(--muted)!important}
+html body[data-ph][data-ph] #nav#nav#nav button .ico,html body[data-ph][data-ph] #nav#nav#nav button .ico svg{width:20px!important; height:20px!important; margin:0!important}
+html body[data-ph][data-ph] #nav#nav#nav button .nav-text{font-size:10.5px!important; line-height:1.08!important; font-weight:500!important; letter-spacing:-.015em!important; white-space:normal!important; text-align:center!important; max-width:100%!important; overflow:visible!important; margin:0!important}
+html body[data-ph][data-ph] #nav#nav#nav#nav#nav button[data-page][data-page].active{background:var(--tint-a)!important; color:var(--green)!important}
+html body[data-ph][data-ph] #nav#nav#nav button.active .nav-text{font-weight:650!important; color:var(--green)!important}
+html body[data-ph][data-ph] #savelyMobileFabRoot#savelyMobileFabRoot#savelyMobileFabRoot{right:12px!important; bottom:calc(12px + env(safe-area-inset-bottom))!important; width:54px!important; height:54px!important}
+html body[data-ph][data-ph] #savelyMobileFabRoot#savelyMobileFabRoot #savelyMobileFabToggle{width:54px!important; height:54px!important; min-width:54px!important; min-height:54px!important; border-radius:19px!important; box-shadow:0 12px 22px -10px rgba(8,80,58,.7)!important}
+html body[data-ph][data-ph] #savelyMobileFabRoot#savelyMobileFabRoot .savely-mobile-fab-item{min-height:46px!important; gap:10px!important}
+html body[data-ph][data-ph] #savelyMobileFabRoot#savelyMobileFabRoot .savely-mobile-fab-icon{width:46px!important; height:46px!important; flex:0 0 46px!important; font-size:19px!important; border-radius:16px!important}
+html body[data-ph][data-ph] #savelyMobileFabRoot#savelyMobileFabRoot .savely-mobile-fab-label{font-size:13px!important; font-weight:550!important; padding:8px 12px!important; border-radius:11px!important}
+html body[data-ph][data-ph] .sidebar.sidebar .brand{font-size:16px!important; gap:9px!important}
+html body[data-ph][data-ph] .topbar.topbar.topbar{margin-top:-6px!important}
+html body[data-ph][data-ph] .ph-fade{position:fixed!important; left:0!important; right:0!important; bottom:0!important; top:auto!important; height:calc(92px + env(safe-area-inset-bottom))!important; z-index:899!important; pointer-events:none!important; display:block!important; background:linear-gradient(to top,var(--phbg,#f3f5f1) 46%,transparent)!important}
+html body[data-ph][data-ph] .topbar.topbar.topbar{align-items:center!important; margin-bottom:12px!important}
+html body[data-ph][data-ph] .topbar.topbar #pageTitle#pageTitle,html body[data-ph][data-ph] .topbar.topbar #dashboardUsername#dashboardUsername{font-size:21px!important; line-height:1.2!important; letter-spacing:-.03em!important}
+html body[data-ph][data-ph] .topbar.topbar #pageDescription#pageDescription{font-size:13px!important; line-height:1.4!important; margin-top:3px!important}
+html body[data-ph][data-ph] .topbar.topbar.topbar .btn{height:36px!important; min-height:36px!important; padding:0 12px!important; font-size:13px!important; border-radius:12px!important; box-shadow:none!important}
+html body[data-ph][data-ph] .page.page.active .panel,html body[data-ph][data-ph] .page.page.active .goal-card{border:0!important; border-radius:22px!important; box-shadow:0 1px 2px rgba(15,45,36,.05),0 14px 28px -24px rgba(8,60,44,.35)!important}
+html body[data-ph][data-ph] .page.page.active h2{font-size:15.5px!important; line-height:1.3!important}
+html body[data-ph][data-ph] .page.page.active .panel-sub{font-size:12.5px!important; line-height:1.45!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarGrid#salaryCalendarGrid{gap:2px 0!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarGrid .salary-calendar-day,html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarGrid [class*="empty"]{height:54px!important; min-height:54px!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarGrid .salary-calendar-day-number{width:34px!important; height:34px!important; font-size:14px!important; border-radius:12px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarGrid .salary-calendar-event-amount{font-size:10.5px!important; line-height:12px!important; letter-spacing:-.03em!important; font-weight:600!important; text-decoration:none!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-calendar-weekdays > *{font-size:11.5px!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-calendar-weekdays{gap:0!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt #debtCalendarGrid#debtCalendarGrid{gap:2px 0!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt #debtCalendarGrid .debt-day,html body[data-ph][data-ph] #page-debt#page-debt#page-debt #debtCalendarGrid [class*="empty"]{height:54px!important; min-height:54px!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt #debtCalendarGrid .debt-day-number{width:34px!important; height:34px!important; font-size:14px!important; border-radius:12px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt #debtCalendarGrid .debt-day-chip b{font-size:10.5px!important; line-height:12px!important; letter-spacing:-.03em!important; font-weight:600!important; text-decoration:none!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt .debt-calendar-weekdays > *{font-size:11.5px!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt .debt-calendar-weekdays{gap:0!important}
+html body[data-ph][data-ph] #page-budget#page-budget#page-budget #expensesCalendarGrid#expensesCalendarGrid{gap:2px 0!important}
+html body[data-ph][data-ph] #page-budget#page-budget#page-budget #expensesCalendarGrid .expenses-calendar-day,html body[data-ph][data-ph] #page-budget#page-budget#page-budget #expensesCalendarGrid [class*="empty"]{height:54px!important; min-height:54px!important}
+html body[data-ph][data-ph] #page-budget#page-budget#page-budget #expensesCalendarGrid .expenses-day-number{width:34px!important; height:34px!important; font-size:14px!important; border-radius:12px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-budget#page-budget#page-budget #expensesCalendarGrid .expenses-day-total{font-size:10.5px!important; line-height:12px!important; letter-spacing:-.03em!important; font-weight:600!important; text-decoration:none!important}
+html body[data-ph][data-ph] #page-budget#page-budget#page-budget .expenses-calendar-weekdays > *{font-size:11.5px!important}
+html body[data-ph][data-ph] #page-budget#page-budget#page-budget .expenses-calendar-weekdays{gap:0!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays #ucGrid#ucGrid{gap:2px 0!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays #ucGrid .uc-day,html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays #ucGrid [class*="empty"]{height:54px!important; min-height:54px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays #ucGrid .uc-num{width:34px!important; height:34px!important; font-size:14px!important; border-radius:12px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays #ucGrid .uc-items b{font-size:10.5px!important; line-height:12px!important; letter-spacing:-.03em!important; font-weight:600!important; text-decoration:none!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .uc-weekdays > *{font-size:11.5px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .uc-weekdays{gap:0!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .panel{padding:16px!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard #recentTable{padding:0!important; margin:0!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .financial-history-list{width:100%!important; padding:0!important; margin:0!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .summary-carousel-slide:not(.is-active) .stat.stat{min-height:0!important; height:auto!important; padding:14px!important; border-radius:20px!important; gap:3px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .summary-carousel-slide:not(.is-active) .stat.stat::before{width:34px!important; height:34px!important; border-radius:12px!important; background-size:18px!important; margin-bottom:8px!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .summary-carousel-slide.is-active .stat.stat{padding:18px!important; border-radius:22px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .summary-carousel-slide .stat-foot{font-size:12px!important; line-height:1.35!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .financial-history-list > div{padding:11px 0!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .financial-history-list > div strong{font-size:13.5px!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .financial-history-list > div small{font-size:12px!important; line-height:1.4!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .layout:last-child .panel-head{display:grid!important; grid-template-columns:minmax(0,1fr) auto!important; align-items:start!important; gap:0 10px!important; margin-bottom:6px!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard .link-btn{height:auto!important; min-height:32px!important; padding:0 0 0 8px!important; font-size:13px!important; background:none!important; box-shadow:none!important; border:0!important}
+html body[data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard #chart .bar-label{font-size:10.5px!important; letter-spacing:-.03em!important}
+html body[data-ph][data-ph] #page-financial-list#page-financial-list#page-financial-list #savingsTrendPanel{padding:16px!important}
+html body[data-ph][data-ph] #page-financial-list#page-financial-list#page-financial-list #savingsTrendPanel .panel-head{gap:10px!important; margin-bottom:0!important}
+html body[data-ph][data-ph] #page-financial-list#page-financial-list#page-financial-list #savingsTrendPanel .savings-head-right{width:100%!important; gap:8px!important}
+html body[data-ph][data-ph] #page-financial-list#page-financial-list#page-financial-list #savingsTrendMonthBar{width:100%!important; display:grid!important; grid-template-columns:40px minmax(0,1fr) 40px!important; gap:8px!important}
+html body[data-ph][data-ph] #page-financial-list#page-financial-list#page-financial-list #savingsTrendMonthBar > *{width:100%!important; min-width:0!important; height:40px!important; min-height:40px!important}
+html body[data-ph][data-ph] #page-financial-list#page-financial-list#page-financial-list #savingsTrendMonthBar .smp-trigger{width:100%!important; height:40px!important; min-height:40px!important; justify-content:center!important; font-size:13.5px!important}
+html body[data-ph][data-ph] #page-financial-list#page-financial-list#page-financial-list #financialCategoryStats#financialCategoryStats .sv-hero-amount{font-size:34px!important}
+html body[data-ph][data-ph] #page-financial-list#page-financial-list#page-financial-list #savingsListTable#savingsListTable .tx-title > span:last-child{font-size:14.5px!important; letter-spacing:-.025em!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-hero.salary-hero{gap:12px!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-hero-copy.salary-hero-copy{min-height:0!important; padding:18px!important; border-radius:22px!important; gap:8px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-hero-amount.salary-hero-amount{font-size:29px!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-hero-eyebrow,html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-hero-meta{font-size:13px!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-hero-countdown-wrap.salary-hero-countdown-wrap{padding:16px!important; border:0!important; border-radius:22px!important; gap:12px!important; box-shadow:0 1px 2px rgba(15,45,36,.05),0 14px 28px -24px rgba(8,60,44,.35)!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-hero-countdown > *{display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:1px!important; height:54px!important; min-height:0!important; padding:6px 0!important; border-radius:14px!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary .salary-calendar-panel.salary-calendar-panel{padding:16px 12px!important; margin-top:0!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarYearTabs#salaryCalendarYearTabs{width:100%!important; display:grid!important; grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)!important; gap:8px!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarYearTabs#salaryCalendarYearTabs > *,html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarYearTabs .salary-year-picker-trigger{width:100%!important; height:38px!important; min-height:38px!important; margin:0!important; font-size:13px!important; border:0!important; border-radius:12px!important; background:var(--soft)!important; box-shadow:none!important; justify-content:center!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryCalendarYearTabs .salary-year-picker{padding:0!important}
+html body[data-ph][data-ph] #page-salary#page-salary#page-salary #salaryHolidayUpdateStatus{font-size:12px!important; color:var(--muted)!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt .debt-calendar-panel.debt-calendar-panel{padding:16px 12px!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt .dv-switch.dv-switch{padding:4px!important; border-radius:16px!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt .dv-switch.dv-switch::before{top:4px!important; bottom:4px!important; height:auto!important; border-radius:12px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt .dv-switch.dv-switch button{height:38px!important; min-height:38px!important; font-size:13.5px!important; border-radius:12px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt .dcar-value{font-size:29px!important}
+html body[data-ph][data-ph] #page-debt#page-debt#page-debt .dcar-stage.dcar-stage{border-radius:22px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-budget#page-budget#page-budget .expenses-calendar-summary.expenses-calendar-summary{min-height:0!important; padding:18px!important; border-radius:22px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-budget#page-budget#page-budget .expenses-calendar-panel.expenses-calendar-panel{padding:16px 12px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-hero.holiday-hero{padding:18px!important; border-radius:22px!important; gap:12px!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-next-name.holiday-next-name{font-size:23px!important; line-height:1.2!important; margin:6px 0!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-next-meta,html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-eyebrow,html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-countdown-title{font-size:13px!important; text-align:left!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-countdown > div{display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:1px!important; height:54px!important; min-height:0!important; padding:6px 0!important; border-radius:14px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-stat-grid.holiday-stat-grid{display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; gap:8px!important; background:none!important; border:0!important; box-shadow:none!important; overflow:visible!important; border-radius:0!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-stat-grid .holiday-stat{grid-column:span 2!important; border:0!important; border-radius:16px!important; background:var(--panel)!important; padding:12px!important; min-height:0!important; align-items:flex-start!important; width:auto!important; box-shadow:0 1px 2px rgba(15,45,36,.05),0 14px 28px -24px rgba(8,60,44,.35)!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-stat-grid .holiday-stat:nth-child(n+4){grid-column:span 3!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-stat-grid .holiday-stat strong{font-size:18px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-stat-grid .holiday-stat small{font-size:12px!important; line-height:1.3!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .uc-panel.uc-panel{padding:16px 12px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .uc-legend{gap:7px 14px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .uc-legend > *{font-size:12px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-filter-row{gap:10px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-filters.holiday-filters{display:grid!important; grid-template-columns:1fr 1fr!important; width:100%!important; padding:4px!important; gap:4px!important; overflow:visible!important; border-radius:16px!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-filters.holiday-filters button{width:100%!important; height:36px!important; min-height:36px!important; padding:0 4px!important; font-size:13px!important; border-radius:12px!important; justify-content:center!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-filters.holiday-filters button:last-child:nth-child(odd){grid-column:1/-1!important}
+html body[data-ph][data-ph] #page-holidays#page-holidays#page-holidays .holiday-source-links a{min-height:30px!important; display:flex!important; align-items:center!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals > .panel{padding:0!important; background:none!important; box-shadow:none!important; border-radius:0!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals #allGoals{gap:12px!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-card.goal-card{padding:16px!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-card h3{font-size:16px!important; margin:0!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-card .goal-amount{font-size:28px!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-card > .between:first-of-type{align-items:center!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-card-menu > summary{width:34px!important; height:34px!important; min-height:0!important; border:0!important; background:var(--soft)!important; border-radius:12px!important; font-size:18px!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item.goal-bank-progress-item{display:grid!important; grid-template-columns:minmax(0,1fr) auto!important; gap:0 12px!important; padding:13px 0!important; align-items:center!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item .goal-bank-progress-head{display:contents!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item .goal-bank-progress-label{grid-area:1/1!important; line-height:1.2!important; padding-bottom:16px!important; position:relative!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item .goal-bank-progress-icon{width:34px!important; height:34px!important; flex:0 0 34px!important; margin-bottom:-16px!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item .goal-bank-progress-actions{display:contents!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item .goal-bank-progress-amount{grid-area:1/1!important; align-self:end!important; justify-self:start!important; text-align:left!important; padding-left:41px!important; font-size:13px!important; line-height:16px!important; color:var(--muted)!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item .goal-bank-transfer-button{grid-area:1/2!important; justify-self:end!important; height:32px!important; min-height:32px!important; padding:0 12px!important; font-size:12.5px!important; border:0!important; border-radius:11px!important; background:var(--tint-a)!important; color:var(--green)!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item .goal-bank-progress-track{grid-area:2/1!important; width:100%!important; height:7px!important; margin:11px 0 0!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-item .goal-bank-progress-actions strong{grid-area:2/2!important; justify-self:end!important; font-size:12.5px!important; line-height:1!important; margin:11px 0 0!important; min-width:0!important}
+html body[data-ph][data-ph] #page-goals#page-goals#page-goals .goal-bank-progress-icon{font-size:10.5px!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-consent-copy strong{font-size:14px!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-consent-copy span{font-size:12.5px!important; line-height:1.45!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-stat-grid.live-location-stat-grid{gap:8px!important; background:none!important; border:0!important; box-shadow:none!important; overflow:visible!important; border-radius:0!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-stat-grid .live-location-stat{border:0!important; border-radius:16px!important; background:var(--panel)!important; padding:12px 14px!important; min-height:0!important; box-shadow:0 1px 2px rgba(15,45,36,.05),0 14px 28px -24px rgba(8,60,44,.35)!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-stat strong{font-size:14px!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-stat small{font-size:12px!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-map-panel{padding:16px!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-map-shell{display:flex!important; flex-direction:column!important; gap:10px!important; height:auto!important; overflow:visible!important; border:0!important; border-radius:0!important; background:none!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-map-shell > .live-location-map-controls{order:-1!important; position:static!important; inset:auto!important; width:100%!important; max-width:none!important; box-shadow:none!important; border:0!important; background:var(--soft)!important; border-radius:16px!important; padding:10px!important; margin:0!important; transform:none!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-map-shell > .savely-waze-traffic-view,html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-map-shell > .savely-live-location-map{height:380px!important; min-height:0!important; border-radius:18px!important; overflow:hidden!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .live-location-map-footer,html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .savely-waze-map-note{font-size:12.5px!important; line-height:1.45!important; color:var(--muted)!important; padding:0!important}
+html body[data-ph][data-ph] #page-live-location#page-live-location#page-live-location .savely-live-map-heading{gap:10px!important; margin-bottom:10px!important}
+html body[data-ph][data-ph] #page-settings#page-settings#page-settings .settings-tabs.settings-tabs{display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:4px!important; padding:4px!important; margin:0 0 14px!important; border:0!important; border-radius:18px!important; background:var(--soft)!important}
+html body[data-ph][data-ph] #page-settings#page-settings#page-settings .settings-tabs .financial-tab{width:100%!important; height:38px!important; min-height:38px!important; padding:0 2px!important; font-size:12.5px!important; border-radius:14px!important; justify-content:center!important; text-align:center!important; white-space:nowrap!important; letter-spacing:-.015em!important; box-shadow:none!important}
+html body[data-ph][data-ph] #page-settings#page-settings#page-settings .theme-choice-card.theme-choice-card{flex-direction:column!important; align-items:stretch!important; gap:14px!important; padding:16px!important; border-radius:18px!important}
+html body[data-ph][data-ph] #page-settings#page-settings#page-settings .theme-choice-card .theme-choice-copy{width:100%!important; max-width:none!important; flex:none!important}
+html body[data-ph][data-ph] #page-settings#page-settings#page-settings .theme-choice-card .field{width:100%!important; min-width:0!important; max-width:none!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .panel-head{margin-bottom:12px!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-tabs.interest-bank-tabs{width:100%!important; display:grid!important; grid-template-columns:1fr 1fr!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-tabs .interest-bank-tab{width:100%!important; height:36px!important; font-size:13px!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-grid.interest-bank-grid{gap:8px!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-select.interest-bank-select{padding:10px!important; gap:9px!important; border-radius:16px!important; min-height:56px!important; display:flex!important; align-items:center!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-select .interest-bank-logo{width:32px!important; height:32px!important; flex:0 0 32px!important; margin:0!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-select .interest-bank-copy{flex:1!important; min-width:0!important; width:auto!important; max-width:none!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-select .interest-bank-name{font-size:13px!important; line-height:1.2!important; white-space:normal!important; overflow-wrap:normal!important; word-break:normal!important; width:auto!important; max-width:none!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-select .interest-bank-rate{font-size:11.5px!important; white-space:normal!important; letter-spacing:-.02em!important; line-height:1.25!important}
+html body[data-ph][data-ph] #page-interest#page-interest#page-interest .interest-bank-select > :not(.interest-bank-logo):not(.interest-bank-copy){display:none!important}
+html body[data-ph][data-ph] #page-workhours#page-workhours#page-workhours .swh-page.swh-page{padding:16px!important}
+html body[data-ph][data-ph] #page-workhours#page-workhours#page-workhours .swh-htrack{align-items:flex-start!important; transition:height .2s!important}
+html body[data-ph][data-ph] #page-workhours#page-workhours#page-workhours .swh-hcard.swh-hcard{border:0!important; padding:0!important; background:none!important; min-height:0!important; height:auto!important}
+html body[data-ph][data-ph] #page-workhours#page-workhours#page-workhours .swh-hpane,html body[data-ph][data-ph] #page-workhours#page-workhours#page-workhours .swh-hgrid{height:auto!important; min-height:0!important}
+html body[data-ph][data-ph] .modal.modal.modal{border-radius:24px!important; padding:18px 16px!important}
+html body[data-ph][data-ph] .modal.modal.modal input:not([type=checkbox]):not([type=radio]),html body[data-ph][data-ph] .modal.modal.modal select,html body[data-ph][data-ph] .modal.modal.modal textarea{font-size:16px!important; border-radius:13px!important}
+html body[data-ph][data-ph] .modal.modal .bank-picker-tabs{display:flex!important; width:100%!important; overflow:visible!important; padding:3px!important; gap:2px!important}
+html body[data-ph][data-ph] .modal.modal .bank-picker-tab.bank-picker-tab{flex:1 1 auto!important; min-width:0!important; width:auto!important; padding:0 5px!important; font-size:12px!important; letter-spacing:-.02em!important; white-space:nowrap!important}
+html body[data-ph][data-ph] .modal.modal.modal .panel-head{margin-bottom:14px!important; gap:10px!important}
+html body[data-ph][data-ph] .modal.modal.modal .panel-head p,html body[data-ph][data-ph] .modal.modal.modal .panel-head .panel-sub{margin:0!important; font-size:12.5px!important; line-height:1.4!important}
+html body[data-ph][data-ph] .modal.modal.modal .field > label,html body[data-ph][data-ph] .modal.modal.modal label.label{font-size:13px!important}
+html body[data-ph][data-ph] .modal.modal.modal .field input:not([type=checkbox]):not([type=radio]),html body[data-ph][data-ph] .modal.modal.modal .field select{height:48px!important; min-height:48px!important}
+html body[data-ph][data-ph] .modal.modal.modal .bank-picker{gap:8px!important; padding:0!important}
+html body[data-ph][data-ph] .modal.modal.modal .bank-option.bank-option{min-height:50px!important; height:50px!important; padding:5px 26px 5px 9px!important; gap:8px!important; border-radius:14px!important; font-size:13px!important; justify-content:flex-start!important}
+html body[data-ph][data-ph] .modal.modal.modal .bank-option .bank-logo{width:30px!important; height:30px!important; flex:0 0 30px!important; margin:0!important}
+html body[data-ph][data-ph] .modal.modal.modal .bank-option .bank-option-name{flex:1!important; min-width:0!important; font-size:12.5px!important; line-height:1.15!important; letter-spacing:-.02em!important; white-space:normal!important; overflow:visible!important; text-overflow:clip!important; text-align:left!important}
+html body[data-ph][data-ph] .modal.modal.modal .bank-favorite{right:4px!important; width:22px!important}
+html body[data-ph][data-ph] .modal.modal.modal .debt-side-choice-grid{gap:10px!important}
+html body[data-ph][data-ph] .modal.modal.modal .debt-side-choice.debt-side-choice{display:grid!important; grid-template-columns:44px minmax(0,1fr)!important; gap:2px 14px!important; min-height:0!important; height:auto!important; padding:16px!important; border-radius:18px!important; align-items:center!important; text-align:left!important}
+html body[data-ph][data-ph] .modal.modal.modal .debt-side-choice > span:first-child{grid-area:1/1/3/2!important; font-size:26px!important; line-height:1!important; width:44px!important; height:44px!important; display:grid!important; place-items:center!important; border-radius:14px!important; background:var(--panel)!important}
+html body[data-ph][data-ph] .modal.modal.modal .debt-side-choice strong{font-size:16px!important; line-height:1.3!important; margin:0!important}
+html body[data-ph][data-ph] .modal.modal.modal .debt-side-choice > span:last-child{font-size:13px!important; line-height:1.4!important; font-weight:450!important; margin:0!important}
+html body[data-ph][data-ph] .modal.modal.modal .goal-item-icon{font-size:10.5px!important}
+html body[data-ph][data-ph] .modal.modal.modal .goal-item-status,html body[data-ph][data-ph] .modal.modal.modal [class*="goal-item"] small{font-size:11.5px!important}
+}
 
 }
 </style>
 </head>
-<body data-ov="p" data-exp="c" data-ic="2">
+<body data-ov="p" data-sv="b" data-cd="1" data-ph="1" data-exp="c" data-ic="2">
+<script>
+// Phone calendars show whole pesos so amounts fit under the date; tapping the date shows the exact amount.
+function savelyCalPeso(v){return innerWidth<=700?'₱'+Math.round(Number(v)||0).toLocaleString('en-PH'):peso(v)}
+// Work hours: the card is as tall as the month on screen, not the longest month.
+function savelyFitTrack(t){if(!t)return;var f=function(){if(innerWidth>700){t.style.height='';return}var p=t.children[Math.round(t.scrollLeft/(t.clientWidth||1))];if(p&&p.offsetHeight)t.style.height=p.offsetHeight+'px'};requestAnimationFrame(f);setTimeout(f,350);var q;t.addEventListener('scroll',function(){clearTimeout(q);q=setTimeout(f,120)})}
+</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="svRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05492f"/><stop offset="1" stop-color="#3bcb8c"/></linearGradient></defs></svg>
 <div id="savely-auth-gate" class="auth-gate" aria-label="Savely account access">
@@ -6361,7 +6614,7 @@ html body:is(.dark-theme,.doomsday-theme):not(#x1):not(#x2) .goal-item-tab.goal-
   <button type="button" id="savelySidebarToggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
     <span aria-hidden="true">‹</span>
   </button>
-  <div><div class="nav-label">WORKSPACE</div><nav class="nav" id="nav">
+  <div><div class="nav-label">WORKSPACE</div><i class="ph-fade" aria-hidden="true"></i><nav class="nav" id="nav">
     <button class="active" data-page="dashboard" aria-label="Overview" title="Overview"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/></svg></span><span class="nav-text">Overview</span></button>
     <button data-page="financial-list" aria-label="Savings" title="Savings"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-6"/></svg></span><span class="nav-text">Savings</span></button>
     <button data-page="salary" aria-label="Salary" title="Salary"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></span><span class="nav-text">Salary</span></button>
@@ -7958,7 +8211,7 @@ function renderSalaryCalendar(){
   const isHoliday=!!holiday&&holiday.type!=='special_working';
   const selected=salaryCalendarSelectedDate===iso;
   const accessibleDate=new Date(year,month,day).toLocaleDateString('en-PH',{dateStyle:'full'});
-  cells.push(`<button type="button" role="gridcell" aria-label="${accessibleDate}${isPayday?', payday':''}${holiday?', '+holiday.name:''}" title="${holiday?esc(holiday.name)+' · '+(holiday.type==='regular'?'REGULAR HOLIDAY':holiday.type==='special_working'?'SPECIAL WORKING DAY':holiday.type==='special_non_working'?'SPECIAL NON-WORKING HOLIDAY':'LOCAL HOLIDAY'):''}" class="salary-calendar-day${isToday?' is-today':''}${isPayday?' is-payday':''}${isPastCutoff?' is-paid-out':''}${isHoliday?' is-holiday':''}${holiday&&holiday.type==='special_non_working'?' is-special-non-working':''}${selected?' is-selected':''}" onclick="selectSalaryCalendarDate('${iso}')"><span class="salary-calendar-day-number">${day}</span>${isPayday?`<span class="salary-calendar-event">${paydayIndex===0?'1st cutoff':'2nd cutoff'}${paydayEntry.reason?' · moved':''}</span><span class="salary-calendar-event-amount">${peso((amount/2))}</span>`:''}${holiday?`<span class="salary-calendar-holiday${holiday.type==='special_non_working'?' is-special-non-working':''}"><b>${holiday.type==='regular'?'REGULAR':holiday.type==='special_non_working'?'SPECIAL NON-WORKING':holiday.type==='special_working'?'SPECIAL WORKING':'LOCAL'}</b><span class="sc-sep"> · </span><span class="sc-name">${esc(holiday.name)}</span></span>`:''}</button>`);
+  cells.push(`<button type="button" role="gridcell" aria-label="${accessibleDate}${isPayday?', payday':''}${holiday?', '+holiday.name:''}" title="${holiday?esc(holiday.name)+' · '+(holiday.type==='regular'?'REGULAR HOLIDAY':holiday.type==='special_working'?'SPECIAL WORKING DAY':holiday.type==='special_non_working'?'SPECIAL NON-WORKING HOLIDAY':'LOCAL HOLIDAY'):''}" class="salary-calendar-day${isToday?' is-today':''}${isPayday?' is-payday':''}${isPastCutoff?' is-paid-out':''}${isHoliday?' is-holiday':''}${holiday&&holiday.type==='special_non_working'?' is-special-non-working':''}${selected?' is-selected':''}" onclick="selectSalaryCalendarDate('${iso}')"><span class="salary-calendar-day-number">${day}</span>${isPayday?`<span class="salary-calendar-event">${paydayIndex===0?'1st cutoff':'2nd cutoff'}${paydayEntry.reason?' · moved':''}</span><span class="salary-calendar-event-amount">${savelyCalPeso(amount/2)}</span>`:''}${holiday?`<span class="salary-calendar-holiday${holiday.type==='special_non_working'?' is-special-non-working':''}"><b>${holiday.type==='regular'?'REGULAR':holiday.type==='special_non_working'?'SPECIAL NON-WORKING':holiday.type==='special_working'?'SPECIAL WORKING':'LOCAL'}</b><span class="sc-sep"> · </span><span class="sc-name">${esc(holiday.name)}</span></span>`:''}</button>`);
  }
  grid.innerHTML=cells.join('');
  const selectedParts=String(salaryCalendarSelectedDate||'').split('-').map(Number);
@@ -8554,7 +8807,7 @@ function renderDebtCalendar(){
   const chips=dayItems.slice(0,2).map(item=>{
    const st=debtStatus(item),prefix=item.direction==='owed'?'PAY':'COLLECT';
    const directionClass=item.direction==='lent'?'direction-lent':'direction-owed';
-   return `<span class="debt-day-chip ${st} ${directionClass}" draggable="true" data-debt-drag="${esc(item.id)}" title="Drag to another date to reschedule"><b>${peso(debtRemaining(item))}</b><small>${prefix==='PAY'?'Pay':'Collect'} · ${esc(item.title||item.counterparty||'Debt')}</small></span>`;
+   return `<span class="debt-day-chip ${st} ${directionClass}" draggable="true" data-debt-drag="${esc(item.id)}" title="Drag to another date to reschedule"><b>${savelyCalPeso(debtRemaining(item))}</b><small>${prefix==='PAY'?'Pay':'Collect'} · ${esc(item.title||item.counterparty||'Debt')}</small></span>`;
   }).join('');
   const more=dayItems.length>2?`<span class="debt-day-more">+${dayItems.length-2} more</span>`:'';
   cells.push(`<div tabindex="0" data-date="${iso}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDebtDate('${iso}')}" role="gridcell" class="debt-day${outside?' is-outside':''}${dayItems.length?' has-items':''}${dayItems.some(item=>item.direction==='owed')?' has-owed':''}${dayItems.some(item=>item.direction==='lent')?' has-lent':''}${iso===today?' is-today':''}${iso===debtSelectedDate?' is-selected':''}" onclick="selectDebtDate('${iso}')" aria-label="${new Date(y,m,d).toLocaleDateString('en-PH',{dateStyle:'full'})}, ${dayItems.length} debt records"><span class="debt-day-number"><span>${d}</span></span>${chips}${more}</div>`);
@@ -8845,11 +9098,11 @@ const SAVELY_DEBT_PROVIDER_GROUPS={
   {name:'Security Bank',short:'SB',color:'#c21f32',kind:'Bank / salary loan'},
   {name:'China Bank',short:'CBC',color:'#b8202e',kind:'Bank / salary loan'},
   {name:'EastWest Bank',short:'EW',color:'#007b83',kind:'Bank / salary loan'},
-  {name:'PSBank',short:'PS',color:'#0097d7',kind:'Bank / salary loan'},
-  {name:'AUB',short:'AUB',color:'#17468b',kind:'Bank / salary loan'},
-  {name:'Bank of Commerce',short:'BOC',color:'#1c7d4d',kind:'Bank / salary loan'},
-  {name:'PBCOM',short:'PB',color:'#00529b',kind:'Bank / salary loan'},
-  {name:'Philtrust Bank',short:'PTB',color:'#005c45',kind:'Bank / salary loan'},
+  {name:'PSBank',short:'PS',color:'#0055b0',kind:'Bank / salary loan'},
+  {name:'AUB',short:'AUB',color:'#c22a26',kind:'Bank / salary loan'},
+  {name:'Bank of Commerce',short:'BOC',color:'#1d3478',kind:'Bank / salary loan'},
+  {name:'PBCOM',short:'PB',color:'#c91a21',kind:'Bank / salary loan'},
+  {name:'Philtrust Bank',short:'PTB',color:'#1c3b78',kind:'Bank / salary loan'},
   {name:'BPI BanKo TODO',short:'BK',color:'#b21f2d',kind:'Bank / salary loan'},
   {name:'Other bank',short:'+',color:'#758097',kind:'Bank / salary loan'}
  ],
@@ -8864,7 +9117,7 @@ const SAVELY_DEBT_PROVIDER_GROUPS={
   {name:'UNO Digital Bank',short:'UNO',color:'#263b8f',kind:'Digital bank loan'},
   {name:'UnionDigital Bank',short:'UD',color:'#244d8f',kind:'Digital bank loan'},
   {name:'OwnBank',short:'OWN',color:'#16a36a',kind:'Digital bank loan'},
-  {name:'Netbank',short:'NET',color:'#344f9c',kind:'Digital bank loan'},
+  {name:'Netbank',short:'NET',color:'#0f45a5',kind:'Digital bank loan'},
   {name:'DiskarTech',short:'DT',color:'#ef7622',kind:'Digital bank loan'},
   {name:'Komo',short:'K',color:'#1969aa',kind:'Digital bank loan'},
   {name:'Other digital lender',short:'+',color:'#758097',kind:'Digital bank loan'}
@@ -10626,6 +10879,13 @@ function renderBudget(){
  const monthTotal=expenseRows.reduce((sum,t)=>sum+Math.max(0,Number(t.amount)||0),0);
  if(totalEl)totalEl.textContent=peso(monthTotal);
  if(countEl)countEl.textContent=expenseRows.length+' expense'+(expenseRows.length===1?'':'s');
+ // Hovering a date shows that date's total at the top; leaving the calendar shows the month again.
+ const topLabel=document.querySelector('#page-budget .expenses-summary-label'),monthText=summaryMonth?summaryMonth.textContent:'';
+ const showTop=(label,total,count,when)=>{if(topLabel)topLabel.textContent=label;if(totalEl)totalEl.textContent=peso(total);if(countEl)countEl.textContent=count?count+' expense'+(count===1?'':'s'):'No expenses';if(summaryMonth)summaryMonth.textContent=when};
+ const showMonth=()=>{if(topLabel)topLabel.textContent='Monthly expenses';if(totalEl)totalEl.textContent=peso(monthTotal);if(countEl)countEl.textContent=expenseRows.length+' expense'+(expenseRows.length===1?'':'s');if(summaryMonth)summaryMonth.textContent=monthText};
+ const showDay=event=>{const cell=event.target.closest&&event.target.closest('.expenses-calendar-day');if(!cell||event.pointerType==='touch')return;const day=Number(cell.querySelector('.expenses-day-number')?.textContent);if(!day)return;const date=new Date(year,month,day),iso=expenseLocalISO(date),items=expenseRows.filter(t=>String(t.date||'')===iso);showTop('Daily expenses',items.reduce((sum,t)=>sum+Math.max(0,Number(t.amount)||0),0),items.length,date.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric'}))};
+ grid.onpointerover=showDay;grid.onpointerleave=showMonth;
+ grid.onfocusin=null;if(topLabel)topLabel.textContent='Monthly expenses';
  const firstDay=new Date(year,month,1).getDay();
  const dayCount=new Date(year,month+1,0).getDate();
  const rowCount=Math.ceil((firstDay+dayCount)/7);
@@ -10647,7 +10907,7 @@ function renderBudget(){
   const isFuture=iso>today;
   const dateClasses=`expenses-calendar-day${isPast?' is-past':''}${isFuture?' is-future':''}${iso===today?' is-today':''}${items.length?' has-expenses':''}`;
   cells.push(`<button type="button" tabindex="0" class="${dateClasses}" aria-label="${weekdayNames[date.getDay()]}, ${date.toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'})}. ${items.length} expenses totalling ${peso(total)}. Select to view or manage expenses for this date.">
-   <span class="expenses-day-top"><span class="expenses-day-number">${day}</span><span class="expenses-day-top-meta">${iso===today?'<span class="expenses-today-label">Today</span>':''}${items.length?`<span class="expenses-day-total">${peso(total)}</span>`:''}</span></span>
+   <span class="expenses-day-top"><span class="expenses-day-number">${day}</span><span class="expenses-day-top-meta">${iso===today?'<span class="expenses-today-label">Today</span>':''}${items.length?`<span class="expenses-day-total">${savelyCalPeso(total)}</span>`:''}</span></span>
    <span class="expenses-day-items">${chips}</span>
   </button>`);
  }
@@ -10717,7 +10977,7 @@ function interestEstimate(amount,rate){
  if(rate===null||rate===undefined)return '';
  const gross=Number(amount||0)*rate/100;
  const net=gross*.8;
- return `<span class="interest-chip">${rate.toFixed(4).replace(/0+$/,'').replace(/\\.$/,'')}% p.a.</span><div class="interest-sub savely-private-number">~${peso(net/12)}/mo net · ${peso(net)}/yr net</div>`;
+ return `<span class="interest-chip">${rate.toFixed(4).replace(/0+$/,'').replace(/\.$/,'')}% p.a.</span><div class="interest-sub savely-private-number">~${peso(net/12)}/mo net · ${peso(net)}/yr net</div>`;
 }
 
 
@@ -11263,7 +11523,7 @@ function renderSavingsTrend(){
  legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
  {
   const pIdx=monthKeys.indexOf(activeMonthKey);
-  return savelyDrawModernTrend({canvas,legend,allSavingsItems,monthStart,monthEnd,prevStart:pIdx>0?monthStartOf(monthKeys[pIdx-1]):null,isCurrentMonth,nowTs,bankColor,height:SAV_H});
+  return savelyDrawModernTrend({canvas,legend,allSavingsItems,monthStart,monthEnd,prevStart:pIdx>0?monthStartOf(monthKeys[pIdx-1]):null,isCurrentMonth,nowTs,bankColor,height:window.savelySavH?savelySavH(SAV_H):SAV_H});
  }
  const graphViewport=canvas.parentElement;
  const prevScrollLeft=graphViewport.scrollLeft;
@@ -11534,7 +11794,7 @@ function savelyBuildHourly(e){
  const lab=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:dec,maximumFractionDigits:dec});
  ctx.font='450 13px "Savely Geist",system-ui,sans-serif';
  const lw=Math.max(...[0,1,2,3,4].map(j=>ctx.measureText(lab(aMin+st*j)).width));
- const pad={l:Math.max(54,Math.ceil(lw)+20),r:24,t:52,b:40},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
+ const pad={l:Math.max(50,Math.ceil(lw)+16),r:14,t:50,b:34},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
  const xOf=h=>pad.l+(h/24)*plotW,yOf=v=>pad.t+plotH-((v-aMin)/(aMax-aMin))*plotH;
  const hourLabel=h=>{const x=h%24;return (x%12===0?12:x%12)+(x<12?'am':'pm');};
  const every=[1,2,3,4,6,12].find(n=>n*plotW/24>=40)||12;
@@ -11543,6 +11803,7 @@ function savelyBuildHourly(e){
  const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:TZ});
  function draw(hover){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+  if(window.savelySavTime&&savelySavTime({ctx,width,height,pad,plotW,plotH,samples,coords,xOf,lab,aMin,aMax,every,hourLabel,dayLabel,dayStart,textColor,color},hover)){savelyTrendBlink(canvas,null,null);return;}
   ctx.font='450 13px "Savely Geist",system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
   for(let j=0;j<=4;j++){
    const y=pad.t+plotH*j/4;
@@ -11664,7 +11925,7 @@ function savelyDrawModernTrend(o){
  canvas.style.touchAction='pan-y';canvas.style.cursor='crosshair';
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
  const ctx=canvas.getContext('2d');if(!ctx)return;
- const pad={l:62,r:18,t:52,b:40},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b,step=plotW/D;
+ const pad=window.savelySavPad?savelySavPad():{l:62,r:18,t:52,b:40},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b,step=plotW/D;
  const vals=[open.sum,...days.map(x=>x.total),...(prevSeries||[])];
  const rawMax=Math.max(1,...vals)*1.12;
  const mag=Math.pow(10,Math.floor(Math.log10(rawMax/4))),cand=[1,2,2.5,5,10].map(m=>m*mag).find(st=>st*4>=rawMax)||mag*10;
@@ -11684,6 +11945,7 @@ function savelyDrawModernTrend(o){
  const candleColor=(delta,previous)=>{const pct=Math.abs(delta)/Math.max(Math.abs(previous),1);return delta>0?css2('--chart-save','#0b7a4b'):css2('--red','#b3261e');};
  function draw(hover){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+  if(any&&window.savelySavDraw&&savelySavDraw({canvas,ctx,width,height,pad,plotH,step,D,last,days,prevSeries,isCurrentMonth,axisMin,axisMax,xOf,yOf,short,textColor,color,ink},hover)){savelyTrendBlink(canvas,null,null);return;}
   // grid + y labels
   ctx.font='450 13px "Savely Geist",system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
   for(let j=0;j<=4;j++){
@@ -12256,11 +12518,11 @@ const bankOptions=[
  {name:'Security Bank',short:'SB',color:'#c21f32',group:'Traditional banks'},
  {name:'China Bank',short:'CBC',color:'#b8202e',group:'Traditional banks'},
  {name:'EastWest Bank',short:'EW',color:'#007b83',group:'Traditional banks'},
- {name:'PSBank',short:'PS',color:'#0097d7',group:'Traditional banks'},
- {name:'AUB',short:'AUB',color:'#17468b',group:'Traditional banks'},
- {name:'Bank of Commerce',short:'BOC',color:'#1c7d4d',group:'Traditional banks'},
- {name:'PBCOM',short:'PB',color:'#00529b',group:'Traditional banks'},
- {name:'Philtrust Bank',short:'PTB',color:'#005c45',group:'Traditional banks'},
+ {name:'PSBank',short:'PS',color:'#0055b0',group:'Traditional banks'},
+ {name:'AUB',short:'AUB',color:'#c22a26',group:'Traditional banks'},
+ {name:'Bank of Commerce',short:'BOC',color:'#1d3478',group:'Traditional banks'},
+ {name:'PBCOM',short:'PB',color:'#c91a21',group:'Traditional banks'},
+ {name:'Philtrust Bank',short:'PTB',color:'#1c3b78',group:'Traditional banks'},
  {name:'BPI BanKo TODO',short:'BK',color:'#b21f2d',group:'Traditional banks'},
  {name:'Maya',short:'M',color:'#00a878',group:'Digital banks & wallets'},
  {name:'GCash',short:'G',color:'#007dff',group:'Digital banks & wallets'},
@@ -12271,7 +12533,7 @@ const bankOptions=[
  {name:'UNO Digital Bank',short:'UNO',color:'#263b8f',group:'Digital banks & wallets'},
  {name:'UnionDigital Bank',short:'UD',color:'#244d8f',group:'Digital banks & wallets'},
  {name:'OwnBank',short:'OWN',color:'#16a36a',group:'Digital banks & wallets'},
- {name:'Netbank',short:'NET',color:'#344f9c',group:'Digital banks & wallets'},
+ {name:'Netbank',short:'NET',color:'#0f45a5',group:'Digital banks & wallets'},
  {name:'Cash',short:'₱',color:'#168765',group:'Other'},
  {name:'Pesos',short:'₱',color:'#64748b',group:'Other'},
  {name:'Other',short:'+',color:'#758097',group:'Other'}
@@ -12394,11 +12656,11 @@ const interestBankRates = {
   {name:'Security Bank',short:'SB',rate:0.0625,color:'#c51f37',source:'https://www.securitybank.com/',note:'Regular peso savings snapshot; verify your account product rate'},
   {name:'China Bank',short:'CBC',rate:0.0625,color:'#bd1e2d',source:'https://www.chinabank.ph/',note:'Regular peso savings snapshot; verify your account product rate'},
   {name:'EastWest Bank',short:'EW',rate:0.0625,color:'#00838b',source:'https://www.eastwestbanker.com/',note:'Regular peso savings snapshot; verify your account product rate'},
-  {name:'PSBank',short:'PS',rate:0.10,color:'#0085c7',source:'https://www.psbank.com.ph/',note:'Regular savings estimate; confirm current account terms'},
-  {name:'AUB',short:'AUB',rate:0.0625,color:'#174a91',source:'https://www.aub.com.ph/',note:'Regular peso savings snapshot; verify your account product rate'},
-  {name:'Bank of Commerce',short:'BOC',rate:0.0625,color:'#1c7d4d',source:'https://www.bankcom.com.ph/',note:'Regular peso savings snapshot; verify current product rate'},
-  {name:'PBCOM',short:'PB',rate:0.0625,color:'#00529b',source:'https://www.pbcom.com.ph/',note:'Regular peso savings snapshot; verify current product rate'},
-  {name:'Philtrust Bank',short:'PTB',rate:0.0625,color:'#005c45',source:'https://www.philtrustbank.com/',note:'Regular peso savings snapshot; verify current product rate'},
+  {name:'PSBank',short:'PS',rate:0.10,color:'#0055b0',source:'https://www.psbank.com.ph/',note:'Regular savings estimate; confirm current account terms'},
+  {name:'AUB',short:'AUB',rate:0.0625,color:'#c22a26',source:'https://www.aub.com.ph/',note:'Regular peso savings snapshot; verify your account product rate'},
+  {name:'Bank of Commerce',short:'BOC',rate:0.0625,color:'#1d3478',source:'https://www.bankcom.com.ph/',note:'Regular peso savings snapshot; verify current product rate'},
+  {name:'PBCOM',short:'PB',rate:0.0625,color:'#c91a21',source:'https://www.pbcom.com.ph/',note:'Regular peso savings snapshot; verify current product rate'},
+  {name:'Philtrust Bank',short:'PTB',rate:0.0625,color:'#1c3b78',source:'https://www.philtrustbank.com/',note:'Regular peso savings snapshot; verify current product rate'},
   {name:'BPI BanKo TODO',short:'BK',rate:5,color:'#c51d35',source:'https://www.bpi.com.ph/banko',note:'5% p.a. on eligible balances from ₱5,000 to ₱1M; excess earns regular rate. Product rate snapshot checked October 2026'}
  ],
  Digital: [
@@ -12411,7 +12673,7 @@ const interestBankRates = {
   {name:'UNO Digital Bank (#UNOready)',short:'UNO',rate:3.5,color:'#273f8f',source:'https://www.uno.bank/savings-account/',note:'3% below ₱5,000; 3.5% from ₱5,000 to below ₱5M; 1% from ₱5M. Conditional promos excluded'},
   {name:'UnionDigital Bank · UD Save',short:'UD',rate:3,color:'#244d8f',source:'https://uniondigitalbank.io/',note:'Standard savings rate snapshot: 3% p.a.; confirm current balance-tier terms'},
   {name:'OwnBank · Own It',short:'OWN',rate:3.8,color:'#009d68',source:'https://www.ownbank.com.ph/',note:'Own It rate snapshot; verify current terms in the app'},
-  {name:'Netbank',short:'NET',rate:3.25,color:'#1b5799',source:'https://netbank.ph/',note:'Rate snapshot; verify current product terms'}
+  {name:'Netbank',short:'NET',rate:3.25,color:'#0f45a5',source:'https://netbank.ph/',note:'Rate snapshot; verify current product terms'}
  ]
 };
 let activeInterestGroup='Traditional', selectedInterestBank=null;
@@ -19851,7 +20113,7 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
     if(!match)return;
     const info=cutoffInfo(match[1]);if(!info)return;
     const amount=button.querySelector('.salary-calendar-event-amount');
-    if(amount)amount.textContent=money(info.net);
+    if(amount)amount.textContent=innerWidth<=700?savelyCalPeso(info.net):money(info.net);
     button.title=(button.title?button.title+' · ':'')+'Net payout: '+money(info.net)+' · Select to edit deductions';
    });
   };
@@ -23624,6 +23886,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   const dateOf=d=>new Date((base+d)*864e5);
   const fmtDate=d=>dateOf(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:range>=12?'numeric':undefined,timeZone:'UTC'});
   const candleColor=(delta,previous)=>{const pct=Math.abs(delta)/Math.max(Math.abs(previous),1);return delta>0?css2('--chart-save','#0b7a4b'):css2('--red','#b3261e');};
+  if(window.savelySavFore&&savelySavFore({c,w,h,back,n,days,fut,axisMax,short,dateOf,fmtDate,range,MONS,money,textColor,color,note:gain>0?('Prediction · +'+money(gain)+' '+(range===0?'by end of month':'in '+(range>=12?'1 year':range+' months'))+(salaryGain>0?' (salary '+money(salaryGain)+' + interest '+money(Math.max(0,gain-salaryGain))+')':'')+', interest after 20% tax'):'Prediction (no interest rate or upcoming salary)'},hover))return;
   // grid + y labels
   c.font='450 13px "Savely Geist",system-ui,sans-serif';c.textBaseline='middle';c.textAlign='right';
   for(let j=0;j<=4;j++){
@@ -24237,6 +24500,78 @@ body.doomsday-theme .doom-bar{display:block}
   if(!b)return;lastBtn=b;window.savelyDoomDots(b);
  },true);
 })();
+</script>
+<script>
+(function(){
+ // Savings page graph: slim bars for Day, Time and the prediction.
+ var F='"Savely Geist",system-ui,sans-serif',ph=function(){return innerWidth<700};
+ function css(n,d){return getComputedStyle(document.body).getPropertyValue(n).trim()||d}
+ function peso(v){return '₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+ window.savelySavH=function(d){return document.body.dataset.sv?(ph()?262:290):d};
+ window.savelySavPad=function(p){return {l:ph()?50:58,r:4,t:50,b:34}};
+ function kit(c,W){
+  var k={};
+  k.txt=function(s,x,y,w,sz,col,al){c.font=w+' '+sz+'px '+F;c.fillStyle=col;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y)};
+  k.wide=function(s,w,sz){c.font=w+' '+sz+'px '+F;return c.measureText(s).width};
+  k.bar=function(x,y,w,b,col,a){var h=Math.max(w,b-y);c.save();c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.roundRect(x-w/2,b-h,w,h,w/2);c.fill();c.restore()};
+  k.tag=function(s,x,y,col,lo){var h=k.wide(s,600,13)/2;k.txt(s,Math.max((lo||0)+h,Math.min(W-h-2,x)),y,600,13,col)};
+  k.y=function(p,H,f,col){for(var j=0;j<=4;j+=2)k.txt(f(j),p.l-12,p.t+(H-p.t-p.b)*j/4,450,12,col,'right')};
+  return k;
+ }
+ window.savelySavDraw=function(e,hover){
+  var c=e.ctx,k=kit(c,e.width),B=e.pad.t+e.plotH,w=Math.min(9,e.step*.52),hv=hover>=0&&e.days[hover]?hover:e.last,A=e.days[hv];if(!A)return false;
+  k.y(e.pad,e.height,function(j){return e.short(e.axisMin+(e.axisMax-e.axisMin)*(4-j)/4)},e.textColor);
+  for(var d=0;d<e.D;d++){
+   var it=e.days[d],x=e.xOf(d);
+   if(!it){k.bar(x,B-w,w,B,e.textColor,.16);continue}
+   var ch=Math.abs(it.delta)>=.005,on=d===hv;
+   k.bar(x,e.yOf(it.total),w,B,ch&&it.delta<0?css('--red','#d0454a'):e.color,on?1:ch?.72:.24);
+   if(e.prevSeries&&e.prevSeries[d]>0){c.save();c.globalAlpha=.55;c.fillStyle=e.textColor;c.beginPath();c.arc(x,e.yOf(e.prevSeries[d]),1.5,0,7);c.fill();c.restore()}
+  }
+  k.tag(peso(A.total),e.xOf(hv),e.yOf(A.total)-18,e.ink,e.pad.l);
+  var ev=[1,2,3,5,7].find(function(n){return n*e.step>=(ph()?28:32)})||7;
+  for(d=0;d<e.D;d++){var t=d===hv;if(!t&&(d%ev||Math.abs(d-hv)*e.step<22))continue;k.txt(String(d+1),e.xOf(d),e.height-13,t?650:450,12.5,t?e.color:e.textColor)}
+  if(e.prevSeries){c.save();c.fillStyle=e.textColor;c.globalAlpha=.7;[0,6,12].forEach(function(n){c.beginPath();c.arc(e.pad.l+2+n,14,1.6,0,7);c.fill()});c.restore();k.txt('Previous month',e.pad.l+24,14,450,12.5,e.textColor,'left')}
+  return true;
+ };
+ window.savelySavTime=function(e,hover){
+  var c=e.ctx,k=kit(c,e.width),B=e.pad.t+e.plotH,n=e.samples.length,hv=hover>=0&&e.samples[hover]?hover:n-1,st=e.plotW/24,w=Math.min(10,st*.5);
+  k.y(e.pad,e.height,function(j){return e.lab(e.aMax-(e.aMax-e.aMin)*j/4)},e.textColor);
+  for(var h=0;h<=24;h++)if(h>e.samples[n-1].h+.3)k.bar(e.xOf(h),B-w,w,B,e.textColor,.16);
+  e.samples.forEach(function(s,i){var ch=s.evs.length&&Math.abs(s.delta)>=.005;k.bar(e.coords[i].x,e.coords[i].y,w,B,ch&&s.delta<0?css('--red','#d0454a'):e.color,i===hv?1:ch?.72:.24)});
+  k.tag(peso(e.samples[hv].bal),e.coords[hv].x,e.coords[hv].y-18,css('--ink','#14211b'),e.pad.l);
+  for(h=0;h<=24;h+=e.every){var t=e.hourLabel(h),x=Math.min(e.width-k.wide(t,450,12.5)/2-1,e.xOf(h));k.txt(t,x,e.height-13,450,12.5,e.textColor)}
+  k.txt(e.dayLabel(e.dayStart)+' · balance by hour',e.pad.l,14,450,12.5,e.textColor,'left');
+  return true;
+ };
+ window.savelySavFore=function(e,hover){
+  // Past days are green bars, coming days are light bars. Long ranges show one bar for a few days.
+  var c=e.c,p={l:ph()?50:58,r:4,t:ph()?86:78,b:34},W=e.w,H=e.h,pw=W-p.l-p.r,B=H-p.b,span=e.back+e.n,k=kit(c,W),g=Math.max(1,Math.ceil((span+1)/Math.min(ph()?34:62,Math.max(24,Math.floor(pw/(ph()?8:15)))))),st=pw/Math.ceil((span+1)/g),w=Math.min(9,st*.55);
+  var all=e.days.map(function(x){return {d:x.d,v:x.total}}).concat(e.fut.slice(1).map(function(x){return {d:x.d,v:x.total,f:1,sal:x.sal||0}})),b=[];
+  all.forEach(function(x,i){var q=Math.floor(i/g),o=b[q]||(b[q]={sal:0});o.d=x.d;o.v=x.v;o.f=x.f;o.sal+=x.sal||0;if(x.d<=0&&x.d+g>0)o.now=x.d===0||o.now});
+  var x=function(i){return p.l+(i+.5)*st},y=function(v){return B-Math.max(0,v)/e.axisMax*(B-p.t)},hv=-1,now=b.findIndex(function(o){return o.now});
+  if(hover>=0)hv=Math.max(0,Math.min(b.length-1,Math.floor((hover-p.l)/st)));var A=hv>=0?hv:b.length-1;
+  k.y(p,H,function(j){return e.short(e.axisMax*(4-j)/4)},e.textColor);
+  b.forEach(function(o,i){k.bar(x(i),y(o.v),w,B,o.f&&i!==now?e.textColor:e.color,i===A?(o.f?.85:1):i===now?.9:o.f?.26:.3);
+   if(o.sal>0){c.fillStyle=e.color;c.beginPath();c.arc(x(i),y(o.v)-9,4,0,7);c.fill();if(e.range<=3&&Math.abs(i-A)*st>90)k.tag('+'+e.money(o.sal),x(i),y(o.v)-25,e.color,p.l)}});
+  var o=b[A];k.tag(e.fmtDate(o.d)+' · '+peso(o.v),x(A),y(o.v)-(o.sal>0?25:18),css('--ink','#14211b'),p.l);
+  var last=-99,nx=x(now);k.txt('Today',Math.max(p.l+16,Math.min(W-18,nx)),H-13,650,12.5,e.color);
+  b.forEach(function(o,i){var t=e.dateOf(o.d),m=t.getUTCMonth(),pr=i?e.dateOf(b[i-1].d).getUTCMonth():m,s=e.range===0?(t.getUTCDate()%(ph()?7:3)===1?String(t.getUTCDate()):''):(m!==pr?e.MONS[m]:'');if(!s||i===now)return;var h=k.wide(s,450,12.5)/2;if(x(i)-h<last+8||x(i)+h>W||Math.abs(x(i)-nx)<h+26)return;k.txt(s,x(i),H-13,450,12.5,e.textColor);last=x(i)+h});
+  c.font='450 12.5px '+F;var L=[''];e.note.split(' ').forEach(function(q){var z=L[L.length-1];if(c.measureText(z+' '+q).width>W-(ph()?16:120))L.push(q);else L[L.length-1]=(z+' '+q).trim()});L.slice(0,3).forEach(function(s,i){k.txt(s,W/2,(ph()?14:26)+i*17,450,12.5,e.textColor)});
+  return true;
+ };
+ // Keep the total centred under the heading, whatever height the heading has.
+ var pg=document.getElementById('page-financial-list'),hd=document.querySelector('#savingsTrendPanel .panel-head');
+ function place(){if(!hd||!hd.offsetHeight)return;var a=hd.getBoundingClientRect(),b=document.getElementById('financialCategoryStats').getBoundingClientRect(),v=Math.round(a.bottom-b.top+12)+'px';if(pg.style.getPropertyValue('--st')!==v)pg.style.setProperty('--st',v)}
+ if(hd&&window.ResizeObserver)new ResizeObserver(place).observe(hd);
+})();
+</script>
+<script>
+// Phone menu: always five whole buttons, and the open page's button is in view.
+(function(){var n=document.getElementById('nav');if(!n)return;
+ function go(){if(innerWidth>700)return;var a=n.querySelector('button.active');if(!a||!a.offsetWidth)return;var b=[].filter.call(n.children,function(x){return x.offsetWidth}),i=b.indexOf(a),w=n.clientWidth/5,k=Math.max(0,Math.min(b.length-5,i-2));n.scrollTo({left:k*w,behavior:'auto'})}
+ var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(go,40);setTimeout(go,420)}).observe(n,{subtree:true,attributes:true,attributeFilter:['class']});
+ addEventListener('resize',function(){clearTimeout(t);t=setTimeout(go,120)});setTimeout(go,300)})();
 </script>
 <script id="savely-design-nav">
 (function(){var n=document.getElementById('nav');if(!n)return;
@@ -27900,6 +28235,7 @@ html body .dug-body>*{margin:0!important}
   const dots=histDots(idx,months.length);
   host.innerHTML=head+'<div class="swh-htrack" id="swhTrack">'+panes+'</div>'+dots;
   const tr=host.querySelector('#swhTrack');
+  window.savelyFitTrack&&savelyFitTrack(tr);
   tr.scrollLeft=idx*tr.clientWidth;
   tr.addEventListener('scroll',()=>{clearTimeout(tr._t);tr._t=setTimeout(()=>{
    const ms=historyMonths(),i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)),mm=ms[i];
