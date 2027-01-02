@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='savely-offline-v5';
+const VERSION='savely-offline-v6';
 const APP_CACHE=VERSION+'-app';
 const RUNTIME_CACHE=VERSION+'-runtime';
 const APP_SHELL=['./index.html','./manifest.json','./icon-192.png','./icon-512.png','./savely-icon-192.png','./savely-icon-512.png','./badge-96.png'];
@@ -183,3 +183,17 @@ self.addEventListener('notificationclick',event=>{
   await self.clients.openWindow('./index.html?go='+encodeURIComponent(d.to||''));
  })());
 });
+/* Sent by GitHub the moment a new version is online, also while Savely is closed. */
+async function pushed(m){
+ const state=await remember({pushed:Date.now()});(await self.clients.matchAll({type:'window',includeUncontrolled:true})).forEach(c=>c.postMessage({type:'savely-pushed'}));if(!state.updates)return;
+ if(m.type==='test'){await show('Update notifications are working','You will hear about the next update as soon as it is uploaded.',UPDATE_TAG,{to:'updates'},state.zone);return}
+ const known=state.builds||[];if(m.build&&known.includes(m.build))return;
+ if(m.build)await remember({builds:known.concat(m.build).slice(-20)});
+ await show('A new version of Savely is ready',String(m.news||'').slice(0,140)||'Tap to update and see what changed.',UPDATE_TAG,{to:'updates',build:m.build},state.zone);
+ /* Have it ready before it is opened. The website can need a few seconds to hand out the new page. */
+ for(let go=0;go<4;go++){
+  try{const fresh=await fetch('./index.html',{cache:'no-store'});if(fresh.ok&&(!m.build||(await fresh.clone().text()).includes('<meta name="savely-build" content="'+m.build+'"'))){await keep(fresh);return}}catch(_){}
+  await new Promise(ok=>setTimeout(ok,4000));
+ }
+}
+self.addEventListener('push',event=>{let m={};try{m=event.data.json()||{}}catch(_){}event.waitUntil(queue(()=>pushed(m)))});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="savelyViewport" content="width=device-width, initial-scale=1">
-<meta name="savely-build" content="b6f512f01b">
+<meta name="savely-build" content="abe1f2266a">
 <script id="savely-ribbon">
 /* Savely ribbon logo in motion: the app's opening, and the way in after signing in. Movement only.
    Everything is drawn on one canvas by a worker, so it stays smooth while the app is still loading. */
@@ -7089,7 +7089,7 @@ function savelyFitTrack(t){if(!t)return;var f=function(){if(innerWidth>700){t.st
     <div class="holiday-pending-note">Eid’l Fitr and Eid’l Adha dates are announced separately after official dates are determined. Local or regional special days may also be declared separately.</div>
   </section>
 
-  <section class="page active" id="page-dashboard">
+  <section class="page active" id="page-dashboard"><div id="ov1" data-at="0"><div class="ov1-st"><section class="ov1-f sav on" data-k="sav" role="tabpanel" aria-label="Savings total"></section><section class="ov1-f sal" data-k="sal" role="tabpanel" aria-label="Salary / income total" aria-hidden="true"></section><section class="ov1-f deb" data-k="deb" role="tabpanel" aria-label="Debt total" aria-hidden="true"></section></div><button type="button" id="ov1Eye" aria-label="Hide figures"></button><div id="ov1Pop" role="dialog" aria-label="Choose period" hidden></div><div id="ov1Tabs" role="tablist" aria-label="Totals"><em aria-hidden="true"></em><button type="button" role="tab" data-k="sav" aria-selected="true"><i class="sav"></i>Savings</button><button type="button" role="tab" data-k="sal" aria-selected="false"><i class="sal"></i>Salary</button><button type="button" role="tab" data-k="deb" aria-selected="false"><i class="deb"></i>Debt</button></div></div>
     <div class="cards" id="stats"></div>
     <div class="panel" id="overallTrendPanel" style="margin-bottom:18px">
       <div class="panel-head"><div><h2 id="overallTrendTitle">Cash flow</h2><div class="panel-sub" id="overallTrendSub">Savings vs. debt · January–December</div></div><div class="trend-head-right"><span class="panel-sub" id="overallTrendMeta" style="display:none">Financial history</span><div id="cashflowYearPicker" class="cf-year-picker"></div><button type="button" class="trend-switch-btn" id="overallTrendSwitch" style="display:none" onclick="toggleOverallCashflow()" aria-label="Switch to Cash flow graph" aria-pressed="false" title="Switch graph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16"/><path d="M16 4l4 4-4 4"/><path d="M20 16H4"/><path d="M8 12l-4 4 4 4"/></svg></button></div></div>
@@ -10735,6 +10735,7 @@ const savingsDelta=categoryDelta('Savings'),salaryDelta=categoryDelta('Salary'),
 const deltaHtml=d=>Math.abs(d)<0.005?'':`<div class="stat-foot savely-private-number" style="color:${d>0?'var(--green)':'var(--red)'};font-weight:800">${d>0?'+':'−'} ${peso(Math.abs(d))}</div>`;
 const savingsAndSalaryTotal=savingsTotal+salaryTotal;const goalBalance=goal&&Array.isArray(goal.banks)&&goal.banks.length?goalCurrentAmount(goal):savingsAndSalaryTotal;const prog=goal?Math.min(100,Math.max(0,goalBalance/goal.target*100)):0;
 const overviewSalaryRemaining=getSalaryRemainingProjection(new Date().getFullYear()).amount;
+window.savelyOv1Now={sav:savingsTotal,sal:overviewSalaryRemaining,deb:debtTotal};if(window.savelyOv1Again)savelyOv1Again();
 document.getElementById('stats').innerHTML=`<div class="summary-carousel" aria-label="Financial summary cards">
  <div class="summary-carousel-viewport">
   <div class="summary-carousel-track" id="summaryCarouselTrack" tabindex="0" aria-roledescription="carousel" aria-label="Financial summary">
@@ -10769,6 +10770,7 @@ financialItems.forEach(item=>{
  }
 });
 financialHistory.sort((a,b)=>b.at-a.at);
+{const rows=financialHistory.slice(0,8);if(window.savelyOv1Rows)savelyOv1Rows(rows);else window.savelyOv1First=rows}
 document.getElementById('recentTable').innerHTML=financialHistory.length?`<div class="financial-history-list">${financialHistory.slice(0,8).map(h=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center"><div style="min-width:0"><strong style="display:block;overflow-wrap:anywhere">${esc(h.name)}</strong><small style="color:var(--muted)">${esc(h.category)} · ${esc(h.label)} · ${h.at?new Date(h.at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}):'Date unavailable'}</small><div class="savely-private-number" style="font-size:12px;color:var(--muted);margin-top:3px">${peso(h.oldAmount)} → ${peso(h.newAmount)}</div></div><strong class="savely-private-number" style="white-space:nowrap;color:${h.delta>=0?'var(--green)':'var(--red)'}">${h.delta>=0?'+':'−'}${peso(Math.abs(h.delta))}</strong></div>`).join('')}</div>`:'<div class="empty">No Savings balance history yet. Changes to savings, salary, and debt items will appear here.</div>';const overviewAccountList=document.getElementById('accountList');if(overviewAccountList)overviewAccountList.innerHTML=data.accounts.map((a,i)=>`<div class="account"><div class="account-icon">${i===0?'▣':'◈'}</div><div class="account-info"><strong>${esc(a.name)}</strong><small>${esc(a.type)}</small></div><div class="account-balance">${peso(balance(a.id))}</div></div>`).join('')||'<div class="empty">No accounts yet.</div>'}
 function renderTransactions(){document.getElementById('allTransactions').innerHTML=txRows(data.transactions)}
 function renderAccounts(){document.getElementById('allAccounts').innerHTML=data.accounts.map(a=>`<div class="goal-card"><div class="between"><span class="muted">${esc(a.type)} account</span><button class="delete-btn" onclick="deleteAccount('${a.id}')">Delete</button></div><h3 style="margin-top:12px">${esc(a.name)}</h3><div class="goal-amount">${peso(balance(a.id))}</div><div class="between"><span>Opening balance</span><strong>${peso(a.opening)}</strong></div><div class="between" style="margin-top:7px"><span>Transactions</span><strong>${data.transactions.filter(t=>t.accountId===a.id).length}</strong></div></div>`).join('')||'<div class="empty">Create an account to get started.</div>'}
@@ -18726,7 +18728,7 @@ window.addEventListener('pageshow',()=>{
  if(page&&page.classList.contains('active')&&!window.__savelyLocationUserStopped&&(window.__savelyLiveLocationWatchId===null||window.__savelyLiveLocationWatchId===undefined))startSavelyLiveLocation();
 });
 savelyRestoreLocationState();
-</script><script>savelyRibbon.at(0.34)</script>
+</script>
 
 <script id="savely-goal-menu-dismiss-v1">
 document.addEventListener('click',function(event){
@@ -19590,7 +19592,7 @@ html body #page-salary .salary-summary-cards > .stat > .stat-foot{
   const input=$('savelyTomTomApiKey');if(input)input.value=savedKey();
  }
 })();
-</script>
+</script><script>savelyRibbon.at(0.34)</script>
 
 
 <style id="savely-mobile-layout-rebuild-v2">
@@ -21852,7 +21854,7 @@ body:not([data-savely-figures="hidden"]) #page-dashboard .savely-private-number:
   form.addEventListener('submit',calculate);
   form.addEventListener('reset',()=>setTimeout(()=>{updatePreview();['waterBreakdownBasic','waterBreakdownFcda','waterBreakdownEnvironmental','waterBreakdownSewerage','waterBreakdownMaintenance','waterBreakdownTax','waterBreakdownTotal'].forEach(id=>setMoney(id,0));$('waterEstimatedTotal').textContent='₱0.00';$('waterResultConsumption').textContent='— m³';$('waterEstimateCaption').textContent='Enter your meter readings to calculate your estimated bill.';delete $('waterEstimateResult').dataset.calculated;},0));
 })();
-</script><script>savelyRibbon.at(0.4)</script>
+</script>
 
 
 <style id="savely-salary-year-picker-dropdown-v1">
@@ -23614,7 +23616,7 @@ body #page-settings {
     requestAnimationFrame(resetRoutePosition);
   });
 })();
-</script>
+</script><script>savelyRibbon.at(0.4)</script>
 
 
 <style id="savely-expense-history-row-edit-and-summary-count-top-right-v1">
@@ -25047,7 +25049,7 @@ html body #debtFilterDots button[aria-current="true"]{width:24px!important;backg
  /* swipe / wheel are already handled by the existing savely-swipe-and-decimals script; it calls changeDebtMonth, so the animation + dots follow */
  grid.after(box);update();
 })();
-</script><script>savelyRibbon.at(0.46)</script>
+</script>
 
 <style id="savely-doomsday-theme">
 /* Doomsday theme v4: green + black, calm background, Kirby dots on every menu click */
@@ -25510,7 +25512,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.load('600 13px "Savely Ge
  function close(quiet){if(!host)return;cancelAnimationFrame(raf);document.removeEventListener('keydown',key,true);host.remove();host=null;document.documentElement.style.overflow='';if(!quiet&&back0){try{back0.focus({preventScroll:true})}catch(e){}back0=null}}
  window.openSavelyRecap=open;window.closeSavelyRecap=close;
 })();
-</script>
+</script><script>savelyRibbon.at(0.46)</script>
 <style id="savely-login-phone">
 @layer savely-design{
 /* Ribbon mark */
@@ -25826,8 +25828,8 @@ html body[data-ph] #page-settings#page-settings#page-settings#page-settings .set
  function prefs(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
  function signedIn(){try{return !!localStorage.getItem('savely_auth_session_v1')}catch(e){return true}}
  function on(k){return can&&Notification.permission==='granted'&&prefs()[k]===true&&(k!=='daily'||signedIn())}
- function say(text){note.textContent=text||usual;note.classList.toggle('warn',!!text)}
- function paint(){boxes.daily.checked=on('daily');boxes.updates.checked=on('updates');if(can&&Notification.permission==='denied'&&(prefs().daily||prefs().updates))say(blocked())}
+ function say(text){note.textContent=text||note.dataset.usual||usual;note.classList.toggle('warn',!!text)}
+ function paint(){boxes.daily.checked=on('daily');boxes.updates.checked=on('updates');if(can&&Notification.permission==='denied'&&(prefs().daily||prefs().updates))say(blocked());document.dispatchEvent(new Event('savely-notify'))}
  function blocked(){return /Android|iPhone|iPad/i.test(navigator.userAgent)||window.SAVELY_FRAMED?'Notifications are blocked for Savely. Open your phone’s Settings, go to Apps, Savely, Notifications, allow them, then turn this on again.':'Notifications are blocked for Savely. Click the icon beside the web address, allow notifications, then turn this on again.'}
  function worker(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(ok,no){setTimeout(no,6000)})])}
  function tell(m){if(!can)return Promise.resolve();return worker().then(function(r){if(r.active)r.active.postMessage(m)}).catch(function(){})}
@@ -26429,6 +26431,400 @@ html.savely-app #page-financial-list[data-sv1="time"] .sv-view{animation:sv1in .
  if(was){if(window.savelyRibbon&&savelyRibbon.busy())savelyRibbon.onDoor(arrive);else setTimeout(arrive,60)}
  if(document.fonts&&document.fonts.load)document.fonts.load('600 53px "Savely Number"','₱0').then(function(){sizes={};shown='';again()},function(){});
  sync();
+})();
+</script>
+<style id="savely-app-overview">
+@layer savely-design{
+
+#ov1,#ov1Hist{display:none!important}
+@media(max-width:700px){
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active > #ov1{display:block!important;position:relative!important;grid-area:1/1/3/-1!important;width:calc(100% + 28px)!important;max-width:none!important;height:334px!important;margin:-14px -14px 0!important;z-index:5!important;animation:none!important;transform:none!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active > #stats,html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active > #overallTrendPanel{display:none!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-st{position:absolute!important;left:0!important;right:0!important;top:0!important;height:342px!important;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 313px no-repeat,radial-gradient(circle 30px at 100% 100%,transparent 29.5px,#000 30px) 0 312px/30px 30px no-repeat,radial-gradient(circle 30px at 0 100%,transparent 29.5px,#000 30px) 100% 312px/30px 30px no-repeat!important;mask:linear-gradient(#000 0 0) 0 0/100% 313px no-repeat,radial-gradient(circle 30px at 100% 100%,transparent 29.5px,#000 30px) 0 312px/30px 30px no-repeat,radial-gradient(circle 30px at 0 100%,transparent 29.5px,#000 30px) 100% 312px/30px 30px no-repeat!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-f{display:block!important;position:absolute!important;inset:0!important;margin:0!important;padding:14px 18px 0!important;color:#fff!important;visibility:hidden!important;z-index:0!important;overflow:hidden!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-f.was{visibility:visible!important;z-index:1!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-f.on{visibility:visible!important;z-index:2!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-f.sav{background:linear-gradient(170deg,#0a6e45 0%,#0d5f43 48%,#0a4634 100%)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-f.sal{background:linear-gradient(170deg,#3a63dd 0%,#2c50c2 48%,#213e9c 100%)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-f.deb{background:linear-gradient(170deg,#d5505d 0%,#b63a47 48%,#8f2935 100%)!important}
+html.savely-app body:is(.christmas-theme,.doomsday-theme) #page-dashboard #ov1#ov1#ov1#ov1#ov1#ov1#ov1 .ov1-f.sav{background:var(--hero)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-t{display:flex!important;align-items:center!important;justify-content:space-between!important;height:36px!important;padding-right:44px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-l{font-size:14px!important;line-height:20px!important;font-weight:500!important;color:#fff!important;white-space:nowrap!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-y{display:inline-flex!important;align-items:center!important;gap:4px!important;height:36px!important;min-height:36px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0 9px 0 14px!important;border:0!important;border-radius:18px!important;background:rgba(255,255,255,.15)!important;color:#fff!important;font-size:13px!important;line-height:20px!important;font-weight:400!important;white-space:nowrap!important;box-shadow:none!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-y svg{width:15px!important;height:15px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Eye{position:absolute!important;display:grid!important;place-items:center!important;top:14px!important;right:18px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.15)!important;color:#fff!important;box-shadow:none!important;z-index:4!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Eye svg{width:19px!important;height:19px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-n{display:block!important;height:56px!important;line-height:56px!important;margin:8px 0 4px!important;font-family:"Savely Number","Savely Geist",system-ui,sans-serif!important;font-size:49px!important;font-weight:600!important;letter-spacing:-.03em!important;white-space:nowrap!important;color:#fff!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-n span{display:inline-block!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-n .c{font-size:.66em!important;margin-right:.06em!important;opacity:.8!important;vertical-align:.18em!important;letter-spacing:0!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-n .z{font-size:.52em!important;letter-spacing:-.01em!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-s{display:flex!important;align-items:center!important;gap:9px!important;height:28px!important;font-size:13px!important;line-height:18px!important;white-space:nowrap!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-p{display:inline-flex!important;align-items:center!important;gap:4px!important;flex:none!important;height:27px!important;padding:0 11px 0 8px!important;border-radius:14px!important;background:#b9f5d8!important;color:#07402d!important;font-size:13px!important;font-weight:500!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .sal .ov1-p{background:#d5e0ff!important;color:#16307f!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .deb .ov1-p{background:#ffdcdf!important;color:#7a1a25!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-p.dn{background:#ffd9d6!important;color:#7a1a20!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-p.fl{padding:0 12px!important;background:rgba(255,255,255,.17)!important;color:#fff!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-p[hidden]{display:none!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-p svg{width:15px!important;height:15px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-d{font-size:12.5px!important;color:rgba(255,255,255,.84)!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-g{position:absolute!important;left:0!important;right:0!important;top:142px!important;height:150px!important;margin:0!important;touch-action:pan-y!important;user-select:none!important;-webkit-user-select:none!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-g > svg{position:absolute!important;inset:0!important;width:100%!important;height:150px!important;overflow:visible!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-g text{font-family:"Savely Geist",system-ui,sans-serif!important;font-size:11.5px!important;font-weight:400!important;fill:rgba(255,255,255,.74)!important;text-anchor:middle!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-g text.o{fill:#fff!important;font-weight:600!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-b{position:absolute!important;left:14px!important;right:14px!important;top:16px!important;height:132px!important;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-b > span{position:relative!important;display:grid!important;grid-template-rows:1fr 24px!important;justify-items:center!important;align-items:end!important;opacity:1!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-b i{display:block!important;position:relative!important;width:24px!important;border-radius:9px!important;overflow:hidden!important;background:rgba(255,255,255,.28)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-b i.y{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.48))!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-b .now i.y{background:linear-gradient(180deg,#fff,rgba(255,255,255,.84))!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-b i b{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;border-radius:0!important;background:linear-gradient(180deg,#fff,rgba(255,255,255,.84))!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-b em{align-self:end!important;font-size:11.5px!important;line-height:16px!important;font-style:normal!important;font-weight:400!important;color:rgba(255,255,255,.74)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-b .now em{color:#fff!important;font-weight:600!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-g.pick .ov1-b > span:not(.a){opacity:.45!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-g.pick .ov1-b .a em{color:#fff!important;font-weight:600!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .ov1-e{position:absolute!important;left:18px!important;right:18px!important;top:38px!important;text-align:center!important;font-size:13px!important;line-height:18px!important;color:rgba(255,255,255,.84)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active > #ov1 > #ov1Tabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;position:absolute!important;left:36px!important;right:36px!important;top:290px!important;height:44px!important;margin:0!important;padding:4px!important;border-radius:22px!important;background:var(--panel)!important;box-shadow:0 10px 24px -10px rgba(4,40,28,.45)!important;z-index:6!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Tabs em{position:absolute!important;left:4px!important;top:4px!important;bottom:4px!important;width:calc((100% - 8px)/3)!important;border-radius:18px!important;background:#dff2e8!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1[data-at="1"] #ov1Tabs em{background:#dde6fb!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1[data-at="2"] #ov1Tabs em{background:#fbe0e2!important}
+html.savely-app body.dark-theme #page-dashboard #ov1#ov1#ov1#ov1#ov1#ov1#ov1 #ov1Tabs em{background:rgba(44,192,141,.2)!important}
+html.savely-app body.dark-theme #page-dashboard #ov1#ov1#ov1#ov1#ov1#ov1#ov1[data-at="1"] #ov1Tabs em{background:rgba(91,134,245,.26)!important}
+html.savely-app body.dark-theme #page-dashboard #ov1#ov1#ov1#ov1#ov1#ov1#ov1[data-at="2"] #ov1Tabs em{background:rgba(240,114,124,.24)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Tabs button{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;position:relative!important;height:36px!important;min-height:36px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font-size:13.5px!important;font-weight:400!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Tabs button[aria-selected="true"]{color:var(--text)!important;font-weight:500!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Tabs i{display:block!important;width:8px!important;height:8px!important;border-radius:4px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Tabs i.sav{background:#14996d!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Tabs i.sal{background:#3a63dd!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Tabs i.deb{background:#e2525f!important}
+html.savely-app body.dark-theme #page-dashboard #ov1#ov1#ov1#ov1#ov1#ov1#ov1 #ov1Tabs i.sav{background:#2cc08d!important}
+html.savely-app body.dark-theme #page-dashboard #ov1#ov1#ov1#ov1#ov1#ov1#ov1 #ov1Tabs i.sal{background:#6f95fa!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop{display:block!important;position:absolute!important;right:62px!important;top:58px!important;width:248px!important;margin:0!important;padding:12px!important;border:0!important;border-radius:22px!important;background:var(--panel)!important;color:var(--text)!important;box-shadow:0 18px 44px -12px rgba(0,25,16,.55)!important;z-index:9!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop[hidden]{display:none!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop .g{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop button{display:grid!important;place-items:center!important;height:38px!important;min-height:38px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:13px!important;background:none!important;box-shadow:none!important;color:var(--text)!important;font-size:13.5px!important;font-weight:400!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop .w{width:100%!important;margin-bottom:4px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop button[aria-current="true"]{background:#0f7a57!important;color:#fff!important;font-weight:500!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop[data-k="sal"] button[aria-current="true"]{background:#2c50c2!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop[data-k="deb"] button[aria-current="true"]{background:#b63a47!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop button:disabled{opacity:.32!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop .f{display:flex!important;align-items:center!important;justify-content:space-between!important;margin-top:6px!important;font-size:12.5px!important;color:var(--muted)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop .f button{width:38px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Pop .f svg{width:18px!important;height:18px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .layout:has(#recentTable){margin:-12px 0 0!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .layout:has(#recentTable) > .panel{margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 4px 0!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .layout:has(#recentTable) .panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 2px!important;padding:0!important;border:0!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .layout:has(#recentTable) .panel-head h2{font-size:15.5px!important;line-height:22px!important;font-weight:500!important;letter-spacing:-.01em!important;margin:0!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .layout:has(#recentTable) .panel-head .panel-sub,html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #recentTable{display:none!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active .layout:has(#recentTable) .panel-head .link-btn{font-size:13px!important;font-weight:400!important;white-space:nowrap!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist{display:block!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .r{display:block!important;width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--text)!important;text-align:left!important;font-weight:400!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .r + .r{border-top:1px solid var(--line)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .m{display:grid!important;grid-template-columns:38px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;padding:10px 0!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .financial-bank-logo{width:38px!important;height:38px!important;min-width:38px!important;flex:none!important;border-radius:50%!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .k{min-width:0!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .n{display:block!important;font-size:14.5px!important;line-height:20px!important;font-weight:500!important;color:var(--text)!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .s{display:block!important;font-size:12.5px!important;line-height:17px!important;font-weight:400!important;color:var(--muted)!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .v{text-align:right!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .v .n{color:var(--green)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .v .n.neg{color:var(--red)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .x{display:grid!important;grid-template-rows:0fr!important;padding:0 0 0 50px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .x > span{display:flex!important;justify-content:space-between!important;gap:10px!important;min-height:0!important;overflow:hidden!important;font-size:12.5px!important;line-height:17px!important;color:var(--muted)!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .x > span > span{padding-bottom:11px!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .r[aria-expanded="true"] .x{grid-template-rows:1fr!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #ov1Hist .empty{padding:18px 0!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active :is(#mainGoal,#ov1Hist) .savely-private-number::after{text-align:inherit!important}
+html.savely-app body[data-ov][data-ph][data-ph][data-ph] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard.active #mainGoal > .goal-amount.savely-private-number::after{top:14px!important}
+html.savely-app body[data-savely-figures="hidden"] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard :is(#mainGoal,#ov1Hist) .savely-private-number{color:transparent!important;-webkit-text-fill-color:transparent!important}
+html.savely-app body[data-savely-figures="hidden"] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard :is(#mainGoal,#ov1Hist) .savely-private-number::after{content:"••••••"!important;color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+html.savely-app body[data-savely-figures="hidden"] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard #ov1Hist .v .savely-private-number{display:block!important}
+html.savely-app body[data-savely-figures="hidden"] #page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard#page-dashboard #mainGoal .savely-private-number > span{visibility:hidden!important}
+}
+}
+/* movement, app only */
+@media(max-width:700px){
+@keyframes ov1wipe{from{clip-path:circle(0 at var(--x,50%) 105%)}to{clip-path:circle(152% at var(--x,50%) 105%)}}
+@keyframes ov1up{from{transform:translateY(46%);opacity:0}}
+@keyframes ov1in{from{transform:translateY(10px);opacity:0}}
+@keyframes ov1bar{from{transform:scaleY(0)}}
+@keyframes ov1fade{from{opacity:0}}
+@keyframes ov1draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ov1dot{from{transform:scale(0)}}
+@keyframes ov1beat{0%,62%,100%{transform:scale(.62);opacity:.5}78%{transform:scale(1.2);opacity:1}}
+@keyframes ov1menu{from{transform:scale(.9) translateY(-8px);opacity:0}}
+@keyframes ov1row{from{transform:translateY(16px);opacity:0}}
+html.savely-app #ov1 .ov1-f.wipe{animation:ov1wipe .62s cubic-bezier(.45,.05,.3,1) both}
+html.savely-app #ov1 .ov1-f.go .ov1-n span{animation:ov1up .5s cubic-bezier(.2,.9,.25,1) calc(var(--t,0ms) + var(--i)*30ms) backwards}
+html.savely-app #ov1 .ov1-f.go .ov1-s{animation:ov1in .45s cubic-bezier(.2,.9,.25,1) calc(var(--t,0ms) + .28s) backwards}
+html.savely-app #ov1 .ov1-f.go .ov1-b i{transform-origin:50% 100%;animation:ov1bar .55s cubic-bezier(.2,1.25,.4,1) calc(var(--t,0ms) + .12s + var(--i)*38ms) backwards}
+html.savely-app #ov1 .ov1-f.go .ov1-b em{animation:ov1fade .4s ease-out calc(var(--t,0ms) + .2s + var(--i)*38ms) backwards}
+html.savely-app #ov1 .ln{stroke-dasharray:1 1.2}
+html.savely-app #ov1 .ov1-f.go .ln{animation:ov1draw 1.1s cubic-bezier(.4,0,.2,1) calc(var(--t,0ms) + .1s) backwards}
+html.savely-app #ov1 .ov1-f.go .ar{animation:ov1fade .7s ease-out calc(var(--t,0ms) + .75s) backwards}
+html.savely-app #ov1 .ov1-f.go .pt{animation:ov1fade .3s ease-out calc(var(--t,0ms) + 1s) backwards}
+html.savely-app #ov1 :is(.dt,.pg){transform-box:fill-box;transform-origin:center}
+html.savely-app #ov1 .ov1-f.go .dt{animation:ov1dot .35s cubic-bezier(.3,1.5,.5,1) calc(var(--t,0ms) + 1.05s) backwards}
+html.savely-app #ov1 .ov1-f.go .pg{animation:ov1dot .35s cubic-bezier(.3,1.5,.5,1) calc(var(--t,0ms) + 1.05s) backwards}
+html.savely-app #ov1 .ov1-f:not(.go) .ov1-g:not(.pick) .pg{animation:ov1beat 4s ease-in-out 1.4s infinite}
+html.savely-app #ov1 .ov1-b > span{transition:opacity .2s}
+html.savely-app #ov1Tabs em{transition:transform .42s cubic-bezier(.3,1.15,.4,1),background .3s}
+html.savely-app #ov1[data-at="1"] #ov1Tabs em{transform:translateX(100%)}
+html.savely-app #ov1[data-at="2"] #ov1Tabs em{transform:translateX(200%)}
+html.savely-app #ov1Tabs button{transition:color .25s}
+html.savely-app #ov1Tabs button:active{transform:scale(.95)}
+html.savely-app #ov1Tabs i{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+html.savely-app #ov1Tabs button[aria-selected="true"] i{transform:scale(1.25)}
+html.savely-app #ov1Pop:not([hidden]){transform-origin:80% 0;animation:ov1menu .24s cubic-bezier(.2,1,.3,1)}
+html.savely-app #ov1Hist.wait .r{opacity:0}
+html.savely-app #ov1Hist.go .r{animation:ov1row .5s cubic-bezier(.2,.9,.25,1) calc(var(--i)*65ms) backwards}
+html.savely-app #ov1Hist .r.new{animation:ov1row .5s cubic-bezier(.2,.9,.25,1) backwards}
+html.savely-app #ov1Hist .x{transition:grid-template-rows .28s cubic-bezier(.3,.9,.3,1)}
+html.savely-app #ov1Hist .r:active .m{opacity:.7}
+html.savely-app #page-dashboard.ov1-ring #mainGoal .sv-ring .pr{animation:ov1ring 1.3s cubic-bezier(.3,.8,.25,1) .1s backwards}
+@keyframes ov1ring{from{stroke-dasharray:0 400}}
+html.savely-app #page-dashboard.ov1-ring #mainGoal > .between:first-child{animation:ov1in .5s cubic-bezier(.2,.9,.25,1) .35s backwards}
+html.savely-app #page-dashboard.ov1-ring #mainGoal > :is(.goal-amount,.sv-ring ~ .between,.goal-meta){animation:ov1in .5s cubic-bezier(.2,.9,.25,1) .55s backwards}
+}
+@media(prefers-reduced-motion:reduce){html.savely-app :is(#ov1,#ov1Hist,#mainGoal) *,html.savely-app #page-dashboard.ov1-ring #mainGoal .sv-ring .pr{animation:none!important;transition:none!important}}
+</style>
+<script id="savely-app-overview-script">
+/* Overview in the phone app. Totals, months, salary and payments come from the app's own functions;
+   this draws them as one top that changes colour between savings, salary and debt. */
+(function(){
+ var page=document.getElementById('page-dashboard'),box=document.getElementById('ov1');if(!document.documentElement.classList.contains('savely-app')||!page||!box)return;
+ var $=function(s,r){return (r||page).querySelector(s)},K=['sav','sal','deb'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],FULL=['January','February','March','April','May','June','July','August','September','October','November','December'],
+  BAR={sav:'#0a6e45',sal:'#3a63dd',deb:'#d5505d'},NAME={sav:'Savings total',sal:'Salary / income total',deb:'Debt total'},face={},now='sav',pop=document.getElementById('ov1Pop'),eye=document.getElementById('ov1Eye'),tabs=document.getElementById('ov1Tabs'),
+  per={sav:'last',sal:0,deb:0},pick={},timer={},sizes={},kept={};
+ var on=function(){return innerWidth<=700},calm=function(){return matchMedia('(prefers-reduced-motion:reduce)').matches},year=function(){return new Date().getFullYear()};
+ function two(v){return Number(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+ function money(v){return '₱'+two(Math.abs(v))}
+ function hidden(){return document.body.getAttribute('data-savely-figures')==='hidden'}
+ function num(s){return Number(String(s||'').replace(/[^0-9.-]/g,''))||0}
+ var IC={up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dn:'<path d="M12 5v14M6 13l6 6 6-6"/>',sw:'<path d="M4 8.500h15M15.500 5 19 8.500 15.500 12M20 15.500H5M8.500 12 5 15.500 8.500 19"/>',down:'<path d="M6.500 9.500 12 15l5.500-5.500"/>',l:'<path d="M14.500 6.500 9 12l5.500 5.500"/>',r:'<path d="M9.500 6.500 15 12l-5.500 5.500"/>'};
+ function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'}
+ K.forEach(function(k){var f=$('.ov1-f.'+k);face[k]=f;f.innerHTML='<div class="ov1-t"><span class="ov1-l">'+NAME[k]+'</span><button type="button" class="ov1-y" aria-haspopup="dialog" aria-expanded="false"><span></span>'+icon('down')+'</button></div><div class="ov1-n"></div><div class="ov1-s"><span class="ov1-p" hidden></span><span class="ov1-d"></span></div><div class="ov1-g"></div>'});
+ function period(k){return k==='sav'?per.sav:per[k]==='last'?'last':per[k]||year()}
+
+ /* ---- what the app knows ---- */
+ function slide(k){return document.querySelector('#stats .summary-carousel-slide[data-summary-card="'+({sav:'savings',sal:'income',deb:'debt'}[k])+'"]:not([data-carousel-clone])')}
+ function total(k){var t=window.savelyOv1Now;if(t)return t[k]||0;var s=slide(k),v=s&&s.querySelector('.stat-value');return num(v&&v.textContent)}
+ function span(k){var p=period(k),d=new Date(),a=[];if(p==='last')for(var i=11;i>=0;i--){var t=new Date(d.getFullYear(),d.getMonth()-i,1);a.push({y:t.getFullYear(),m:t.getMonth()})}else for(var m=0;m<12;m++)a.push({y:p,m:m});
+  a.forEach(function(x){x.k=x.y+'-'+String(x.m+1).padStart(2,'0');x.now=x.y===d.getFullYear()&&x.m===d.getMonth();x.ahead=new Date(x.y,x.m,1)>d});return a}
+ /* Months that are over keep the amounts the app saved for them. */
+ function frozen(){try{return JSON.parse(localStorage.getItem('savely_cashflow_frozen_v2')||'{}')||{}}catch(e){return {}}}
+ function byYear(fn){var c={};return function(x){return (c[x.y]||(c[x.y]=fn(x.y)))[x.m]||0}}
+ function savings(){var bal=byYear(cashflowMonthEndBalances),col=byYear(cashflowMonthlyCollected),z=frozen();return span('sav').map(function(x){var f=!x.now&&!x.ahead&&z[x.k];x.v=x.now?total('sav'):x.ahead?0:bal(x);x.add=f&&typeof f.save==='number'?f.save:col(x);return x})}
+ function debts(){var due=byYear(cashflowMonthlyDebt),z=frozen();return span('deb').map(function(x){var f=!x.now&&!x.ahead&&z[x.k];x.v=f&&typeof f.save==='number'?Number(f.debt)||0:due(x);return x})}
+ function salary(){
+  var y=period('sal'),s=salarySettingsForYear(y),p=getSalaryRemainingProjection(y),raw=String(s.salaryPayDay||'custom'),plan=({'1':'5-20','5':'5-20','10':'10-25','15':'15-30','20':'5-20','25':'10-25','30':'15-30'})[raw]||raw,d=new Date(),today=salaryCalendarISO(d.getFullYear(),d.getMonth(),d.getDate()),M=span('sal');
+  M.forEach(function(x){x.v=x.left=x.n=x.to=0});M.sum=p;M.rate=Math.max(0,Number(s.monthlySalary)||0)&&s.salaryUpdatedAt;if(!M.rate)return M;
+  if(plan==='custom'){M.forEach(function(x){x.v=Number(s.monthlySalary);x.left=x.y<d.getFullYear()||x.y===d.getFullYear()&&x.m<d.getMonth()?0:x.v});return M}
+  salaryCutoffHistoryEntries(y,Object.assign({},s,{salaryPayDay:plan})).forEach(function(e){if(salaryCutoffRemoved(e.date))return;var x=M[e.date.slice(0,4)<String(y)?0:+e.date.slice(5,7)-1];if(!x)return;x.v+=e.net;x.n++;if(e.date>=today){x.left+=e.net;x.to++}});return M}
+
+ /* ---- the big number ---- */
+ function big(k,v){
+  var n=$('.ov1-n',face[k]),a=hidden()?['••••••','']:two(v).split('.'),s=(v<0?'-':'')+a[0],c=a[1]?'.'+a[1]:'',key=s+c;if(n.dataset.key===key)return;n.dataset.key=key;
+  var i=0,sp=function(x,q){return '<span class="'+q+'" style="--i:'+i+++'">'+x+'</span>'};n.innerHTML=sp('₱','c')+s.split('').map(function(x){return sp(x,'')}).join('')+(c?sp(c,'z'):'');n.setAttribute('aria-label',hidden()?'Hidden':'₱'+s+c);
+  var t=s.length+'/'+c.length,room=face[k].clientWidth-36;if(room<=0){n.dataset.key='';return}
+  if(!sizes[t]){n.style.setProperty('font-size','49px','important');var w=0;[].forEach.call(n.children,function(e){w+=e.offsetWidth});sizes[t]=Math.max(26,Math.min(49,Math.floor(49*room/(w+6))))}
+  n.style.setProperty('font-size',sizes[t]+'px','important')}
+ function say(k,o){big(k,o.v);var h=hidden(),p=$('.ov1-p',face[k]),key=[h,o.k,o.p,o.d,o.m].join('|');if(p._k===key)return;p._k=key;p.hidden=!o.p;p.className='ov1-p'+(o.k==='dn'?' dn':o.k?'':' fl');p.innerHTML=(o.k&&!h?icon(o.k):'')+(h&&o.m?'••••':o.p||'');$('.ov1-d',face[k]).textContent=o.d||''}
+ /* "＋ ₱3.17 interest", "As of Jan 2, 2027 · 12:00 AM PHT" */
+ function latest(){var s=slide('sav'),t=((s&&s.querySelector('.savely-change-note'))||{}).textContent||'',a=((s&&s.querySelector('.savings-total-asof'))||{}).textContent||'',m=t.match(/^\s*([＋+−⇄-])\s*(.*)$/),y=year();
+  a=a.replace(/^As of\s*/,'').replace(/ PHT$/,'').replace(' · ',', ');if(a.indexOf(', '+y)>-1||/Dec /.test(a)&&a.indexOf(', '+(y-1))>-1)a=a.replace(/, \d{4}/,'');
+  return m?{k:m[1]==='⇄'?'sw':/[＋+]/.test(m[1])?'up':'dn',p:m[2],m:1,d:a}:{k:'',p:t.trim()||'No changes yet',d:a==='—'?'':a}}
+ function words(k){
+  var M=kept[k],q=pick[k]==null?null:M[pick[k]],nm=q&&FULL[q.m]+' '+q.y,y=period(k);
+  if(k==='sav')return q?{v:q.v,k:q.add>.005?'up':'',p:q.add>.005?money(q.add)+' added':'Nothing added',m:q.add>.005,d:q.now?nm+', so far':'at the end of '+MON[q.m]+' '+q.y}:Object.assign(latest(),{v:total('sav')});
+  if(k==='deb')return q?{v:q.v,d:'Payments due in '+nm}:{v:total('deb'),d:'I owe, remaining balance'};
+  if(q)return {v:q.v,p:!q.v?'':q.left<=.005?'Received':q.left<q.v-.005?money(q.left)+' to come':'To come',m:q.left>.005&&q.left<q.v-.005,d:nm+(q.n?', '+q.n+' payday'+(q.n>1?'s':''):'')};
+  var s=M.sum;if(!M.rate)return {v:0,d:'No salary rate saved for '+y+' yet'};
+  if(y<year())return {v:s.annual,d:'Salary in '+y};
+  return {v:s.amount,d:'Remaining salary in '+y+(s.count&&!/Approx/.test(s.description)?', '+s.count+' payday'+(s.count>1?'s':'')+' left':'')}}
+
+ /* ---- drawing ---- */
+ function curve(P){var d='M'+P[0].x.toFixed(1)+' '+P[0].y.toFixed(1);for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],m=(a.x+b.x)/2;d+='C'+m.toFixed(1)+' '+a.y.toFixed(1)+' '+m.toFixed(1)+' '+b.y.toFixed(1)+' '+b.x.toFixed(1)+' '+b.y.toFixed(1)}return d}
+ var W=424,H=150,B=124;
+ function xs(M){var last=period('sav')==='last',r=last?W-34:W-22,l=last?-4:22;return M.map(function(x,i){return l+i*(r-l)/11})}
+ function drawSav(){
+  var g=$('.ov1-g',face.sav),M=kept.sav,X=xs(M),L=M.filter(function(x){return !x.ahead}),n=L.length;W=box.clientWidth||424;X=xs(M);
+  if(!n||!L.some(function(x){return x.v>.005})){g.innerHTML='<div class="ov1-e">'+(period('sav')==='last'?'Add your first savings and watch it grow here.':'No savings recorded for '+period('sav')+' yet.')+'</div>';return}
+  var V=L.map(function(x){return x.v}),open=0,z=M[0];
+  if(period('sav')!=='last'){var b=cashflowMonthEndBalances(z.y-1);open=b[11]||0;V=[open].concat(V)}
+  var hi=Math.max.apply(0,V),lo=Math.min.apply(0,V);if(hi-lo<hi*.02)lo=hi*.5;else lo=Math.max(0,lo-(hi-lo)*.08);
+  var Y=function(v){return B-6-(v-lo)/(hi-lo||1)*(B-6-22)},P=L.map(function(x,i){return {x:X[i],y:Y(x.v)}});if(period('sav')!=='last')P.unshift({x:-8,y:Y(open)});
+  g._p=P.slice(-n);g._x=X.slice(0,n);
+  var d=curve(P),e=P[P.length-1],lab='';M.forEach(function(x,i){var show=period('sav')==='last'?i%3===0&&i<11||i===11:i%2===0||x.now;if(period('sav')!=='last'&&!x.now&&M.some(function(y,j){return y.now&&Math.abs(j-i)===1}))show=false;if(show)lab+='<text data-i="'+i+'" class="'+(x.now?'o':'')+'" x="'+Math.max(20,Math.min(W-26,X[i])).toFixed(0)+'" y="145">'+MON[x.m]+'</text>'});
+  g.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs><linearGradient id="ov1a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9f5d8" stop-opacity=".5"/><stop offset="1" stop-color="#b9f5d8" stop-opacity="0"/></linearGradient><linearGradient id="ov1l" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+Math.max(40,e.x).toFixed(0)+'" y2="0"><stop stop-color="#7fe0b4"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path class="ar" d="'+d+'L'+e.x.toFixed(1)+' '+B+'L'+P[0].x.toFixed(1)+' '+B+'Z" fill="url(#ov1a)"/><path class="ln" pathLength="1" d="'+d+'" fill="none" stroke="url(#ov1l)" stroke-width="3.200" stroke-linecap="round"/><g class="pt"><path class="st" stroke="#fff" stroke-opacity=".45" stroke-width="1.200"/></g><circle class="pg" r="13" fill="#fff" fill-opacity=".28"/><circle class="dt" r="6.500" fill="#fff"/><circle class="dt" r="3" fill="#0f7a57"/><g>'+lab+'</g></svg>';mark()}
+ function mark(){var g=$('.ov1-g',face.sav),P=g._p;if(!P||!g.firstChild||g.firstChild.nodeName!=='svg')return;var i=pick.sav==null?P.length-1:Math.min(pick.sav,P.length-1),p=P[i];
+  g.querySelectorAll('circle').forEach(function(c){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))});$('.st',g).setAttribute('d','M'+p.x.toFixed(1)+' '+Math.min(B,p.y+11).toFixed(1)+'V'+B);g.classList.toggle('pick',pick.sav!=null);
+  g.querySelectorAll('text').forEach(function(t){t.style.opacity='';t.classList.toggle('o',pick.sav==null?!!kept.sav[+t.dataset.i].now:+t.dataset.i===i)});
+  var old=$('text.h',g);if(old)old.remove();if(pick.sav!=null&&!$('text[data-i="'+i+'"]',g)){var t=document.createElementNS('http://www.w3.org/2000/svg','text'),x=Math.max(20,Math.min(W-26,p.x));t.setAttribute('x',x.toFixed(0));t.setAttribute('y','145');t.setAttribute('class','o h');t.dataset.i=i;t.textContent=MON[kept.sav[i].m];g.querySelectorAll('text').forEach(function(q){if(Math.abs(q.getAttribute('x')-x)<30)q.style.opacity=0});g.firstChild.lastElementChild.appendChild(t)}}
+ function drawBars(k){
+  var g=$('.ov1-g',face[k]),M=kept[k],hi=Math.max.apply(0,M.map(function(x){return x.v})),y=period(k),h=function(v){return v>.005?Math.max(10,Math.round(v/hi*(k==='sal'?78:84))):6};
+  g.innerHTML='<div class="ov1-b">'+M.map(function(x,i){var full=k==='deb'?x.v>.005:x.left>=x.v-.005&&x.v>.005,part=k==='sal'&&x.left>.005&&!full;return '<span class="'+(x.now?'now':'')+'" style="--i:'+i+'"><i class="'+(full?'y':'')+'" style="height:'+h(x.v)+'px">'+(part?'<b style="height:'+Math.round(x.left/x.v*100)+'%"></b>':'')+'</i><em>'+MON[x.m][0]+'</em></span>'}).join('')+'</div>'+(hi>.005?'':'<div class="ov1-e">'+(k==='sal'?'Set your salary on the Salary page to see each month here.':y==='last'?'No payments due in the last 12 months.':'No payments due in '+y+'.')+'</div>');mark2(k)}
+ function mark2(k){var g=$('.ov1-g',face[k]);g.classList.toggle('pick',pick[k]!=null);g.querySelectorAll('.ov1-b > span').forEach(function(s,i){s.classList.toggle('a',pick[k]===i)})}
+ var sigs={};
+ function draw(k,force){
+  if(!on()||!box.clientWidth||typeof data==='undefined')return;var M=kept[k]=k==='sav'?savings():k==='sal'?salary():debts(),sig=JSON.stringify([period(k),box.clientWidth,M.map(function(x){return [x.k,Math.round(x.v*100),Math.round((x.add||x.left||0)*100),x.now]})]);
+  $('.ov1-y span',face[k]).textContent=period(k)==='last'?'Last 12 months':String(period(k));
+  if(force||sigs[k]!==sig){sigs[k]=sig;if(k==='sav')drawSav();else drawBars(k)}say(k,words(k))}
+ /* only the one on screen; the others are drawn when they are opened */
+ function all(force){draw(now,force);eyeNow()}
+ function eyeNow(){var h=hidden();if(eye.dataset.h===String(h))return;eye.dataset.h=h;eye.innerHTML=typeof savelyEyeSvg==='function'?savelyEyeSvg(!h):'';eye.setAttribute('aria-label',h?'Show figures':'Hide figures')}
+
+ /* ---- movement ---- */
+ function play(k,late){var f=face[k];if(calm())return;f.classList.remove('go');void f.offsetWidth;f.style.setProperty('--t',(late||0)+'ms');f.classList.add('go');clearTimeout(f._t);f._t=setTimeout(function(){f.classList.remove('go')},(late||0)+1700)}
+ /* the phone's status bar takes the colour of the top */
+ function bar(c){if(window.savelyRibbon&&savelyRibbon.busy())return;var d=document;try{if(window.SAVELY_FRAMED)d=parent.document}catch(e){}var m=d.querySelector('meta[name="theme-color"]');if(m)m.content=c||m.dataset.was||BAR.sav}
+ function go(k){
+  if(k===now)return;var a=face[now],b=face[k],i=K.indexOf(k);shut();K.forEach(function(q){face[q].classList.remove('was','wipe')});a.classList.remove('on');a.classList.add('was');a.setAttribute('aria-hidden','true');
+  b.style.setProperty('--x',(36+(W-72)*(i*2+1)/6)/W*100+'%');b.classList.add('on');b.removeAttribute('aria-hidden');now=k;box.dataset.at=i;tabs.querySelectorAll('button').forEach(function(t){t.setAttribute('aria-selected',t.dataset.k===k)});
+  draw(k);if(!calm()){b.classList.add('wipe');play(k,170)}setTimeout(function(){if(now===k)bar(BAR[k])},calm()?0:300);clearTimeout(go.t);go.t=setTimeout(function(){K.forEach(function(q){face[q].classList.remove('was','wipe')})},680)}
+ tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.k)});
+ tabs.addEventListener('keydown',function(e){var s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!s)return;var k=K[(K.indexOf(now)+s+3)%3];go(k);tabs.querySelector('[data-k="'+k+'"]').focus()});
+ eye.addEventListener('click',function(){if(typeof toggleOverviewFigures==='function')toggleOverviewFigures()});
+
+ /* ---- a finger on a month ---- */
+ K.forEach(function(k){
+  var g=$('.ov1-g',face[k]),down=false;
+  function at(e){var M=kept[k];if(!M)return;var r=g.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*(box.clientWidth||424),i;
+   if(k==='sav'){if(!g._x||g.firstChild.nodeName!=='svg')return;i=0;g._x.forEach(function(p,j){if(Math.abs(p-x)<Math.abs(g._x[i]-x))i=j})}else i=Math.max(0,Math.min(11,Math.floor((x-14)/((box.clientWidth-28)/12))));
+   if(pick[k]===i)return;pick[k]=i;k==='sav'?mark():mark2(k);say(k,words(k))}
+  function off(t){down=false;clearTimeout(timer[k]);timer[k]=setTimeout(function(){if(pick[k]==null)return;pick[k]=null;k==='sav'?mark():mark2(k);say(k,words(k))},t)}
+  g.addEventListener('pointerdown',function(e){clearTimeout(timer[k]);down=true;at(e)});g.addEventListener('pointermove',function(e){if(down||e.pointerType==='mouse'){clearTimeout(timer[k]);at(e)}});
+  g.addEventListener('pointerup',function(e){off(e.pointerType==='mouse'?900:1700)});g.addEventListener('pointercancel',function(){off(0)});g.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')off(0)});
+  /* a swipe on the number goes to the next total */
+  var sx=null,sy=0;face[k].addEventListener('touchstart',function(e){sx=e.target.closest('.ov1-g,.ov1-y')?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  face[k].addEventListener('touchend',function(e){if(sx==null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)<44||Math.abs(dx)<Math.abs(dy)*1.5)return;var i=K.indexOf(k)+(dx<0?1:-1);if(K[i])go(K[i])},{passive:true})});
+
+ /* ---- period: the last 12 months or one year ---- */
+ var from=0;
+ function first(){var y=year(),lo=y;function see(v){v=+String(v||'').slice(0,4);if(v>1999&&v<lo)lo=v}try{(data.savingsList||[]).concat(data.deletedSavings||[]).forEach(function(i){see(i&&i.date);((i&&i.graphHistory)||[]).slice(0,1).forEach(function(p){if(p&&p.at)see(new Date(Number(p.at)).getFullYear())})});(data.debtRecords||[]).forEach(function(r){if(r&&r.direction==='owed')see(r.dueDate)});Object.keys(data.salaryYearSettings||{}).forEach(see)}catch(e){}return lo}
+ function menu(){var k=now,lo=first(),p=period(k),last=CASHFLOW_YEAR_MAX,Y=[];for(var y=from;y<Math.min(from+9,last+1);y++)Y.push(y);pop.dataset.k=k;
+  pop.innerHTML=(k==='sal'?'':'<button type="button" class="w" data-p="last" '+(p==='last'?'aria-current="true"':'')+'>Last 12 months</button>')+'<div class="g">'+Y.map(function(y){return '<button type="button" data-p="'+y+'" '+(p===y?'aria-current="true"':'')+'>'+y+'</button>'}).join('')+'</div><div class="f"><button type="button" data-go="-9" aria-label="Earlier years" '+(from<=lo?'disabled':'')+'>'+icon('l')+'</button><span>'+Y[0]+' to '+Y[Y.length-1]+'</span><button type="button" data-go="9" aria-label="Later years" '+(from+9>last?'disabled':'')+'>'+icon('r')+'</button></div>'}
+ function shut(){if(pop.hidden)return;pop.hidden=true;K.forEach(function(k){$('.ov1-y',face[k]).setAttribute('aria-expanded','false')})}
+ box.addEventListener('click',function(e){var b=e.target.closest('.ov1-y');if(!b)return;if(!pop.hidden){shut();return}var lo=first(),p=period(now),y=p==='last'?year():p;from=lo+Math.floor((y-lo)/9)*9;menu();pop.hidden=false;b.setAttribute('aria-expanded','true')});
+ pop.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('button');if(!b)return;if(b.dataset.go){from+=+b.dataset.go;from=Math.max(first(),from);menu();return}
+  var p=b.dataset.p==='last'?'last':+b.dataset.p;per[now]=now==='sav'||p!==year()?p:0;pick[now]=null;
+  /* the app's own graph follows, so its saved months stay the same */
+  if(now!=='sal'&&p!=='last'&&p>=CASHFLOW_YEAR_MIN)try{selectCashflowYear(p)}catch(x){}
+  shut();draw(now,true);play(now)});
+ document.addEventListener('pointerdown',function(e){if(!pop.hidden&&!e.target.closest('#ov1Pop,.ov1-y'))shut()});document.addEventListener('keydown',function(e){if(e.key==='Escape')shut()});
+
+ /* ---- recent financial history ---- */
+ var list=document.createElement('div');list.id='ov1Hist';document.getElementById('recentTable').after(list);var had='';
+ function day(t){var d=new Date(t),y=d.getFullYear();return MON[d.getMonth()]+' '+d.getDate()+(y!==year()&&Date.now()-t>300*864e5?', '+y:'')}
+ function label(h){var l=String(h.label||'').replace(/^Estimated daily interest$/,'Daily interest');return (h.category&&h.category!=='Savings'?h.category+', ':'')+l}
+ window.savelyOv1Rows=function(rows){
+  var was=had?had.split('\n'):[],keys=rows.map(function(h){return [h.at,h.name,h.newAmount,h.delta,h.label].join('|')});had=keys.join('\n');if(was.join('\n')===had&&list.firstChild)return;var open={};list.querySelectorAll('.r[aria-expanded="true"]').forEach(function(r){open[r.dataset.key]=1});
+  list.innerHTML=rows.length?rows.map(function(h,i){var key=keys[i],neg=h.delta<0;return '<button type="button" class="r'+(was.length&&was.indexOf(key)<0?' new':'')+'" style="--i:'+i+'" data-key="'+esc(key)+'" aria-expanded="'+!!open[key]+'"><span class="m">'+financialBankLogo(h.name)+'<span class="k"><span class="n">'+esc(h.name)+'</span><span class="s">'+esc(label(h))+(h.at?', '+day(h.at):'')+'</span></span><span class="v"><span class="n savely-private-number'+(neg?' neg':'')+'">'+(neg?'−':'+')+money(h.delta)+'</span><span class="s savely-private-number">'+money(h.newAmount)+'</span></span></span><span class="x"><span><span class="savely-private-number">'+money(h.oldAmount)+' → '+money(h.newAmount)+'</span><span>'+(h.at?new Date(h.at).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}):'Date unavailable')+'</span></span></span></button>'}).join(''):'<div class="empty">No Savings balance history yet. Changes to savings, salary, and debt items will appear here.</div>'};
+ list.addEventListener('click',function(e){var r=e.target.closest('.r');if(!r)return;var o=r.getAttribute('aria-expanded')==='true';list.querySelectorAll('.r[aria-expanded="true"]').forEach(function(q){q.setAttribute('aria-expanded','false')});r.setAttribute('aria-expanded',!o)});
+ if(window.savelyOv1First)savelyOv1Rows(savelyOv1First);
+
+ /* ---- arriving, leaving and new amounts ---- */
+ var wasOn=page.classList.contains('active'),seen=new IntersectionObserver(function(E){E.forEach(function(e){if(!e.isIntersecting||!list.classList.contains('wait'))return;list.classList.remove('wait');list.classList.add('go');setTimeout(function(){list.classList.remove('go')},1200)})},{threshold:.05});seen.observe(list);
+ function arrive(){if(!on()||!page.classList.contains('active'))return;sizes={};all();bar(BAR[now]);play(now);if(calm())return;page.classList.remove('ov1-ring');void page.offsetWidth;page.classList.add('ov1-ring');clearTimeout(arrive.t);arrive.t=setTimeout(function(){page.classList.remove('ov1-ring')},2000);
+  list.classList.remove('go');list.classList.add('wait');seen.unobserve(list);seen.observe(list)}
+ new MutationObserver(function(){var a=page.classList.contains('active');if(a===wasOn)return;wasOn=a;shut();if(a)setTimeout(arrive,30);else{bar('');list.classList.remove('wait')}}).observe(page,{attributes:true,attributeFilter:['class']});
+ var soon=0;function again(){if(soon)return;soon=1;setTimeout(function(){soon=0;if(page.classList.contains('active'))all()},0)}window.savelyOv1Again=again;
+ new MutationObserver(function(L){if(L.some(function(m){var t=m.target.nodeType===1?m.target:m.target.parentElement;return t&&t.closest('.savely-change-note,.savings-total-asof')})&&page.classList.contains('active')&&on()&&kept[now]&&!soon)say(now,words(now))}).observe(document.getElementById('stats'),{childList:true,subtree:true,characterData:true});
+ var hid=hidden();new MutationObserver(function(){if(hidden()===hid)return;hid=hidden();K.forEach(function(k){$('.ov1-n',face[k]).dataset.key=''});all()}).observe(document.body,{attributes:true,attributeFilter:['data-savely-figures']});
+ addEventListener('resize',function(){sizes={};all()});
+ all();if(wasOn){if(window.savelyRibbon&&savelyRibbon.busy())savelyRibbon.onDoor(arrive);else setTimeout(arrive,60)}
+ if(document.fonts&&document.fonts.load)document.fonts.load('600 49px "Savely Number"','₱0').then(function(){sizes={};K.forEach(function(k){$('.ov1-n',face[k]).dataset.key=''});all()},function(){});
+})();
+</script>
+<style id="savely-push-css">
+@layer savely-design{
+html body #page-settings#page-settings .pu{margin:12px 0 0!important; padding:16px!important; border:1px solid var(--line)!important; border-radius:16px!important; color:var(--text)!important; font-size:13px!important; line-height:18px!important}
+html body #page-settings#page-settings .pu.st-card{margin:0 0 12px!important; padding:18px!important; border:0!important; border-radius:24px!important}
+html body #page-settings#page-settings .pu[hidden]{display:none!important}
+html body #page-settings#page-settings .pu-h{display:grid!important; grid-template-columns:38px minmax(0,1fr)!important; gap:13px!important; align-items:start!important}
+html body #page-settings#page-settings .pu-i{display:grid!important; place-items:center!important; width:38px!important; height:38px!important; border-radius:12px!important; background:var(--green2)!important; color:var(--green)!important}
+html body #page-settings#page-settings .pu-i svg{width:20px!important; height:20px!important}
+html body #page-settings#page-settings .pu-t{display:grid!important; gap:3px!important; min-width:0!important}
+html body #page-settings#page-settings .pu-t b{font-size:14px!important; line-height:20px!important; font-weight:500!important}
+html body #page-settings#page-settings .pu-t > span{font-size:12.5px!important; line-height:18px!important; color:var(--muted)!important}
+html body #page-settings#page-settings .pu-s{display:grid!important; gap:0!important; margin:14px 0 0!important; padding:0!important; list-style:none!important; counter-reset:pu!important}
+html body #page-settings#page-settings .pu-s li{display:grid!important; grid-template-columns:26px minmax(0,1fr) auto!important; gap:11px!important; align-items:center!important; min-height:52px!important; margin:0!important; padding:9px 0!important; border-top:1px solid var(--line)!important; counter-increment:pu!important; font-size:13px!important; line-height:19px!important}
+html body #page-settings#page-settings .pu-s li::before{content:counter(pu)!important; display:grid!important; place-items:center!important; width:26px!important; height:26px!important; border-radius:50%!important; background:var(--green2)!important; color:var(--green)!important; font-size:12.5px!important; font-weight:500!important}
+html body #page-settings#page-settings .pu-s li:last-child > span{grid-column:2/-1!important}
+html body #page-settings#page-settings .pu-s b{font-weight:500!important}
+html body #page-settings#page-settings .pu-s :is(button,a){display:inline-flex!important; align-items:center!important; justify-content:center!important; gap:5px!important; height:36px!important; min-height:36px!important; min-width:104px!important; margin:0!important; padding:0 14px!important; border:0!important; border-radius:18px!important; background:var(--green2)!important; color:var(--green)!important; font-size:13px!important; font-weight:500!important; text-decoration:none!important; box-shadow:none!important}
+html body #page-settings#page-settings .pu-s button.y{background:#0f8f62!important; color:#fff!important}
+html body #page-settings#page-settings .pu-s button svg{width:16px!important; height:16px!important}
+html body #page-settings#page-settings .pu-f{margin:4px 0 0!important; padding:10px 0 0!important; border-top:1px solid var(--line)!important; font-size:12px!important; line-height:17px!important; color:var(--muted)!important}
+html body #page-settings#page-settings .pu-e{margin:10px 0 0!important; font-size:12.5px!important; line-height:18px!important; color:#b4232f!important}
+html body.dark-theme #page-settings#page-settings .pu-e{color:#ff9aa2!important}
+html body #page-settings#page-settings .pu-b{display:block!important; width:100%!important; height:44px!important; min-height:44px!important; margin:14px 0 0!important; padding:0 18px!important; border:0!important; border-radius:22px!important; background:#0f8f62!important; color:#fff!important; font-size:14px!important; font-weight:500!important; box-shadow:none!important}
+html body #page-settings#page-settings .pu-b.q{height:38px!important; min-height:38px!important; background:var(--green2)!important; color:var(--green)!important; font-size:13px!important}
+html body #page-settings#page-settings .pu-b:disabled{opacity:.6!important}
+@media(min-width:701px){
+html body #page-settings#page-settings .pu-b{width:auto!important; min-width:150px!important}
+}
+
+}
+@keyframes pu-in{from{transform:translateY(12px);opacity:0}}
+@keyframes pu-pop{from{transform:scale(.5);opacity:0}}
+@keyframes pu-tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pu-zap{0%,70%,100%{transform:none}78%{transform:scale(1.22) rotate(-9deg)}88%{transform:scale(.96) rotate(5deg)}}
+#savelyPush:not([hidden]) .pu-h{animation:pu-in .45s cubic-bezier(.2,.9,.25,1) backwards}
+#savelyPush .pu-s li{animation:pu-in .45s cubic-bezier(.2,.9,.25,1) calc(.08s + var(--i)*.09s) backwards}
+#savelyPush .pu-f,#savelyPush.open .pu-b{animation:pu-in .45s cubic-bezier(.2,.9,.25,1) .38s backwards}
+#savelyPush:not(.ok) .pu-i svg{animation:pu-zap 3.6s ease-in-out infinite}
+#savelyPush.ok .pu-i{animation:pu-pop .4s cubic-bezier(.3,1.5,.5,1) backwards}
+#savelyPush.ok .pu-i path,#savelyPush .y path{stroke-dasharray:1;animation:pu-tick .5s ease-out .2s backwards}
+#savelyPush :is(button,a):active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){#savelyPush *{animation:none!important}}
+</style>
+<script id="savely-push-script">
+/* App updates the moment they are uploaded: this device gets its own address for notifications, and GitHub sends to it
+   right after the website is published. The code below is what GitHub needs; it can only send notifications to this device. */
+(function(){
+ var KEY='savely_push_v1',NEW='https://github.com/savelymanage/Savely/settings/secrets/actions/new',EDIT='https://github.com/savelymanage/Savely/settings/secrets/actions',box=document.getElementById('notifyUpdates'),note=document.getElementById('notifyNote');
+ if(!box||!note||!('serviceWorker' in navigator)||!('PushManager' in window)||!window.crypto||!crypto.subtle)return;
+ var app=document.documentElement.classList.contains('savely-app'),card=document.createElement('div'),open=false,busy=false,problem='',last=0,at=app&&document.querySelector('[data-st-page="notifications"]');
+ card.id='savelyPush';card.className='pu'+(at?' st-card':'');card.hidden=true;
+ if(at)at.insertBefore(card,at.querySelector('.st-foot'));else document.querySelector('#settingsNotificationsPanel .nt-list').after(card);
+ function mine(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+ function keep(x){try{localStorage.setItem(KEY,JSON.stringify(Object.assign(mine(),x)))}catch(e){}}
+ function b64(b){return btoa(String.fromCharCode.apply(0,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+ function raw(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)})}
+ function wait(p,ms){return Promise.race([p,new Promise(function(x,no){setTimeout(function(){no(new Error('slow'))},ms)})])}
+ /* one key for this device, made once */
+ function key(){var m=mine();if(m.d&&m.pub)return Promise.resolve(m);return crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']).then(function(k){return crypto.subtle.exportKey('jwk',k.privateKey)}).then(function(j){var p=new Uint8Array(65);p[0]=4;p.set(raw(j.x),1);p.set(raw(j.y),33);keep({d:j.d,pub:b64(p)});return mine()})}
+ function subscribe(){return Promise.all([key(),wait(navigator.serviceWorker.ready,8000)]).then(function(a){var k=a[0],pm=a[1].pushManager;return pm.getSubscription().then(function(s){
+   if(s&&s.options&&s.options.applicationServerKey&&b64(s.options.applicationServerKey)!==k.pub)return s.unsubscribe().then(function(){return null});return s}).then(function(s){return s||wait(pm.subscribe({userVisibleOnly:true,applicationServerKey:raw(k.pub)}),20000)})}).then(function(s){
+   var m=mine(),code='savely1.'+b64(new TextEncoder().encode(JSON.stringify({e:s.endpoint,p:b64(s.getKey('p256dh')),a:b64(s.getKey('auth')),d:m.d})));
+   /* a new address needs the code in GitHub to be replaced */
+   if(m.code&&m.code!==code&&m.done)keep({code:code,done:false,again:true});else keep({code:code});return mine()})}
+ function heard(){return new Promise(function(ok){try{var o=indexedDB.open('savely-notify',1);o.onupgradeneeded=function(){o.result.createObjectStore('kv')};o.onerror=function(){ok(0)};o.onsuccess=function(){var q=o.result.transaction('kv').objectStore('kv').get('state');q.onsuccess=function(){o.result.close();ok((q.result&&q.result.pushed)||0)};q.onerror=function(){o.result.close();ok(0)}}}catch(e){ok(0)}})}
+ function when(t){return new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+ var TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M6 12.500l4 4L18.500 8"/></svg>';
+ function paint(){
+  var m=mine(),show=box.checked;card.hidden=!show;if(!show){open=false;note.dataset.usual='';return}
+  var ready=m.done,sent=ready&&last&&last>(m.since||0),
+   head=sent?'Updates arrive right away':ready?'Ready for the next update':m.again?'This device needs a new code':'Get updates right away',
+   text=sent?'The last one arrived '+when(last)+'.':ready?'GitHub will send it the moment it is uploaded, even when Savely is closed.':m.again?'Its address for notifications changed, so the code in GitHub has to be replaced once.':'Your phone now checks for updates by itself, so it can be late. Set this up once and GitHub sends the notification the moment an update is uploaded, even when Savely is closed.';
+  note.dataset.usual=ready?'Daily interest is still checked by your device while Savely is closed, so that one can arrive late.':'';
+  if(!note.classList.contains('warn')&&note.dataset.usual)note.textContent=note.dataset.usual;
+  var foot=at&&at.querySelector('.st-foot');if(foot&&!note.classList.contains('warn'))foot.textContent=note.textContent;
+  card.classList.toggle('ok',!!ready);card.classList.toggle('open',open);
+  card.innerHTML='<div class="pu-h"><span class="pu-i">'+(ready?TICK:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5.500 13.500H12L11 21l7.500-10.500H12z"/></svg>')+'</span><span class="pu-t"><b>'+head+'</b><span>'+text+'</span></span></div>'+
+   (open&&m.code?'<ol class="pu-s"><li style="--i:0"><span>Copy the code of this device.</span><button type="button" data-pu="copy">Copy code</button></li><li style="--i:1"><span>Open GitHub and sign in.</span><a href="'+(m.again?EDIT:NEW)+'" target="_blank" rel="noopener">Open GitHub</a></li><li style="--i:2"><span>'+(m.again?'Tap the pencil beside <b>SAVELY_PUSH</b>, paste the code in <b>Secret</b>, then tap <b>Update secret</b>.':'In <b>Name</b> type <b>SAVELY_PUSH</b>, in <b>Secret</b> paste the code, then tap <b>Add secret</b>.')+'</span></li></ol><p class="pu-f">Paste the code only in GitHub. It can send notifications to this device and nothing else.'+(m.again?'':' For a second device, use the name SAVELY_PUSH_2.')+'</p><button type="button" class="pu-b" data-pu="done">I added it</button>':
+    '<button type="button" class="pu-b'+(ready?' q':'')+'" data-pu="open"'+(busy?' disabled':'')+'>'+(busy?'Preparing your code':ready?'Show the steps':'Set up')+'</button>')+(problem?'<p class="pu-e" role="alert">'+problem+'</p>':'')}
+ function copy(b){var c=mine().code;function yes(){b.innerHTML=TICK+'Copied';b.classList.add('y');setTimeout(function(){b.textContent='Copy code';b.classList.remove('y')},2600)}
+  function old(){var t=document.createElement('textarea');t.value=c;t.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(ok)yes();else{problem='The code could not be copied. Allow copying for Savely, then try again.';paint()}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(yes,old);else old()}
+ card.addEventListener('click',function(e){var b=e.target.closest('[data-pu]');if(!b)return;var k=b.dataset.pu;
+  if(k==='copy')return copy(b);
+  if(k==='done'){keep({done:true,again:false,since:Date.now()});open=false;problem='';paint();return}
+  problem='';busy=true;paint();subscribe().then(function(){busy=false;open=true;paint();var y=card.getBoundingClientRect(),low=innerHeight-120;if(y.bottom>low)scrollBy({top:Math.min(y.bottom-low,y.top-90),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},function(){busy=false;problem=navigator.onLine===false?'You are offline. Connect to the internet, then try again.':'The notification service did not answer. Check your internet, then try again.';paint()})});
+ function look(){heard().then(function(t){last=t;paint()})}
+ document.addEventListener('savely-notify',look);document.addEventListener('visibilitychange',function(){if(!document.hidden)look()});
+ navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='savely-pushed')look()});
+ /* the address can change; then the code in GitHub is out of date */
+ addEventListener('load',function(){setTimeout(function(){if(mine().code&&box.checked)subscribe().then(look,function(){})},6000)});
+ look();
 })();
 </script>
 </body>

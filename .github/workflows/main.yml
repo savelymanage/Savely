@@ -36,3 +36,26 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tells the phones that asked for it that the new version is online. Needs the secret SAVELY_PUSH
+  # (Savely: Settings, Notifications, App updates, Set up). Without it nothing is sent, and a problem here never stops the website.
+  notify:
+    name: Send the update notification
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Send to each phone
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          SAVELY_PUSH: ${{ secrets.SAVELY_PUSH }}
+          SAVELY_PUSH_2: ${{ secrets.SAVELY_PUSH_2 }}
+          SAVELY_PUSH_3: ${{ secrets.SAVELY_PUSH_3 }}
+        run: node .github/notify/send.mjs
