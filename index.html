@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="savelyViewport" content="width=device-width, initial-scale=1">
-<meta name="savely-build" content="666ba99520">
+<meta name="savely-build" content="b6f512f01b">
 <script id="savely-ribbon">
 /* Savely ribbon logo in motion: the app's opening, and the way in after signing in. Movement only.
    Everything is drawn on one canvas by a worker, so it stays smooth while the app is still loading. */
@@ -7647,8 +7647,7 @@ try{data=JSON.parse(localStorage.getItem(STORE))||seed();if(!Array.isArray(data.
 function save(){try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){toast('Browser storage is unavailable. Export a backup to keep your data safe.')}render()}
 // One-time reset: 2027 starts at zero until its salary is added again.
 if(!data.salary2027Reset){
- data.salaryYearSettings={...(data.salaryYearSettings||{}),'2027':{monthlySalary:0,salaryPayDay:'custom',salaryNotes:'',salaryUpdatedAt:null,salaryRateExplicit:true}};
- Object.keys(data.salaryCutoffRecords||{}).forEach(iso=>{if(iso.startsWith('2027')&&!(data.salaryCutoffRecords[iso].transfers||[]).length)delete data.salaryCutoffRecords[iso];});
+ if(!(data.salaryYearSettings||{})['2027'])data.salaryYearSettings={...(data.salaryYearSettings||{}),'2027':{monthlySalary:0,salaryPayDay:'custom',salaryNotes:'',salaryUpdatedAt:null,salaryRateExplicit:true}};
  data.salary2027Reset=true;
  try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){}
 }
@@ -14660,18 +14659,110 @@ setInterval(()=>{if(document.hidden)return;try{updateMariBankLivePanel();}catch(
 })(); 
 </script>
 
+<style id="savely-cloud-sync-css">
+@layer savely-design{
+#savelyOnlyHere{position:fixed!important;inset:0!important;z-index:2147480000!important;display:grid!important;place-items:center!important;padding:20px!important;background:rgba(5,22,16,.5)!important;font-family:"Savely Geist",system-ui,sans-serif!important}
+#savelyOnlyHere .oh-card{width:min(100%,420px)!important;max-height:calc(100dvh - 40px)!important;overflow:auto!important;box-sizing:border-box!important;padding:24px 22px 20px!important;border-radius:28px!important;background:var(--panel)!important;color:var(--text)!important;box-shadow:0 30px 80px -20px rgba(0,25,16,.6)!important}
+#savelyOnlyHere .oh-ic{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;border-radius:16px!important;background:var(--green2)!important;color:var(--green)!important}#savelyOnlyHere .oh-ic svg{width:26px!important;height:26px!important}
+#savelyOnlyHere h2{margin:16px 0 6px!important;font-size:19px!important;line-height:25px!important;font-weight:600!important;letter-spacing:-.3px!important;color:var(--text)!important}
+#savelyOnlyHere p{margin:0!important;font-size:14px!important;line-height:20px!important;color:var(--muted)!important}
+#savelyOnlyHere ul{list-style:none!important;margin:16px 0 0!important;padding:4px 14px!important;border-radius:18px!important;background:var(--soft,rgba(120,140,130,.12))!important}
+#savelyOnlyHere li{padding:10px 0!important;font-size:14px!important;line-height:20px!important;color:var(--text)!important;overflow-wrap:anywhere!important}#savelyOnlyHere li + li{border-top:1px solid var(--line)!important}
+#savelyOnlyHere .oh-go{display:grid!important;gap:8px!important;margin-top:18px!important}
+#savelyOnlyHere button{height:48px!important;border:0!important;border-radius:16px!important;font:500 15px/20px "Savely Geist",system-ui,sans-serif!important;cursor:pointer!important;box-shadow:none!important}
+#savelyOnlyHere .oh-yes{background:#0f7a57!important;color:#fff!important}#savelyOnlyHere .oh-no{background:none!important;color:var(--muted)!important}
+#savelyOnlyHere button:focus-visible{outline:2px solid var(--green)!important;outline-offset:2px!important}
+}
+@keyframes ohIn{from{opacity:0}}@keyframes ohUp{from{transform:translateY(34px) scale(.96);opacity:0}}@keyframes ohLi{from{transform:translateY(10px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){#savelyOnlyHere{animation:ohIn .25s ease-out}#savelyOnlyHere .oh-card{animation:ohUp .42s cubic-bezier(.2,.9,.25,1)}#savelyOnlyHere li{animation:ohLi .36s cubic-bezier(.2,.9,.25,1) calc(160ms + var(--i,0)*45ms) backwards}#savelyOnlyHere button:active{transform:scale(.97)}}
+#savelyOnlyHere{transition:opacity .24s}#savelyOnlyHere.out{opacity:0;pointer-events:none}
+</style>
 <script id="savely-cloud-sync">
+/* Joining the records of two devices. base: what both had last. mine: this device. theirs: the account.
+   What only one side changed is taken as it is; what both changed is joined record by record. Nothing here talks to the network. */
+var savelyMerge=(function(){
+ function obj(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
+ function eq(a,b){if(a===b)return true;if(typeof a!==typeof b||a===null||b===null||typeof a!=='object')return a!==a&&b!==b;var x=Array.isArray(a),k,i;if(x!==Array.isArray(b))return false;if(x){if(a.length!==b.length)return false;for(i=0;i<a.length;i++)if(!eq(a[i],b[i]))return false;return true}k=Object.keys(a).filter(function(q){return a[q]!==undefined});if(k.length!==Object.keys(b).filter(function(q){return b[q]!==undefined}).length)return false;for(i=0;i<k.length;i++)if(!eq(a[k[i]],b[k[i]]))return false;return true}
+ function time(v){if(typeof v==='number')return v>1e11?v:0;if(typeof v==='string'&&/^\d{4}-\d\d-\d\d/.test(v)){var t=Date.parse(v);return t===t?t:0}return 0}
+ function stamp(o){var m=0;if(obj(o))['updatedAt','salaryUpdatedAt','updated','savedAt','paidAt','editedAt','at','createdAt'].forEach(function(k){m=Math.max(m,time(o[k]))});return m}
+ /* a name for one entry of a list, the same on every device */
+ function name(x){if(!obj(x))return 'v|'+JSON.stringify(x);if(x.id!==undefined&&x.id!==null)return 'id|'+x.id;
+  if(x.type==='interest'&&x.interestDate)return 'interest|'+x.interestDate;if(x.dailyInterestDate)return 'daily|'+x.dailyInterestDate;if(x.liveMinute)return 'live';
+  if(x.at!==undefined)return 'at|'+x.at+'|'+(x.type||'')+'|'+(x.transferId||'')+(x.type?'':'|'+(x.newAmount!==undefined?x.newAmount:x.amount));
+  if(x.date!==undefined&&x.name!==undefined)return 'n|'+x.date+'|'+x.name;return 'v|'+JSON.stringify(x)}
+ function map(a){var m=new Map();(Array.isArray(a)?a:[]).forEach(function(x){if(x===undefined||x===null)return;var k=name(x),n=1,q=k;while(m.has(q))q=k+'#'+(++n);m.set(q,x)});return m}
+ function keys(a,b){var k=Array.from(a.keys());b.forEach(function(v,q){if(!a.has(q))k.push(q)});return k}
+ function list(B,M,T,one,drop){
+  var b=map(B),m=map(M),t=map(T),out=new Map();
+  keys(t,m).forEach(function(k){var x=b.get(k),y=m.get(k),z=t.get(k),r;
+   if(y===undefined||z===undefined){var has=y===undefined?z:y;if(x===undefined)r=has;else r=eq(x,has)||drop&&drop(x,has)?undefined:has}
+   else r=eq(y,z)?y:eq(x,y)?z:eq(x,z)?y:one(x,y,z);
+   if(r!==undefined)out.set(k,r)});
+  /* the order of the side that moved something; new entries keep their place at the end */
+  var both=function(a){return Array.from(a.keys()).filter(function(k){return b.has(k)&&m.has(k)&&t.has(k)}).join('\n')},first=both(m)===both(b)?[t,m]:[m,t],o=[];
+  keys(first[0],first[1]).forEach(function(k){if(out.has(k))o.push(out.get(k))});
+  if(o.length&&o.every(function(x){return obj(x)&&x.id===undefined&&typeof x.at==='number'}))o.sort(function(a,c){return a.at-c.at});
+  return o}
+ function pick(k,x,y,z,mine){if(y===undefined)return z;if(z===undefined)return y;if(/At$/.test(k)&&(time(y)||time(z)))return time(y)>=time(z)?y:z;return mine?y:z}
+ function any(x,y,z,k,mine){if(eq(y,z))return y;if(eq(x,y))return z;if(eq(x,z))return y;
+  if(Array.isArray(y)&&Array.isArray(z))return list(x,y,z,record);
+  if(obj(y)&&obj(z))return record(x,y,z);
+  return pick(k,x,y,z,mine)}
+ function record(x,y,z,skip){x=obj(x)?x:{};var o={},mine=stamp(y)>=stamp(z);Object.keys(Object.assign({},z,y)).forEach(function(k){if(skip&&skip[k])return;
+   var r;if(y[k]===undefined||z[k]===undefined){var has=y[k]===undefined?z[k]:y[k];r=x[k]===undefined?has:eq(x[k],has)?undefined:has}else r=any(x[k],y[k],z[k],k,mine);if(r!==undefined)o[k]=r});return o}
+ /* ---- savings: the balance is the sum of what happened on both devices ---- */
+ function auto(h){return h&&h.type==='interest'}
+ function news(b,a){var m=map(b);return Array.from(map(a)).filter(function(e){return !m.has(e[0])}).map(function(e){return e[1]})}
+ function last(a,real){return (Array.isArray(a)?a:[]).reduce(function(t,h){return h&&!(real&&auto(h))?Math.max(t,Number(h.at)||0):t},0)}
+ function plain(s){var o=Object.assign({},s);['amount','graphHistory','changeHistory','interestTracking'].forEach(function(k){delete o[k]});return o}
+ /* nothing but daily interest was added */
+ function onlyInterest(b,s){return eq(plain(b),plain(s))&&news(b.changeHistory,s.changeHistory).every(auto)}
+ function saving(x,y,z){
+  x=obj(x)?x:{};var A=['amount','changeHistory','graphHistory','interestTracking'],o=record(x,y,z,{amount:1,changeHistory:1,graphHistory:1,interestTracking:1}),ny=news(x.changeHistory,y.changeHistory),nz=news(x.changeHistory,z.changeHistory),
+   ry=last(ny,true),rz=last(nz,true),lead=ry!==rz?(ry>rz?y:z):last(y.changeHistory)>=last(z.changeHistory)?y:z,
+   kn=function(a){return a.map(name).sort().join('\n')};
+  function take(s){A.forEach(function(k){if(s[k]!==undefined)o[k]=s[k]});return o}
+  if(!ny.length&&!nz.length){if(eq(x.amount,y.amount))return take(z);if(eq(x.amount,z.amount))return take(y);return take(last(y.graphHistory)>=last(z.graphHistory)?y:z)}
+  if(!ny.length&&eq(x.amount,y.amount))return take(z);if(!nz.length&&eq(x.amount,z.amount))return take(y);
+  if(kn(ny)===kn(nz)||!ry&&!rz)return take(lead);
+  if(!ry||!rz){/* one side has only interest: the other side counted its own */
+   take(lead);return o}
+  /* both did something: go through it in order of time. A transfer adds or takes away; an edit sets the balance. */
+  var ev=list(x.changeHistory,y.changeHistory,z.changeHistory,function(a,b,c){return lead===y?b:c}),old=map(x.changeHistory),run=x.amount===undefined?null:Number(x.amount)||0,gh=list(x.graphHistory,y.graphHistory,z.graphHistory,function(a,b,c){return lead===y?b:c});
+  ev=ev.map(function(h){if(old.has(name(h)))return h;
+   var d=(Number(h.newAmount)||0)-(Number(h.oldAmount)||0);if(run===null)run=Number(h.oldAmount)||0;var was=run,add=auto(h)||/^transfer/.test(h.type||'');run=add?Math.max(0,was+d):Number(h.newAmount)||0;
+   var n=Object.assign({},h,{oldAmount:was,newAmount:run});
+   gh=gh.map(function(p){return p&&(auto(h)?p.dailyInterestDate===h.interestDate:p.at===h.at)?Object.assign({},p,{amount:run}):p});return n});
+  o.changeHistory=ev;o.graphHistory=gh;o.amount=run;if(lead.interestTracking)o.interestTracking=lead.interestTracking;return o}
+ var ID={savingsList:1,deletedSavings:1};
+ function join(base,mine,theirs){
+  base=obj(base)?base:{};if(eq(mine,theirs))return mine;
+  var o=record(base,mine,theirs,{savingsList:1,sync:1}),gone=function(d){var s=new Set();(d.deletedSavings||[]).forEach(function(x){if(x){s.add(String(x.id));if(x.originalId!==undefined)s.add(String(x.originalId))}});return s},gm=gone(mine),gt=gone(theirs);
+  if(mine.savingsList||theirs.savingsList){var b=map(base.savingsList),L=list(base.savingsList,mine.savingsList,theirs.savingsList,saving,onlyInterest);
+   /* deleted on one device: stays deleted, also when the other one only added interest or did not know yet */
+   var hm=map(mine.savingsList),ht=map(theirs.savingsList);o.savingsList=L.filter(function(s){var k=name(s);return !(s&&(!hm.has(k)&&gm.has(String(s.id))||!ht.has(k)&&gt.has(String(s.id))))})}
+  if(theirs.sync)o.sync=theirs.sync;
+  return o}
+ /* what both sides share; joining with it keeps everything that either side has */
+ function shared(a,b){if(eq(a,b))return a;if(Array.isArray(a)&&Array.isArray(b)){var m=map(b),o=[];map(a).forEach(function(x,k){if(m.has(k)){var s=shared(x,m.get(k));if(s!==undefined)o.push(s)}});return o}
+  if(obj(a)&&obj(b)){var r={};Object.keys(a).forEach(function(k){if(b[k]!==undefined){var s=shared(a[k],b[k]);if(s!==undefined)r[k]=s}});if(a.id!==undefined&&a.id===b.id)r.id=a.id;return r}return undefined}
+ function keep(mine,theirs){return join(shared(mine,theirs),mine,theirs)}
+ return {join:join,keep:keep,eq:eq,obj:obj,time:time}
+})();
+
 (function(){
   // Cross-device financial sync requires the SQL table and RLS policies supplied with this file.
+  // Every device joins its changes with the account copy; no device replaces what another one added.
   const URL='https://gqgwfjsoxvdqhvixpeyq.supabase.co';
   const KEY='sb_publishable_FuNJsGStp6BNdI0QCpLwWg_zQ22VmgE';
-  const STORE='savely_html_v1';
-  const SESSION_KEY='savely_auth_session_v1';
-  const OWNER_KEY='savely_local_owner_v1';
-  const nativeSetItem=Storage.prototype.setItem;
-  let syncedUserId=null, syncing=false, cloudReady=false, pushTimer=null, lastToken=null;
-  let lastLocalSnapshot='';
-  function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch(_){return null}}
+  const STORE='savely_html_v1',SESSION_KEY='savely_auth_session_v1',OWNER_KEY='savely_local_owner_v1';
+  const BASE_KEY='savely_cloud_base_v2',OLD_BASE_KEY='savely_cloud_base_v1'; // the account copy this device last had
+  const nativeSetItem=Storage.prototype.setItem,M=savelyMerge,TABLE='/rest/v1/savely_user_data';
+  const LOOK_EVERY=20000;
+  let syncedUserId=null,cloudReady=false,pushTimer=null,lastToken=null,seen=localStorage.getItem(STORE);
+  let nextTry=0,failures=0,checking=false,pushFailed=false,looked=0,noPatch=false,turn=Promise.resolve(),outside=false;
+  function parse(t){try{const v=JSON.parse(t||'null');return M.obj(v)?v:null}catch(_){return null}}
+  function getSession(){return parse(localStorage.getItem(SESSION_KEY))}
   function freshAccountData(){
     // Never seed a brand-new account with another account's browser-local financial data.
     const fresh=(typeof seed==='function')?seed():{accounts:[],goals:[],transactions:[],budgets:[],recurring:[],savingsList:[]};
@@ -14680,87 +14771,176 @@ setInterval(()=>{if(document.hidden)return;try{updateMariBankLivePanel();}catch(
     return fresh;
   }
   function showStatus(msg){try{if(typeof toast==='function')toast(msg)}catch(_){}}
-  // Remembers which cloud version this device last matched, so changes that never reached the cloud can be recognised.
-  const BASE_KEY='savely_cloud_base_v1';
-  let nextTry=0,failures=0,checking=false,pushFailed=false;
-  function mark(text){let h=5381;for(let i=0;i<text.length;i++)h=((h<<5)+h+text.charCodeAt(i))|0;return text.length+':'+h}
-  function readBase(){try{return JSON.parse(localStorage.getItem(BASE_KEY)||'null')}catch(_){return null}}
-  function setBase(uid,at,text){if(at)nativeSetItem.call(localStorage,BASE_KEY,JSON.stringify({uid,at,mark:mark(text)}));else localStorage.removeItem(BASE_KEY)}
   async function freshSession(bad){return window.savelyFreshSession?window.savelyFreshSession(bad):getSession()}
-  async function upload(uid,value,session){
-    const send=s=>request('/rest/v1/savely_user_data?on_conflict=user_id&select=updated_at',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({user_id:uid,data:value,updated_at:new Date().toISOString()})},s.access_token);
-    try{return await send(session)}catch(err){if(err.status!==401)throw err;const again=await freshSession(session.access_token);if(!again)throw err;return send(again)}
-  }
-  async function request(path, options, token){
+  async function request(path,options,token){
     const response=await fetch(URL+path,{...options,headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',...(options&&options.headers||{})}});
     const body=await response.text();
     let parsed=null;try{parsed=body?JSON.parse(body):null}catch(_){}
     if(!response.ok){const err=new Error((parsed&&(parsed.message||parsed.error||parsed.details))||('Supabase request failed ('+response.status+')'));err.status=response.status;throw err}
     return parsed;
   }
-  function localData(){try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch(_){return null}}
-  async function syncInitial(session){
-    if(syncing)return; syncing=true; cloudReady=false;
-    try{
-      const uid=session.user.id;
-      const rows=await request('/rest/v1/savely_user_data?user_id=eq.'+encodeURIComponent(uid)+'&select=user_id,data,updated_at',{method:'GET'},session.access_token);
-      const base=readBase(),localText=localStorage.getItem(STORE);
-      if(Array.isArray(rows)&&rows.length&&rows[0].data&&typeof rows[0].data==='object'&&localText&&localStorage.getItem(OWNER_KEY)===uid&&base&&base.uid===uid&&Date.parse(base.at)===Date.parse(rows[0].updated_at)&&base.mark!==mark(localText)&&localData()){
-        // The cloud has not changed since this device last matched it, but this device has: send these changes up.
-        const saved=await upload(uid,localData(),session);
-        setBase(uid,saved&&saved[0]&&saved[0].updated_at,localText);lastLocalSnapshot=localText;
-        showStatus('Savely synced with your account.');
-      }else if(Array.isArray(rows)&&rows.length&&rows[0].data&&typeof rows[0].data==='object'){
-        // Cloud copy is canonical once a record exists, so deletions remain deleted on every device.
-        data=rows[0].data;
-        if(!Array.isArray(data.savingsList))data.savingsList=[];
-        nativeSetItem.call(localStorage,STORE,JSON.stringify(data));
-        lastLocalSnapshot=JSON.stringify(data);setBase(uid,rows[0].updated_at,lastLocalSnapshot);
-        if(typeof render==='function')render();
-        showStatus('Savely synced with your account.');
-      }else{
-        const local=localData();
-        const localOwner=localStorage.getItem(OWNER_KEY);
+  async function authed(session,send){try{return await send(session.access_token)}catch(err){if(err.status!==401)throw err;const again=await freshSession(session.access_token);if(!again)throw err;return send(again.access_token)}}
+
+  /* ---- versions ---- */
+  function bare(d){if(!d||d.sync===undefined)return d;const o=Object.assign({},d);delete o.sync;return o}
+  function same(a,b){return M.eq(bare(a),bare(b))}
+  function readBase(uid){const b=parse(localStorage.getItem(BASE_KEY));return b&&b.uid===uid?b:null}
+  function setBase(uid,at,doc){try{nativeSetItem.call(localStorage,BASE_KEY,JSON.stringify({uid,at,data:doc}))}catch(_){try{nativeSetItem.call(localStorage,BASE_KEY,JSON.stringify({uid,at,data:null}))}catch(e){localStorage.removeItem(BASE_KEY)}}localStorage.removeItem(OLD_BASE_KEY)}
+  function version(d){return d&&M.obj(d.sync)&&d.sync.rev?d.sync:{rev:'',seen:[]}}
+  function stamped(doc,from){const v=version(from[0]),chain=[];from.forEach(d=>{const s=version(d);[s.rev].concat(s.seen||[]).forEach(r=>{if(r&&!chain.includes(r))chain.push(r)})});return Object.assign({},bare(doc),{sync:{rev:Date.now().toString(36)+Math.random().toString(36).slice(2,8),seen:chain.slice(0,40)}})}
+  /* Was the account copy made with what this device last had in mind? An older Savely writes without looking; then nothing may count as deleted. */
+  function follows(theirs,base){const t=version(theirs),b=version(base);return !!t.rev&&(t.rev===b.rev||!(b.seen||[]).includes(t.rev)&&(t.seen||[]).includes(b.rev))}
+
+  /* ---- this device ---- */
+  function shown(e){if(!e.getClientRects().length)return false;const c=getComputedStyle(e);return c.visibility!=='hidden'&&Number(c.opacity)>.05}
+  /* someone is typing or has a window open: what they look at must not change under their hands */
+  function busy(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|button|submit|range|file)$/.test(a.type||'')&&shown(a))return true;
+    return Array.from(document.querySelectorAll('[role="dialog"],[aria-modal="true"],.modal-backdrop')).some(e=>!e.closest('#savely-auth-gate')&&shown(e))}
+  function use(doc,always){
+    const clean=bare(doc);if(!always&&M.eq(clean,parse(localStorage.getItem(STORE))))return false;
+    data=clean;if(!Array.isArray(data.savingsList))data.savingsList=[];
+    const text=JSON.stringify(data);nativeSetItem.call(localStorage,STORE,text);seen=text;outside=false;
+    window.__savelySavingsObservedSignature=undefined;
+    if(typeof render==='function')render();
+    return true;
+  }
+
+  /* ---- the account ---- */
+  async function fetchRow(uid,session){const rows=await authed(session,t=>request(TABLE+'?user_id=eq.'+encodeURIComponent(uid)+'&select=user_id,data,updated_at',{method:'GET'},t));return Array.isArray(rows)&&rows.length&&M.obj(rows[0].data)?rows[0]:null}
+  async function fetchTime(uid,session){const rows=await authed(session,t=>request(TABLE+'?user_id=eq.'+encodeURIComponent(uid)+'&select=updated_at',{method:'GET'},t));return Array.isArray(rows)&&rows.length?rows[0].updated_at:''}
+  async function create(uid,doc,session,plain){const rows=await authed(session,t=>request(TABLE+'?on_conflict=user_id&select=updated_at',{method:'POST',headers:{Prefer:'resolution='+(plain?'merge':'ignore')+'-duplicates,return=representation'},body:JSON.stringify({user_id:uid,data:doc,updated_at:new Date().toISOString()})},t));return rows&&rows[0]?rows[0].updated_at:''}
+  /* Saves only when the account copy is still the one from `at`. Returns its new time, or '' when another device was first. */
+  async function replace(uid,doc,at,session){
+    if(!noPatch){
+      try{
+        const rows=await authed(session,t=>request(TABLE+'?user_id=eq.'+encodeURIComponent(uid)+'&updated_at=eq.'+encodeURIComponent(at)+'&select=updated_at',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data:doc,updated_at:new Date().toISOString()})},t));
+        if(rows&&rows[0])return rows[0].updated_at;
+        if(await fetchTime(uid,session)!==at)return '';
+      }catch(err){if(!err.status)await fetchTime(uid,session);else if(![400,403,404,405,406].includes(err.status))throw err} // no signal at all: stop here
+      noPatch=true;
+    }
+    if(await fetchTime(uid,session)!==at)return '';
+    return create(uid,doc,session,true);
+  }
+  /* Bring this device and the account together. False: not now, try again later. */
+  async function settle(uid,session,first){
+    for(let n=0;n<8;n++){
+      const row=await fetchRow(uid,session),text=localStorage.getItem(STORE),mine=parse(text),own=localStorage.getItem(OWNER_KEY)===uid;
+      if(!row){
         // Reuse local data only if this browser explicitly associates it with this same auth user.
         // Otherwise initialize an empty account, so a new user cannot inherit the previous user's balance.
-        const initial=(local && localOwner===uid)?local:freshAccountData();
-        data=initial;
-        nativeSetItem.call(localStorage,STORE,JSON.stringify(initial));
-        await request('/rest/v1/savely_user_data',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:uid,data:initial,updated_at:new Date().toISOString()})},session.access_token);
-        lastLocalSnapshot=JSON.stringify(initial);
-        if(typeof render==='function')render();
-        showStatus((local && localOwner===uid)?'This device’s Savely data was backed up to your account.':'New account ready. Your savings start separately from other accounts.');
+        const doc=stamped(mine&&own?mine:freshAccountData(),[null]),at=await create(uid,doc,session);
+        if(!at)continue;
+        use(doc,true);nativeSetItem.call(localStorage,OWNER_KEY,uid);setBase(uid,at,doc);
+        showStatus(mine&&own?'This device’s Savely data was backed up to your account.':'New account ready. Your savings start separately from other accounts.');
+        return true;
       }
-      nativeSetItem.call(localStorage,OWNER_KEY,uid);
-      syncedUserId=uid;lastToken=session.access_token;cloudReady=true;failures=0;nextTry=0;
-      if(localStorage.getItem(STORE)!==lastLocalSnapshot){clearTimeout(pushTimer);pushTimer=setTimeout(pushLatest,700);}
+      const theirs=row.data,base=readBase(uid);let doc;
+      if(!own||!mine)doc=theirs;
+      else if(base&&base.data)doc=follows(theirs,base.data)?M.join(bare(base.data),mine,bare(theirs)):M.keep(mine,bare(theirs));
+      else{
+        const old=parse(localStorage.getItem(OLD_BASE_KEY));
+        if(old&&old.uid===uid&&Date.parse(old.at)===Date.parse(row.updated_at))doc=mine; // only this device changed something
+        else{doc=await choose(mine,bare(theirs));const now=localStorage.getItem(STORE);if(now!==text)doc=M.join(mine,parse(now)||mine,doc)} // what was saved while the question was open stays
+      }
+      if(!first&&busy()&&!same(doc,mine))return false;
+      const changed=use(doc,first);nativeSetItem.call(localStorage,OWNER_KEY,uid);
+      if(changed&&!first)showStatus('Updated with changes from your other device.');
+      if(version(theirs).rev&&same(doc,theirs)){setBase(uid,row.updated_at,theirs);return true}
+      const next=stamped(doc,[theirs,base&&base.data]);
+      if(version(theirs).rev)setBase(uid,row.updated_at,theirs);
+      const at=await replace(uid,next,row.updated_at,session);
+      if(at){setBase(uid,at,next);return true}
+      if(!version(theirs).rev)setBase(uid,row.updated_at,stamped(theirs,[null])); // what this device has now includes that copy
+    }
+    return false;
+  }
+  /* one thing at a time */
+  function queue(job){const run=turn.then(job,job);turn=run.catch(()=>{});return run}
+  function later(ms){clearTimeout(pushTimer);pushTimer=setTimeout(pushLatest,ms)}
+  function pushLatest(){return queue(async()=>{
+    if(!cloudReady||!syncedUserId)return;
+    let session=getSession();
+    if(!session||!session.access_token||session.testingOnly||!session.user||session.user.id!==syncedUserId)return;
+    const uid=syncedUserId,text=localStorage.getItem(STORE),mine=parse(text),base=readBase(uid);
+    if(!mine||base&&base.data&&same(mine,base.data))return;
+    try{
+      session=await freshSession();if(!session||!session.user||session.user.id!==uid)return;
+      let done=false;
+      if(base&&base.data){const doc=stamped(mine,[base.data]),at=await replace(uid,doc,base.at,session);if(at){setBase(uid,at,doc);done=true}}
+      if(!done)done=await settle(uid,session,false);
+      pushFailed=false;
+      if(!done)later(3000);else if(localStorage.getItem(STORE)!==text)later(700);
+    }catch(err){console.error('Savely cloud save failed:',err);if(!pushFailed)showStatus('Changes are saved on this device. They will sync when the connection is back.');pushFailed=true;later(20000)}
+  })}
+  /* Has another device saved something? */
+  function look(){looked=Date.now();return queue(async()=>{
+    const session=getSession(),uid=syncedUserId,base=uid&&readBase(uid);
+    if(!cloudReady||!session||!session.user||session.user.id!==uid||!session.access_token)return;
+    try{if(!base||await fetchTime(uid,session)!==base.at)if(!await settle(uid,session,false))looked=Date.now()-LOOK_EVERY+4000}catch(err){/* no signal: the next look will do */}
+  })}
+  // All app writes to its main local data store trigger a debounced cloud save.
+  Storage.prototype.setItem=function(key,value){
+    if(key===STORE&&this===localStorage){
+      // Another tab of this browser saved first: join instead of writing over it.
+      const now=localStorage.getItem(STORE);
+      if(seen&&now&&now!==seen&&now!==value){const a=parse(seen),b=parse(value),c=parse(now);if(a&&b&&c){const d=M.join(a,b,c);value=JSON.stringify(d);try{data=d}catch(_){}}}
+      seen=String(value);outside=false;
+    }
+    const result=nativeSetItem.call(this,key,value);
+    if(key===STORE&&!cloudReady){const s=getSession();if(!s||s.testingOnly||!s.access_token){localStorage.removeItem(BASE_KEY);localStorage.removeItem(OLD_BASE_KEY)}}
+    if(key===STORE&&cloudReady)later(700);
+    return result;
+  };
+  function fromOtherTab(){if(!outside||busy())return;const d=parse(localStorage.getItem(STORE));outside=false;if(d&&!M.eq(d,data))use(d,true);else seen=localStorage.getItem(STORE)}
+  window.addEventListener('storage',e=>{if(e.key===STORE&&e.newValue&&e.newValue!==seen){outside=true;fromOtherTab()}});
+
+  /* ---- records that only this device still has (from before devices could join their changes) ---- */
+  function onlyHere(all,theirs){
+    const peso=v=>'₱'+(Number(v)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2}),out=[],n=(c,one,many)=>{if(c)out.push(c+' '+(c===1?one:many))};
+    const extra=k=>{const t=new Set((theirs[k]||[]).map(x=>String(x&&x.id)));return (all[k]||[]).filter(x=>x&&!t.has(String(x.id)))},diff=k=>Object.keys(all[k]||{}).filter(q=>!M.eq(all[k][q],(theirs[k]||{})[q]));
+    diff('salaryYearSettings').sort().forEach(y=>{const s=all.salaryYearSettings[y];if(s&&Number(s.monthlySalary)>0)out.push(y+' salary: '+peso(s.monthlySalary)+' a month')});
+    n(diff('salaryCutoffRecords').length,'payday record','payday records');n(diff('salaryWorkHours').length,'work hours record','work hours records');
+    extra('savingsList').forEach(s=>out.push(s.name+': '+peso(s.amount)));
+    (all.savingsList||[]).forEach(s=>{const o=(theirs.savingsList||[]).find(x=>x&&String(x.id)===String(s.id));if(o&&Math.abs(o.amount-s.amount)>=.005)out.push(s.name+': '+peso(s.amount)+', your account has '+peso(o.amount))});
+    extra('goals').forEach(g=>out.push('Savings goal: '+(g.name||'')));extra('personalEvents').forEach(g=>out.push('Event: '+(g.name||'')));
+    n(extra('debtRecords').length,'debt record','debt records');n(extra('transactions').length,'expense','expenses');n(extra('recurring').length,'recurring deposit','recurring deposits');
+    return out;
+  }
+  function choose(mine,theirs){
+    const all=M.keep(mine,theirs),list=onlyHere(all,theirs);if(!list.length)return theirs;
+    return new Promise(done=>{
+      const start=()=>{
+        const box=document.createElement('div');box.id='savelyOnlyHere';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','savelyOnlyHereTitle');
+        box.innerHTML='<div class="oh-card"><div class="oh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="12" height="9" rx="2"/><path d="M6 18h6"/><rect x="16.500" y="9" width="5" height="9.500" rx="1.500"/></svg></div><h2 id="savelyOnlyHereTitle">Records found only on this device</h2><p>Your account does not have these. Another device may have saved over them.</p><ul></ul><div class="oh-go"><button type="button" class="oh-yes">Add to my account</button><button type="button" class="oh-no">Leave them out</button></div></div>';
+        const ul=box.querySelector('ul');list.slice(0,12).forEach((t,i)=>{const li=document.createElement('li');li.textContent=t;li.style.setProperty('--i',i);ul.append(li)});if(list.length>12){const li=document.createElement('li');li.textContent='and '+(list.length-12)+' more';ul.append(li)}
+        const end=v=>{box.classList.add('out');setTimeout(()=>box.remove(),260);done(v)};
+        box.querySelector('.oh-yes').onclick=()=>end(all);
+        box.querySelector('.oh-no').onclick=()=>{try{nativeSetItem.call(localStorage,'savely_left_out_v1',JSON.stringify(mine))}catch(_){}end(theirs)};
+        document.body.append(box);box.querySelector('.oh-yes').focus({preventScroll:true});
+      };
+      if(window.savelyRibbon&&savelyRibbon.busy())savelyRibbon.onDoor(()=>setTimeout(start,700));else start();
+    });
+  }
+
+  async function begin(session){
+    cloudReady=false;
+    try{
+      await queue(async()=>{
+        const ok=await settle(session.user.id,session,true);if(!ok)throw new Error('The account is busy');
+        syncedUserId=session.user.id;lastToken=session.access_token;cloudReady=true;failures=0;nextTry=0;looked=Date.now();
+      });
+      showStatus('Savely synced with your account.');
+      const b=readBase(syncedUserId);if(!b||!b.data||!same(parse(localStorage.getItem(STORE)),b.data))later(700);
     }catch(err){
       console.error('Savely cloud sync setup failed:',err);
       if(err.status===401)freshSession(session.access_token).catch(()=>{});
       if(!failures)showStatus(err.status?'Cloud sync is not ready yet. Your records are safe on this device.':'You are offline. Changes stay on this device and sync when you are back online.');
       failures++;nextTry=Date.now()+Math.min(60000,4000*Math.pow(2,failures));
-    }finally{syncing=false;}
+    }
   }
-  async function pushLatest(){
-    if(!cloudReady||!syncedUserId)return;
-    let session=getSession();
-    if(!session||!session.access_token||session.testingOnly||!session.user||session.user.id!==syncedUserId)return;
-    const snapshot=localStorage.getItem(STORE)||'{}',uid=syncedUserId;
-    if(snapshot===lastLocalSnapshot)return;
-    try{
-      session=await freshSession();if(!session||!session.user||session.user.id!==uid)return;
-      const saved=await upload(uid,JSON.parse(snapshot),session);
-      lastLocalSnapshot=snapshot;setBase(uid,saved&&saved[0]&&saved[0].updated_at,snapshot);pushFailed=false;
-    }catch(err){console.error('Savely cloud save failed:',err);if(!pushFailed)showStatus('Changes are saved on this device. They will sync when the connection is back.');pushFailed=true;clearTimeout(pushTimer);pushTimer=setTimeout(pushLatest,20000);}
-  }
-  // All app writes to its main local data store trigger a debounced cloud save.
-  Storage.prototype.setItem=function(key,value){
-    const result=nativeSetItem.call(this,key,value);
-    if(key===STORE&&!cloudReady){const s=getSession();if(!s||s.testingOnly||!s.access_token)localStorage.removeItem(BASE_KEY);}
-    if(key===STORE&&cloudReady){clearTimeout(pushTimer);pushTimer=setTimeout(pushLatest,700);}
-    return result;
-  };
   async function checkSession(){
+    fromOtherTab();
     const session=getSession();
     if(!session||session.testingOnly||!session.access_token||!session.user||!session.user.id){
       if(syncedUserId){syncedUserId=null;cloudReady=false;lastToken=null;}
@@ -14769,18 +14949,21 @@ setInterval(()=>{if(document.hidden)return;try{updateMariBankLivePanel();}catch(
     if(session.user.id===syncedUserId&&cloudReady){
       // The sign-in was renewed: carry on with the new one, and send anything still waiting.
       if(session.access_token!==lastToken){lastToken=session.access_token;pushLatest();}
+      if(!document.hidden&&Date.now()-looked>LOOK_EVERY)look();
       return;
     }
     if(checking||Date.now()<nextTry)return;checking=true;
     try{
-      // On first sign-in, upload this device only when no cloud row exists; otherwise pull the canonical cloud copy.
-      const ready=await freshSession();if(ready&&ready.user&&ready.user.id)await syncInitial(ready);
+      const ready=await freshSession();if(ready&&ready.user&&ready.user.id)await begin(ready);
     }catch(err){
       if(!failures)showStatus('You are offline. Changes stay on this device and sync when you are back online.');
       failures++;nextTry=Date.now()+Math.min(60000,4000*Math.pow(2,failures));
     }finally{checking=false;}
   }
-  window.addEventListener('online',()=>{nextTry=0;if(cloudReady)pushLatest();else checkSession()});
+  window.addEventListener('online',()=>{nextTry=0;if(cloudReady){pushLatest();look()}else checkSession()});
+  /* coming back to Savely: look at once */
+  const back=()=>{if(!document.hidden&&cloudReady&&Date.now()-looked>1500)look()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cloudReady){clearTimeout(pushTimer);pushLatest()}}else back()});window.addEventListener('focus',back);window.addEventListener('pageshow',back);
   setInterval(checkSession,1200);
   checkSession();
 })();
@@ -21669,7 +21852,7 @@ body:not([data-savely-figures="hidden"]) #page-dashboard .savely-private-number:
   form.addEventListener('submit',calculate);
   form.addEventListener('reset',()=>setTimeout(()=>{updatePreview();['waterBreakdownBasic','waterBreakdownFcda','waterBreakdownEnvironmental','waterBreakdownSewerage','waterBreakdownMaintenance','waterBreakdownTax','waterBreakdownTotal'].forEach(id=>setMoney(id,0));$('waterEstimatedTotal').textContent='₱0.00';$('waterResultConsumption').textContent='— m³';$('waterEstimateCaption').textContent='Enter your meter readings to calculate your estimated bill.';delete $('waterEstimateResult').dataset.calculated;},0));
 })();
-</script>
+</script><script>savelyRibbon.at(0.4)</script>
 
 
 <style id="savely-salary-year-picker-dropdown-v1">
@@ -22055,7 +22238,7 @@ html body #page-salary .salary-year-picker-trigger .salary-year-picker-caret{
   const head=document.querySelector('#page-salary .salary-calendar-head');
   if(row && head && !row.contains(head)) row.appendChild(head);
 })();
-</script><script>savelyRibbon.at(0.4)</script>
+</script>
 
 
 <style id="savely-salary-countdown-vertical-center-v1">
@@ -24864,7 +25047,7 @@ html body #debtFilterDots button[aria-current="true"]{width:24px!important;backg
  /* swipe / wheel are already handled by the existing savely-swipe-and-decimals script; it calls changeDebtMonth, so the animation + dots follow */
  grid.after(box);update();
 })();
-</script>
+</script><script>savelyRibbon.at(0.46)</script>
 
 <style id="savely-doomsday-theme">
 /* Doomsday theme v4: green + black, calm background, Kirby dots on every menu click */
@@ -24946,7 +25129,7 @@ body.doomsday-theme .doom-bar{display:block}
   if(!b)return;lastBtn=b;window.savelyDoomDots(b);
  },true);
 })();
-</script><script>savelyRibbon.at(0.46)</script>
+</script>
 <script>
 (function(){
  // Savings page graph: slim bars for Day, Time and the prediction.
