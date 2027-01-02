@@ -3,6 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="savelyViewport" content="width=device-width, initial-scale=1">
+<meta name="savely-build" content="268cf2a80c">
+<script id="savely-ribbon">
+/* Savely ribbon logo in motion: the app's opening, and the way in after signing in. Movement only.
+   Everything is drawn on one canvas by a worker, so it stays smooth while the app is still loading. */
+(function(){
+ var SHAPE=['M140 400H274L336 307H190L127.200 369.400A18 18 0 0 0 140 400Z','M176 205L177 203.500H255.500L256 205L336 307L335 308.500H256.500L256 307Z','M238 112H372a18 18 0 0 1 12.700 30.700L322 205H176Z'],
+  FILL=[['#2fc491','#8cebc3',130,390,330,310],['#ffffff','#cdf5e4',180,205,330,307],['#9af0cd','#3fcb98',200,112,370,205]],
+  DARK='linear-gradient(180deg,#07402d 0%,#0a5a40 52%,#0f7a57 100%)';
+ /* ---- The drawing. It also runs inside the worker, so it uses nothing from outside itself. ---- */
+ function player(post,clock,raf,SHAPE,FILL){
+  var WORD=[["M280 12Q203 12 151 -11Q100 -34 73 -75Q46 -115 42 -168L151 -173Q159 -129 188 -103Q217 -77 280 -77Q330 -77 356 -93Q383 -109 383 -144Q383 -164 374 -177Q365 -190 339 -199Q313 -209 262 -218Q184 -233 140 -253Q97 -274 79 -305Q61 -335 61 -379Q61 -452 116 -498Q171 -544 275 -544Q348 -544 395 -520Q442 -495 466 -455Q490 -415 495 -369L386 -363Q385 -388 372 -409Q360 -430 336 -443Q312 -455 273 -455Q221 -455 196 -435Q171 -415 171 -383Q171 -359 181 -344Q191 -329 216 -319Q241 -310 283 -303Q364 -290 410 -270Q456 -249 475 -219Q493 -188 493 -145Q493 -70 435 -29Q376 12 280 12Z",537],["M224 12Q141 12 91 -26Q42 -64 42 -133Q42 -202 83 -241Q125 -279 212 -296L395 -331Q395 -393 366 -424Q337 -454 280 -454Q229 -454 200 -431Q171 -409 160 -365L51 -372Q66 -452 126 -498Q185 -544 280 -544Q388 -544 444 -487Q501 -429 501 -325V-118Q501 -99 508 -91Q514 -84 529 -84H548V0Q543 1 532 2Q521 3 509 3Q475 3 450 -8Q426 -19 414 -44Q402 -70 402 -113L413 -108Q405 -73 378 -46Q352 -19 312 -3Q271 12 224 12ZM241 -72Q289 -72 323 -90Q357 -109 376 -142Q395 -175 395 -217V-251L239 -221Q191 -212 172 -192Q152 -173 152 -143Q152 -109 175 -90Q199 -72 241 -72Z",565],["M216 0 22 -532H135L280 -108L425 -532H539L344 0Z",560],["M294 12Q216 12 160 -22Q103 -56 72 -119Q42 -182 42 -266Q42 -350 72 -412Q103 -475 159 -509Q215 -544 291 -544Q363 -544 418 -511Q473 -477 504 -414Q534 -351 534 -262V-235H152Q156 -157 194 -118Q231 -79 295 -79Q342 -79 373 -101Q404 -123 416 -160L526 -153Q505 -79 444 -33Q382 12 294 12ZM152 -315H422Q417 -386 381 -420Q346 -454 291 -454Q234 -454 198 -418Q161 -383 152 -315Z",576],["M191 0Q139 0 107 -27Q75 -54 75 -113V-710H181V-123Q181 -105 191 -96Q200 -87 218 -87H260V0Z",282],["M105 150V63H170Q197 63 210 55Q223 47 230 28L247 -16H214L22 -532H134L280 -114L419 -532H532L320 62Q304 108 272 129Q241 150 185 150Z",553]],ctx,W,H,D,U,S=null,G={},P=null,L=null,UX=.6172,UY=.7868;
+  function bez(a,b,c,d){return function(x){if(x<=0)return 0;if(x>=1)return 1;var t=x,i,e,k;for(i=0;i<8;i++){e=3*a*(1-t)*(1-t)*t+3*c*(1-t)*t*t+t*t*t-x;if(Math.abs(e)<1e-5)break;k=3*(1-t)*(1-t)*a+6*(1-t)*t*(c-a)+3*t*t*(1-c);if(Math.abs(k)<1e-6)break;t=Math.min(1,Math.max(0,t-e/k))}return 3*b*(1-t)*(1-t)*t+3*d*(1-t)*t*t+t*t*t}}
+  var OUT=bez(.16,.84,.3,1),IO=bez(.65,0,.3,1),DOOR=bez(.72,0,.18,1),EASEOUT=bez(0,0,.58,1),EASEIN=bez(.42,0,1,1),BOTH=bez(.42,0,.58,1),A1=bez(.4,0,.3,1),A2=bez(.35,0,.3,1),A3=bez(.35,0,.25,1),GL=bez(.4,0,.5,1),ST=bez(.6,0,.3,1),W1=bez(.7,0,.2,1),W2=bez(.6,0,.15,1),W3=bez(.3,0,.3,1);
+  /* value at time t of a list of [time, value, easing to the next one] */
+  function at(t,k){var i=0,a,b,p;if(t<=k[0][0])return k[0][1];while(i<k.length-1&&t>=k[i+1][0])i++;if(i===k.length-1)return k[i][1];a=k[i];b=k[i+1];p=(t-a[0])/(b[0]-a[0]);if(a[2])p=a[2](p);return a[1]+(b[1]-a[1])*p}
+  function lin(x0,y0,x1,y1,c){var g=ctx.createLinearGradient(x0,y0,x1,y1);c.forEach(function(s){g.addColorStop(s[0],s[1])});return g}
+  function setup(c,w,h,d,u){ctx=c.getContext('2d');W=w;H=h;D=d;U=u;P=SHAPE.map(function(s){return new Path2D(s)});P.all=new Path2D(SHAPE.join(''));L=WORD.map(function(g){return [new Path2D(g[0]),g[1]]});
+   G.dark=lin(0,0,0,H,[[0,'#07402d'],[.52,'#0a5a40'],[1,'#0f7a57']]);G.mint=lin(0,0,0,H,[[0,'#9af0cd'],[1,'#3fcb98']]);G.white=lin(0,0,0,H,[[0,'#ffffff'],[1,'#d8f7ea']]);
+   G.f=FILL.map(function(f){return lin(f[2],f[3],f[4],f[5],[[0,f[0]],[1,f[1]]])});
+   G.band=lin(0,0,133,0,[[0,'rgba(255,255,255,0)'],[.5,'rgba(255,255,255,.75)'],[1,'rgba(255,255,255,0)']])}
+  var Y0=[400,307,205];
+  function plane(i,sx,sy,shade,yo,turn){if(Math.abs(sy)<.002||sx<.002)return;ctx.save();yo=yo||Y0[i];ctx.translate(256,yo);ctx.scale(sx,sy);ctx.translate(-256,-yo);ctx.fillStyle=G.f[i];ctx.fill(P[i]);if(shade>.01){ctx.globalAlpha*=shade;ctx.fillStyle='#03291c';ctx.fill(P[i])}ctx.restore()}
+  function glint(x){if(x==null)return;ctx.save();ctx.clip(P.all);ctx.transform(1,0,-.6745,1,172.700,0);ctx.translate(x,0);ctx.fillStyle=G.band;ctx.fillRect(0,-110,133,732);ctx.restore()}
+  function sweep(t,d){return t<d||t>d+620?null:133*(-1.6+6.8*GL((t-d)/620))}
+  function box(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s*280*U/512,s*280*U/512);ctx.translate(-256,-256)}
+  /* the word savely, letter by letter */
+  function word(t,d,dx,dy){var f=31*U,ls=-.7*U,w=0,x,y=H*.44+135*U;L.forEach(function(g){w+=g[1]/1000*f+ls});x=W/2-w/2;ctx.fillStyle='#fff';
+   L.forEach(function(g,i){var p=OUT((t-d-i*30)/420);if(p>0){ctx.save();ctx.globalAlpha=p;ctx.translate(x+dx,y+dy+18*U*(1-p));ctx.scale(f/1000,f/1000);ctx.fill(g[0]);ctx.restore()}x+=g[1]/1000*f+ls})}
+  /* text made on the page: [picture, x from the middle, y from the top of the text, width, height, line] */
+  function text(t,d,dx,dy){var n=0;(S.text||[]).forEach(function(b){var p=OUT((t-(b[5]?d+30*n++:d-60))/(b[5]?420:380));if(p<=0)return;ctx.globalAlpha=p;ctx.drawImage(b[0],W/2+b[1]*U+dx,H*.44+104*U+b[2]*U+dy+(b[5]?18:12)*U*(1-p),b[3]*U,b[4]*U)});ctx.globalAlpha=1}
+  function words(t,dx,dy){if(S.kind==='open')word(t,1090,dx,dy);else text(t,800,dx,dy)}
+  /* The screen parts along the slant of the ribbon and shows its colours on the way to the app. */
+  function door(t,d){
+   var cx=W/2,cy=H*.44,R=W+H,far=Math.max((W-cx)*UY+cy*UX,cx*UY+(H-cy)*UX)+24;
+   function half(fill,delay,lap){var s=far*DOOR((d-delay)/720);if(s>=far)return;ctx.fillStyle=fill;[1,-1].forEach(function(side){ctx.beginPath();ctx.save();ctx.translate(cx,cy);ctx.transform(UX,UY,-UY,UX,0,0);if(side>0)ctx.rect(-R,-R,2*R,R-s+lap);else ctx.rect(-R,s-lap,2*R,R);ctx.restore();ctx.fill()})}
+   half(G.white,300,0);half(G.mint,225,0);half(G.dark,150,1);
+   var m=far*DOOR((d-150)/720),p=ST(d/430),a,b;
+   if(p<1){a=p<.62?1+12*p/.62:13;b=p<.62?1:1-(p-.62)/.38;box(cx,cy,1);ctx.translate(256,256);ctx.rotate(.90583);ctx.scale(a,Math.max(b,.0001));ctx.rotate(-.90583);ctx.translate(-256,-256);ctx.fillStyle=G.f[1];ctx.fill(P[1]);ctx.restore()}
+   if(m<far){[[0,-1],[2,1]].forEach(function(x){box(cx+UY*m*x[1],cy-UX*m*x[1],1);plane(x[0],1,1,0);ctx.restore()});words(99999,-UY*m,UX*m)}
+  }
+  /* Opening: the logo is there at once, folds into a line, and unfolds again one fold after another. */
+  function open(t){
+   var k=at(t,[[0,1],[200,1,IO],[640,0]]),x=W/2,y=H*(.44+.06*k),g=-47.6*U*at(t,[[200,0],[200,0,IO],[520,1],[540,1,IO],[1360,0]]);
+   ctx.fillStyle=G.dark;ctx.fillRect(0,0,W,H);
+   box(x,y+g,1+.157*k);
+   plane(1,1,at(t,[[300,1,EASEIN],[460,0],[780,0,A2],[1068,1.08,BOTH],[1180,1]]),t<780?at(t,[[300,0],[460,.6]]):.6*(1-EASEOUT((t-780)/400)));
+   plane(0,1,at(t,[[360,1,EASEIN],[520,.035],[540,.035,A1],[801,1.07,BOTH],[900,1]]),t<540?at(t,[[360,0],[520,.6]]):.6*(1-EASEOUT((t-540)/360)));
+   plane(2,1,at(t,[[200,1,EASEIN],[400,0],[1040,0,A3],[1398,1.13,BOTH],[1516,.97,BOTH],[1600,1]]),t<1040?at(t,[[200,0],[400,.6]]):.6*(1-EASEOUT((t-1040)/460)));
+   if(t>=1600)glint(t<2600?sweep(t,1520+80):sweep((t-2600)%1700,200));
+   ctx.restore();word(t,1090,0,0)}
+  /* Signed in: the logo leaves the login page, fills the screen, folds once and greets. */
+  function welcome(t){
+   var f=S.from,p=W1((t-120)/560),q=W2((t-120)/640),l=f[0]*(1-p),o=f[1]*(1-p),w=f[2]+(W-f[2])*p,h=f[3]+(H-f[3])*p,r=16*U*(1-p),x=f[0]+f[2]/2,y=f[1]+f[3]/2;
+   ctx.save();ctx.beginPath();if(r>.1&&ctx.roundRect)ctx.roundRect(l,o,w,h,r);else ctx.rect(l,o,w,h);ctx.fillStyle=G.dark;ctx.fill();ctx.clip();
+   function flap(d){return at(t,[[d,1,EASEIN],[d+223,-.16,W3],[d+471,1.12,BOTH],[d+620,1]])}
+   box(x+(W/2-x)*q,y+(H*.44-y)*q,f[2]/(280*U)+(1-f[2]/(280*U))*q);plane(1,1,1,0);plane(0,1,flap(700),0,307);plane(2,1,flap(640),0);if(t>1260)glint(t<2300?sweep(t,1260):sweep((t-2300)%1700,200));ctx.restore();ctx.restore();
+   text(t,800,0,0);if(t>=700&&!S.covered){S.covered=true;post('covered')}}
+  function draw(){
+   if(!S)return false;var n=clock(),t;
+   /* After a busy moment the movement goes on from where it was; it never jumps ahead. */
+   S.t=S.n?S.t+Math.min(n-S.last,S.n<3?17:50):0;S.last=n;S.n++;t=S.t;
+   if(S.clear==null&&S.go&&t>=S.min){S.clear=t;post('clear')}
+   if(S.door==null&&S.clear!=null&&t>=S.clear+50){S.door=t;post('door')}
+   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,W*D+2,H*D+2);ctx.setTransform(D,0,0,D,0,0);
+   if(S.door!=null){var d=t-S.door;if(d>=1030){S=null;post('done');return false}door(t,d)}
+   else if(S.kind==='open')open(t);else welcome(t);
+   return true}
+  function loop(){if(draw())raf(loop)}
+  return function(m){if(m.canvas){setup(m.canvas,m.w,m.h,m.d,m.u);S={kind:m.kind,min:m.min,from:m.from,text:m.text,go:false,t:0,n:0};raf(loop)}else if(m.go&&S){S.go=true;if(m.now)S.min=0}}
+ }
+ /* ---- The page side ---- */
+ var root=document.documentElement,live=null,doorCalls=[],above=null;
+ function calm(){return matchMedia('(prefers-reduced-motion:reduce)').matches}
+ /* The phone's status bar matches the screen while it plays. */
+ function bar(c){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;if(!m.dataset.was)m.dataset.was=m.content;m.content=c||m.dataset.was}
+ function green(on){root.classList.toggle('savely-green',on)}
+ function will(){var played=false;try{played=sessionStorage.getItem('savelyOpened')==='1'}catch(e){}return SAVELY_APP&&!played&&!calm()}
+ function unit(){var f=document.getElementById('savelyPhoneFrame');return f&&f.offsetWidth?f.getBoundingClientRect().width/f.offsetWidth:1}
+ /* The same logo as the first drawn frame, so it is on screen from the very first paint. */
+ function still(u){return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>'+FILL.map(function(f,i){return '<linearGradient id="g'+i+'" gradientUnits="userSpaceOnUse" x1="'+f[2]+'" y1="'+f[3]+'" x2="'+f[4]+'" y2="'+f[5]+'"><stop stop-color="'+f[0]+'"/><stop offset="1" stop-color="'+f[1]+'"/></linearGradient>'}).join('')+'</defs>'+[1,0,2].map(function(i){return '<path fill="url(#g'+i+')" d="'+SHAPE[i]+'"/>'}).join('')+'</svg>')+'") 50% 50%/'+(324*u)+'px no-repeat,'+DARK}
+ function begin(m,base){
+  m.w=window.innerWidth;m.h=window.innerHeight;m.u=unit();
+  var W=m.w,H=m.h,s=window.screen||{},small=Math.min(s.width||9999,s.height||9999)<600&&navigator.maxTouchPoints>0,d=window.devicePixelRatio||1,D=small?Math.min(2,Math.min(s.width,s.height)*d/Math.min(W,H)):Math.min(2,d),
+   made=function(){var c=document.createElement('canvas');c.id='sp';c.setAttribute('aria-hidden','true');c.width=Math.round(W*D);c.height=Math.round(H*D);c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:block;touch-action:none;'+(base?'background:'+still(m.u):'');document.body.appendChild(c);return c},
+   me=live={c:null,w:null,send:null,end:null};m.d=D;
+  function heard(x){if(live!==me)return;
+   if(x==='clear'){me.c.style.background='none';green(false)}
+   else if(x==='covered'){if(me.covered)me.covered()}
+   else if(x==='door'){try{sessionStorage.setItem('savelyOpened','1')}catch(e){}setTimeout(function(){bar('')},420);var l=doorCalls;doorCalls=[];if(me.door)l.push(me.door);l.forEach(function(f){try{f()}catch(e){}})}
+   else if(x==='done')finish()}
+  function finish(){if(live!==me)return;live=null;green(false);clearTimeout(me.end);if(me.c)me.c.remove();if(me.w)me.w.terminate();bar('')}
+  function here(){if(live!==me)return;if(me.c)me.c.remove();me.w=null;me.c=made();var run=player(heard,function(){return performance.now()},function(f){requestAnimationFrame(f)},SHAPE,FILL);me.send=run;run(Object.assign({canvas:me.c},m));if(me.went)run(me.went)}
+  me.end=setTimeout(function(){if(live!==me)return;if(me.covered)me.covered();heard('door');finish()},20000);
+  bar('#07402d');
+  if(API.film||!window.Worker||!window.OffscreenCanvas||!HTMLCanvasElement.prototype.transferControlToOffscreen){here();return me}
+  try{
+   var w=new Worker(URL.createObjectURL(new Blob(['var run=('+player+')(function(x){postMessage(x)},function(){return performance.now()},self.requestAnimationFrame?function(f){requestAnimationFrame(f)}:function(f){setTimeout(f,16)},'+JSON.stringify(SHAPE)+','+JSON.stringify(FILL)+');onmessage=function(e){run(e.data)}'],{type:'text/javascript'})));
+   me.w=w;me.c=made();w.onmessage=function(e){heard(e.data)};w.onerror=function(){if(live===me&&me.c&&!me.gone){me.gone=true;try{w.terminate()}catch(e){}here()}};
+   var off=me.c.transferControlToOffscreen();w.postMessage(Object.assign({canvas:off},m),[off].concat((m.text||[]).map(function(b){return b[0]})));me.send=function(x){if(me.w)w.postMessage(x);else me.went=x};
+  }catch(e){here()}
+  return me}
+ function go(now){if(!live)return;live.went={go:true,now:!!now};live.send(live.went)}
+ /* Let the page finish painting before it is shown. */
+ function settled(f){setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){(window.requestIdleCallback||function(g){setTimeout(g,60)})(f,{timeout:600})})})},320)}
+ /* While the opening plays the app loads unpainted, which makes loading much faster. It is drawn once, just before it is shown. */
+ function reveal(){green(false);if(!root.classList.contains('savely-opening'))return false;root.classList.remove('savely-opening');try{if(typeof render==='function')render()}catch(e){console.warn('Savely redraw after opening:',e)}window.dispatchEvent(new Event('resize'));return true}
+ function pictures(small,big){
+  var d=2,list=[],C=function(w,h){return window.OffscreenCanvas&&!API.film?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h})},m=C(4,4).getContext('2d'),F='"Savely Geist",system-ui,sans-serif';
+  function one(s,font,px,color,x,y,line,ls){m.font=font;var w=Math.ceil(m.measureText(s).width)+8,h=Math.ceil(px*1.5),c=C(w*d,h*d),q=c.getContext('2d');q.scale(d,d);q.font=font;q.fillStyle=color;q.textBaseline='alphabetic';q.fillText(s,4,px*1.1);list.push([c.transferToImageBitmap?c.transferToImageBitmap():c,x-4,y-px*1.1,w,h,line])}
+  if(small){m.font='400 15px '+F;one(small,'400 15px '+F,15,'#bfeeda',-m.measureText(small).width/2,16,0)}
+  var f='500 31px '+F,w=0,a=Array.from(big).map(function(c){m.font=f;var v=m.measureText(c).width-.7;w+=v;return [c,v]}),x=-w/2;a.forEach(function(c){one(c[0],f,31,'#fff',x,(small?22:0)+31,1);x+=c[1]});return list}
+ var API=window.savelyRibbon={
+  busy:function(){return !!live||!!(above&&above.busy())},
+  onDoor:function(f){if(live)doorCalls.push(f);else f()},
+  ready:function(){if(live){live.ready=true;go(live.hurry)}},
+  /* the opening itself; play again with savelyRibbon.open() */
+  open:function(){if(live||calm())return null;if(API.film!==true)green(true);begin({kind:'open',min:2010},true);(function(me){document.addEventListener('pointerdown',function tap(e){if(live!==me)return document.removeEventListener('pointerdown',tap,true);if(e.target.id!=='sp')return;me.hurry=true;if(me.ready)go(true)},true)})(live);return live},
+  welcome:function(r,user,covered,done){
+   if(above){var f=window.frameElement,b=f.getBoundingClientRect(),k=b.width/f.offsetWidth;return above.welcome({left:b.left+r.left*k,top:b.top+r.top*k,width:r.width*k,height:r.height*k},user,covered,done)}
+   if(live){covered();done();return}
+   var n=String(user||'').trim().split(/\s+/)[0].slice(0,18);
+   begin({kind:'welcome',min:2050,from:[r.left,r.top,r.width,r.height],text:pictures(n?'Welcome back':'',n||'Welcome back')},false);live.door=done;live.covered=function(){covered();settled(function(){go()})}},
+  /* Called in the page's head: the first paint is already green. */
+  early:function(){if(will())green(true)},
+  /* Called at the top of the page, before the app's own code. */
+  start:function(){
+   var framed=SAVELY_FRAMED;if(framed){try{above=window.parent.savelyRibbon||null}catch(e){}}
+   if(window.SAVELY_FRAME||!will()||(framed?!(above&&above.busy()):!API.open())){green(false);return}
+   root.classList.add('savely-opening');
+   var host=above||API,shown=false;
+   function show(){if(shown)return;shown=true;reveal();settled(function(){host.ready()})}
+   host.onDoor(function(){var g=document.getElementById('savely-auth-gate');setTimeout(function(){if(window.savelyLoginEnter&&g&&getComputedStyle(g).display!=='none')window.savelyLoginEnter()},260)});
+   document.addEventListener('DOMContentLoaded',show);setTimeout(show,9000)}
+ };
+})();
+</script>
+<style>@layer savely-first{html.savely-green,html.savely-green body{background:#0a5a40!important}html.savely-green body::before,html.savely-green body::after{display:none!important}}html.savely-opening body>*:not(#sp){display:none!important}</style>
 <script id="savely-phone-size">
 /* Installed app only. The website is left as it is. */
 var SAVELY_APP=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
@@ -26,15 +163,16 @@ if(SAVELY_APP)document.documentElement.classList.add('savely-app');
  try{force=sessionStorage.getItem('savelyPhoneFrame')==='1'}catch(e){}
  if(!force&&(phoneUA||!small)){
   window.addEventListener('load',function(){var w=window.innerWidth,h=window.innerHeight;if(w<760||h/w<1.7)return;try{sessionStorage.setItem('savelyPhoneFrame','1');if(sessionStorage.getItem('savelyPhoneFrame')==='1')location.reload()}catch(e){}});return}
- window.SAVELY_FRAME=true;
- var url=location.pathname+location.search+location.hash;if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ window.SAVELY_FRAME=true;try{savelyRibbon.early()}catch(e){}
+ var url=location.pathname+location.search+location.hash;if(location.hash||/[?&]go=/.test(location.search))try{history.replaceState(null,'',location.pathname+(/[?&]go=/.test(location.search)?'':location.search))}catch(e){}
  window.savelyFrameFit=function(first){var f=document.getElementById('savelyPhoneFrame');if(!f)return;
   var W=document.documentElement.clientWidth||window.innerWidth,H=window.innerHeight,a=Math.min(s.width,s.height),b=Math.max(s.width,s.height),w=W>H?Math.min(W,b):Math.max(424,Math.min(a,600)),k=W/w;
   f.style.width=w+'px';f.style.height=Math.ceil(H/k)+'px';f.style.transform='scale('+k+')';if(first)f.src=url};
  window.addEventListener('resize',function(){window.savelyFrameFit()});
- document.write('<title>Savely</title><meta name="theme-color" content="#0a6e45"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><style>html,body{margin:0;height:100%;overflow:hidden;background:#f3f5f1;touch-action:pan-x pan-y}#savelyPhoneFrame{position:fixed;left:0;top:0;border:0;transform-origin:0 0}</style></head><body><iframe id="savelyPhoneFrame" title="Savely" allow="geolocation;clipboard-write;clipboard-read;fullscreen;autoplay"></iframe><script>savelyFrameFit(true)<\/script><plaintext hidden>');
+ document.write('<title>Savely</title><meta name="theme-color" content="#0a6e45"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><style>html,body{margin:0;height:100%;overflow:hidden;background:#f3f5f1;touch-action:pan-x pan-y}#savelyPhoneFrame{position:fixed;left:0;top:0;border:0;transform-origin:0 0}</style></head><body><iframe id="savelyPhoneFrame" title="Savely" allow="geolocation;clipboard-write;clipboard-read;fullscreen;autoplay"></iframe><script>savelyFrameFit(true);try{sessionStorage.getItem("savelyOpened")==="1"||savelyRibbon.open()}catch(e){}<\/script><plaintext hidden>');
 })();
 </script>
+<script>savelyRibbon.early()</script>
 <style>html.savely-app{touch-action:manipulation}html.savely-framed{touch-action:pan-x pan-y}</style>
 <script>try{var s=JSON.parse(localStorage.getItem('savely_auth_session_v1')||'null');if(s&&(s.access_token||s.testingOnly))document.documentElement.classList.add('savely-has-session')}catch(e){}</script><style>html.savely-has-session #savely-auth-gate{display:none!important}</style>
 <title>Savely — Savings Manager | v2.9.2</title>
@@ -5830,8 +5968,8 @@ body.dark-theme,body.doomsday-theme{--bar-debt:linear-gradient(#ee6a6a,#c93c3c)!
   .app:not(.sidebar-collapsed) > aside.sidebar #nav button{height:39px!important; min-height:39px!important}
   body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button:not(.active){color:#e4f3ec!important}
   body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button.active,body:not(.christmas-theme):not(.doomsday-theme) .app > aside.sidebar #nav button.active:hover{background:rgba(255,255,255,.17)!important; color:#fff!important; box-shadow:none!important}
-  .app > aside.sidebar #nav button:is([data-page="financial-list"],[data-page="holidays"],[data-page="cards"],[data-page="settings"]){margin-top:9px!important}
-  .app > aside.sidebar #nav button:is([data-page="financial-list"],[data-page="holidays"],[data-page="cards"],[data-page="settings"])::before{content:""!important; display:block!important; position:absolute!important; left:12px!important; right:12px!important; top:-5px!important; bottom:auto!important; width:auto!important; height:1px!important; border-radius:0!important; background:rgba(255,255,255,.17)!important; opacity:1!important; transform:none!important; box-shadow:none!important}
+  .app > aside.sidebar #nav button:is([data-page="financial-list"],[data-page="holidays"],[data-page="live-location"],[data-page="settings"]){margin-top:9px!important}
+  .app > aside.sidebar #nav button:is([data-page="financial-list"],[data-page="holidays"],[data-page="live-location"],[data-page="settings"])::before{content:""!important; display:block!important; position:absolute!important; left:12px!important; right:12px!important; top:-5px!important; bottom:auto!important; width:auto!important; height:1px!important; border-radius:0!important; background:rgba(255,255,255,.17)!important; opacity:1!important; transform:none!important; box-shadow:none!important}
   .app:not(.sidebar-collapsed) > aside.sidebar #nav button.active::after{content:""!important; display:block!important; position:absolute!important; right:12px!important; left:auto!important; top:50%!important; bottom:auto!important; width:7px!important; height:7px!important; margin-top:-3.5px!important; border-radius:50%!important; background:#7df0bd!important; opacity:1!important; transform:none!important; box-shadow:none!important}
   body.christmas-theme .app > aside.sidebar #nav button.active::after{background:#8f1d26!important}
 }
@@ -6698,6 +6836,10 @@ html.savely-app body[data-ph][data-ph][data-ph]  #nav#nav#nav#nav#nav#nav button
 html.savely-app body[data-ph][data-ph][data-ph]  #nav#nav#nav#nav#nav#nav button[data-page][data-page]:nth-of-type(4n+1){scroll-snap-align:start!important; scroll-snap-stop:always!important}
 html.savely-app body[data-ph][data-ph][data-ph]  #nav#nav#nav#nav#nav#nav button[data-page][data-page]:nth-of-type(4n+3){margin-left:20%!important}
 html.savely-app body[data-ph][data-ph][data-ph]  #nav#nav#nav#nav#nav#nav button[data-page][data-page]:last-of-type{margin-right:20%!important}
+html.savely-app body[data-ph][data-ph][data-ph]  #nav#nav#nav#nav#nav#nav button[data-page][data-page]:last-of-type:nth-of-type(4n+1){margin-right:80%!important}
+html.savely-app body[data-ph][data-ph][data-ph]  #nav#nav#nav#nav#nav#nav button[data-page][data-page]:last-of-type:nth-of-type(4n+2){margin-left:20%!important; margin-right:20%!important}
+html.savely-app body[data-ph][data-ph][data-ph]  #nav#nav#nav#nav#nav#nav button[data-page][data-page]:nth-of-type(4n+1):nth-last-of-type(2){margin-left:20%!important; scroll-margin-left:calc((100vw - 24px)*.2)!important}
+html.savely-app body[data-ph][data-ph][data-ph]  #nav#nav#nav#nav#nav#nav button[data-page][data-page]:last-of-type:nth-of-type(4n){margin-right:0!important}
 html.savely-app body[data-ph][data-ph][data-ph]  #savelyMobileFabRoot#savelyMobileFabRoot#savelyMobileFabRoot#savelyMobileFabRoot{left:50%!important; right:auto!important; margin:0 0 0 -23px!important; transform:none!important; width:46px!important; height:46px!important; bottom:calc(30px + env(safe-area-inset-bottom))!important}
 html.savely-app body[data-ph][data-ph][data-ph]  #savelyMobileFabRoot#savelyMobileFabRoot#savelyMobileFabRoot #savelyMobileFabToggle{width:46px!important; height:46px!important; min-width:46px!important; min-height:46px!important; border-radius:16px!important; box-shadow:0 0 0 4px var(--phbg,#f3f5f1),0 14px 22px -8px rgba(8,80,58,.55)!important}
 html.savely-app body[data-ph][data-ph][data-ph]  #savelyMobileFabRoot#savelyMobileFabRoot#savelyMobileFabRoot #savelyMobileFabMenu#savelyMobileFabMenu{left:50%!important; right:auto!important; bottom:66px!important; width:220px!important; max-width:none!important; margin:0!important; padding:7px!important; gap:2px!important; display:flex!important; flex-direction:column!important; align-items:stretch!important; background:var(--panel)!important; border-radius:20px!important; box-shadow:0 18px 44px -12px rgba(8,45,32,.35),0 0 0 1px var(--line)!important; transform:translate(-50%,10px)!important; transform-origin:50% 100%!important}
@@ -6725,80 +6867,7 @@ html.savely-app body[data-ph][data-ph][data-ph]:not(:has(#page-expense-editor.ac
 </style>
 </head>
 <body data-ov="p" data-sv="b" data-cd="g5" data-ph="1" data-exp="c" data-ic="2">
-<script id="savely-ribbon">
-/* Savely ribbon logo in motion: the app's opening, and the way in after signing in. Movement only. */
-(function(){
- var SHAPE=['M140 400H274L336 307H190L127.200 369.400A18 18 0 0 0 140 400Z','M176 205L177 203.500H255.500L256 205L336 307L335 308.500H256.500L256 307Z','M238 112H372a18 18 0 0 1 12.700 30.700L322 205H176Z'],
-  FILL=[['#2fc491','#8cebc3',130,390,330,310],['#ffffff','#cdf5e4',180,205,330,307],['#9af0cd','#3fcb98',200,112,370,205]],ORIGIN=[78.125,59.96,40.04],
-  OUT='cubic-bezier(.16,.84,.3,1)',IO='cubic-bezier(.65,0,.3,1)',DOOR='cubic-bezier(.72,0,.18,1)',seq=0,live=null;
- function planes(){return SHAPE.map(function(d,i){var g=FILL[i],id='rb'+(++seq);return '<div class="w w'+i+'"><div class="p p'+i+'" style="transform-origin:50% '+ORIGIN[i]+'%"><svg viewBox="0 0 512 512"><defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+g[2]+'" y1="'+g[3]+'" x2="'+g[4]+'" y2="'+g[5]+'"><stop stop-color="'+g[0]+'"/><stop offset="1" stop-color="'+g[1]+'"/></linearGradient></defs><path d="'+d+'" fill="url(#'+id+')"/></svg><svg class="d" viewBox="0 0 512 512"><path d="'+d+'" fill="#03291c"/></svg></div></div>'}).join('')}
- var mask='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'+SHAPE.map(function(d){return '<path d="'+d+'"/>'}).join('')+'</svg>')+'")',
-  DARK='linear-gradient(180deg,#07402d 0%,#0a5a40 52%,#0f7a57 100%)',
-  CSS='#sp{position:fixed;inset:0;z-index:2147483000;overflow:hidden;font-family:"Savely Geist",system-ui,sans-serif;contain:strict;touch-action:none}#sp>*{position:absolute;inset:0}#sp .half{will-change:transform}#sp .rb{left:50%;top:44%;right:auto;bottom:auto;width:280px;height:280px;margin:-140px 0 0 -140px}#sp .rb div{position:absolute;inset:0}#sp :is(.w,.p){will-change:transform}#sp .p svg{position:absolute;inset:0;width:100%;height:100%;display:block}#sp .w1{z-index:-1}#sp .d{opacity:0}#sp .gl{overflow:hidden;-webkit-mask:'+mask+' 0 0/100% 100%;mask:'+mask+' 0 0/100% 100%}#sp .gl i{position:absolute;top:-20%;bottom:-20%;left:0;width:26%;transform:translateX(-160%) skewX(-34deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0))}#sp .n{top:calc(44% + 104px);bottom:auto;height:76px;text-align:center;color:#fff;font-size:31px;line-height:40px;font-weight:500;letter-spacing:-.7px}#sp .n span{display:inline-block;white-space:pre}#sp .n small{display:block;font-size:15px;line-height:22px;font-weight:400;letter-spacing:0;color:#bfeeda}';
- function a(el,k,d,t,e,f){return el.animate(k,{delay:d,duration:t,easing:e||OUT,fill:f||'both'})}
- function calm(){return matchMedia('(prefers-reduced-motion:reduce)').matches}
- function stage(small,big){
-  var st=document.createElement('style');st.textContent=CSS;var h=document.createElement('div');h.id='sp';h.setAttribute('aria-hidden','true');
-  h.innerHTML='<div class="bg" style="background:'+DARK+'"></div><div class="rb">'+planes()+'<div class="gl"><i></i></div></div><div class="n">'+(small?'<small>'+small+'</small>':'')+big.split('').map(function(c){return '<span>'+(c==='<'?'&lt;':c==='&'?'&amp;':c)+'</span>'}).join('')+'</div>';
-  document.body.append(st,h);bar('#07402d');return {h:h,st:st,q:function(s){return h.querySelector(s)}}}
- /* The phone's status bar matches the screen while it plays. */
- function bar(c){try{[document].concat(window.SAVELY_FRAMED?[window.parent.document]:[]).forEach(function(d){var m=d.querySelector('meta[name="theme-color"]');if(!m)return;if(!m.dataset.was)m.dataset.was=m.content;m.content=c||m.dataset.was})}catch(e){}}
- /* The strip unfolds upward, one fold after another. */
- function unfold(s,d){
-  var P=[0,1,2].map(function(i){return s.q('.p'+i)}),D=P.map(function(p){return p.querySelector('.d')});
-  a(s.q('.rb'),[{transform:'translateY(-17%)'},{transform:'none'}],d+260,820,IO);
-  a(P[0],[{transform:'scale(0,.035)',easing:'cubic-bezier(.3,.7,.3,1)'},{transform:'scale(1,.035)',offset:.42,easing:'cubic-bezier(.4,0,.3,1)'},{transform:'scale(1,1.07)',offset:.84,easing:'ease-in-out'},{transform:'none'}],d,620,'linear');
-  a(P[1],[{transform:'scaleY(0)',easing:'cubic-bezier(.35,0,.3,1)'},{transform:'scaleY(1.08)',offset:.72,easing:'ease-in-out'},{transform:'none'}],d+500,400,'linear');
-  a(P[2],[{transform:'scaleY(0)',easing:'cubic-bezier(.35,0,.25,1)'},{transform:'scaleY(1.13)',offset:.64,easing:'ease-in-out'},{transform:'scaleY(.97)',offset:.85,easing:'ease-in-out'},{transform:'none'}],d+760,560,'linear');
-  [[0,d+220,380],[1,d+500,400],[2,d+760,460]].forEach(function(x){a(D[x[0]],[{opacity:.6},{opacity:0}],x[1],x[2],'ease-out')});
- }
- function glint(s,d){a(s.q('.gl i'),[{transform:'translateX(-160%) skewX(-34deg)'},{transform:'translateX(520%) skewX(-34deg)'}],d,620,'cubic-bezier(.4,0,.5,1)','forwards')}
- function letters(s,d){s.h.querySelectorAll('.n small').forEach(function(e){a(e,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],d-60,380)});s.h.querySelectorAll('.n span').forEach(function(e,i){a(e,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],d+i*30,420)})}
- /* The screen parts along the slant of the ribbon, showing its colours on the way to the app. Returns how long it takes. */
- function door(s){
-  var h=s.h,w=h.clientWidth,H=h.clientHeight,cx=w/2,cy=H*.44,ux=.6172,uy=.7868,R=w+H,
-   e1=[cx-ux*R,cy-uy*R],e2=[cx+ux*R,cy+uy*R],far=Math.max((w-cx)*uy+cy*ux,cx*uy+(H-cy)*ux)+24,rb=s.q('.rb'),bg=s.q('.bg');
-  function poly(side,lap){var x=uy*R*side,y=-ux*R*side,lx=-uy*side*lap+R,ly=ux*side*lap+R;return 'polygon('+[[e1[0]+lx,e1[1]+ly],[e2[0]+lx,e2[1]+ly],[e2[0]+x+R,e2[1]+y+R],[e1[0]+x+R,e1[1]+y+R]].map(function(p){return p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px'}).join(',')+')'}
-  function go(el,side,d){a(el,[{transform:'none'},{transform:'translate('+(uy*far*side)+'px,'+(-ux*far*side)+'px)'}],d,720,DOOR)}
-  /* each half reaches past the screen so its edge stays one clean slant while it moves; the dark halves overlap a hair so no seam shows */
-  [['linear-gradient(180deg,#ffffff,#d8f7ea)',300,0],['linear-gradient(180deg,#9af0cd,#3fcb98)',225,0],['linear-gradient(180deg,#07402d '+R+'px,#0a5a40 '+(R+H*.52)+'px,#0f7a57 '+(R+H)+'px)',150,1]].forEach(function(L){[1,-1].forEach(function(side){var e=document.createElement('div');e.className='half';e.style.inset=-R+'px';e.style.background=L[0];e.style.clipPath=poly(side,L[2]);h.insertBefore(e,rb);go(e,side,L[1])})});
-  a(bg,[{opacity:1},{opacity:0}],149,1,'linear');
-  /* the middle fold stretches into the line where the screen parts */
-  var A='rotate(51.9deg)',B='rotate(-51.900deg)',m=s.q('.p1');m.style.transformOrigin='50% 50%';
-  a(m,[{transform:A+' scale(1,1) '+B},{transform:A+' scale(13,1) '+B,offset:.62},{transform:A+' scale(13,0) '+B}],0,430,'cubic-bezier(.6,0,.3,1)','forwards');
-  [['.w2',1],['.w0',-1],['.n',-1]].forEach(function(x){go(s.q(x[0]),x[1],150)});
-  s.q('.gl').style.display='none';setTimeout(function(){bar('')},420);return 1040;
- }
- function finish(s){s.h.remove();s.st.remove();if(live===s)live=null}
- /* Opening. Waits for the app to be ready, then parts. */
- function open(wait){
-  if(live||calm())return;var s=live=stage('','savely'),t0=performance.now(),gone=false;unfold(s,90);letters(s,900);glint(s,1330);
-  function part(){if(gone)return;gone=true;try{sessionStorage.setItem('savelyOpened','1')}catch(e){}
-   setTimeout(function(){var g=document.getElementById('savely-auth-gate');if(window.savelyLoginEnter&&g&&getComputedStyle(g).display!=='none')window.savelyLoginEnter()},260);
-   setTimeout(function(){finish(s)},door(s))}
-  function ready(){setTimeout(part,Math.max(0,1820-(performance.now()-t0)))}
-  if(wait&&document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){requestAnimationFrame(ready)})});else ready();
-  setTimeout(part,8000);
-  /* a tap skips it */
-  s.h.addEventListener('pointerdown',function(){if(document.readyState!=='loading')part()});
- }
- /* Signed in: the logo leaves the login page, fills the screen, greets, then parts. */
- function welcome(from,user,covered,done){
-  var n=String(user||'').trim().split(/\s+/)[0].slice(0,18),s=live=stage(n?'Welcome back':'',n||'Welcome back'),h=s.h,w=h.clientWidth,H=h.clientHeight,rb=s.q('.rb'),bg=s.q('.bg'),k=from.width/280*1,dx=from.left+from.width/2-w/2,dy=from.top+from.height/2-H*.44;
-  a(bg,[{clipPath:'inset('+from.top+'px '+(w-from.right)+'px '+(H-from.bottom)+'px '+from.left+'px round 16px)'},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],120,560,'cubic-bezier(.7,0,.2,1)');
-  a(rb,[{transform:'translate('+dx+'px,'+dy+'px) scale('+k+')'},{transform:'none'}],120,640,'cubic-bezier(.6,0,.15,1)');
-  /* the two ends fold shut and open again */
-  a(s.q('.p2'),[{transform:'none',easing:'ease-in'},{transform:'scaleY(-.16)',offset:.36,easing:'cubic-bezier(.3,0,.3,1)'},{transform:'scaleY(1.12)',offset:.76,easing:'ease-in-out'},{transform:'none'}],640,620,'linear','forwards');
-  s.q('.p0').style.transformOrigin='50% 59.960%';
-  a(s.q('.p0'),[{transform:'none',easing:'ease-in'},{transform:'scaleY(-.16)',offset:.36,easing:'cubic-bezier(.3,0,.3,1)'},{transform:'scaleY(1.12)',offset:.76,easing:'ease-in-out'},{transform:'none'}],700,620,'linear','forwards');
-  letters(s,800);glint(s,1260);
-  setTimeout(covered,700);setTimeout(function(){done();setTimeout(function(){finish(s)},door(s))},2050);
- }
- window.savelyRibbon={open:open,welcome:welcome,busy:function(){return !!live}};
- var played=false;try{played=sessionStorage.getItem('savelyOpened')==='1'}catch(e){}
- if(typeof SAVELY_APP!=='undefined'&&SAVELY_APP&&!window.SAVELY_FRAME&&!played)open(true);
-})();
-</script>
+<script>savelyRibbon.start()</script>
 <script>
 // Phone calendars show whole pesos so amounts fit under the date; tapping the date shows the exact amount.
 function savelyCalPeso(v){return innerWidth<=700?'₱'+Math.round(Number(v)||0).toLocaleString('en-PH'):peso(v)}
@@ -6884,7 +6953,6 @@ function savelyFitTrack(t){if(!t)return;var f=function(){if(innerWidth>700){t.st
     <button data-page="holidays" aria-label="Calendars" title="Calendars"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="nav-text">Calendars</span></button>
 
     <button data-page="goals" aria-label="Savings goals" title="Savings goals"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.8c4-2.2 7 2 12.5 0v8.4c-5.5 2-8.500-2.200-12.500 0"/></svg></span><span class="nav-text">Savings goals</span></button>
-    <button data-page="cards" aria-label="Cards" title="Cards"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14" rx="2.200"/><path d="M2.500 10h19M6 15h4"/></svg></span><span class="nav-text">Cards</span></button>
 
     
     
@@ -7366,8 +7434,8 @@ function savelyFitTrack(t){if(!t)return;var f=function(){if(innerWidth>700){t.st
 <button type="button" class="financial-tab active" data-settings-tab="datetime">Date &amp; Time</button>
 <button type="button" class="financial-tab" data-settings-tab="backup">Data Backup</button>
 <button type="button" class="financial-tab" data-settings-tab="security">Local Security</button>
-<button type="button" class="financial-tab" data-settings-tab="account">Account</button><button type="button" class="financial-tab" data-settings-tab="themes">Themes</button><button type="button" class="financial-tab" data-settings-tab="version-history">Version History</button>
-</div><div class="section-grid"><div class="panel" id="settingsDateTimePanel" data-settings-panel="datetime"><div class="panel-head"><div><h2>Date &amp; time</h2><div class="panel-sub">Your local time, updated every second.</div></div><span class="pill">LIVE</span></div><div class="dt-hero"><div class="dt-hero-glow" aria-hidden="true"></div><div class="dt-hero-body"><div id="settingsLiveDateTime" aria-live="off"><div class="dt-time"><span class="dt-hm">--:--</span></div><div class="dt-date">Loading date…</div></div><div class="dt-chips"><span class="dt-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="dateTimeZoneLabel">Timezone: Asia/Manila (UTC+8)</span></span></div></div><button class="dt-edit" type="button" onclick="openDateTimeSettings()">✎ Edit date &amp; time</button></div><div class="dt-loc" id="weatherLocationSettings"><div class="dt-loc-icon" aria-hidden="true">📍</div><div class="dt-loc-copy"><strong>Weather location</strong><div class="panel-sub">Choose a Philippine region, province, city/municipality, and barangay.</div><div id="weatherLocationSummary" class="dt-loc-summary">Using device location when available</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openWeatherLocationSettings()">✎ Edit location</button></div></div><div class="panel" id="settingsBackupPanel" data-settings-panel="backup"><div class="panel-head"><div><h2>Data backup</h2><div class="panel-sub">Save a copy of your records or restore a backup.</div></div></div><p class="muted">Your data is stored locally and synced to your signed-in account when Supabase database setup is complete. Export a backup regularly.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-primary" onclick="backupJSON()">↓ Download backup</button><label class="btn btn-light">↑ Restore backup<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label><button class="btn btn-danger" type="button" onclick="deleteAllRecords()">Delete all your records</button></div></div><div class="panel" id="settingsRecurringPanel" data-settings-panel="recurring"><div class="panel-head"><div><h2>Recurring deposits</h2><div class="panel-sub">Track planned deposits. This file does not execute bank transfers.</div></div><button class="btn btn-primary" onclick="openModal('recurring')">＋ Add schedule</button></div><div id="recurringList"></div></div><div class="panel" id="settingsSecurityPanel" data-settings-panel="security"><div class="panel-head"><div><h2>Local security</h2></div></div><p class="muted">Savely uses Supabase email one-time-code authentication. Cloud financial-data sync requires the savely_user_data table and row-level security policies to be configured.</p><div class="theme-choice-card" id="savelyFpSetting" style="margin:14px 0"><div class="theme-choice-copy"><div class="theme-choice-icon">🔐</div><div><strong>Fingerprint to show figures</strong><div class="panel-sub" id="savelyFpNote">On phones, tapping the eye icon to show hidden amounts asks for your fingerprint or face unlock.</div></div></div><label style="display:inline-flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="savelyFpToggle" style="width:20px;height:20px"> On</label></div><button class="btn btn-danger" onclick="resetData()">Reset all local data</button></div><div class="panel" id="settingsThemesPanel" data-settings-panel="themes"><div class="panel-head"><div><h2>Themes</h2><div class="panel-sub">Personalize the appearance of Savely on this device.</div></div></div><div class="theme-choice-card"><div class="theme-choice-copy"><div class="theme-choice-icon" id="themeModeIcon">🌗</div><div><strong>Day &amp; night mode</strong><p class="muted" style="margin:4px 0 0">Automatically switches to a dark UI at night and returns to the white UI in the morning.</p></div></div><div class="field" style="min-width:180px;max-width:220px"><label for="themeModeSelect">Theme mode</label><select id="themeModeSelect" aria-label="Theme mode"><option value="auto">Automatic (Day &amp; Night)</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div></div><div class="panel-sub" id="themeStatus" style="margin-top:12px">Automatic mode: light from 6:00 AM to 5:59 PM, dark from 6:00 PM to 5:59 AM.</div><div class="xmas-card" id="xmasCard"><div class="xmas-top"><div class="theme-choice-copy"><div class="theme-choice-icon">🎄</div><div><strong>Christmas theme</strong><p class="muted" style="margin:4px 0 0">Snow, twinkling lights and a festive look. Available every December only.</p></div></div><label class="xmas-switch" aria-label="Turn Christmas theme on or off"><input type="checkbox" id="xmasToggle"><span></span></label></div><div class="xmas-cd" id="xmasCountdown" aria-live="off"></div><div class="panel-sub" id="xmasNote"></div></div><div class="doom-card" id="doomCard"><div class="doom-top"><div class="theme-choice-copy"><div class="theme-choice-icon doom-icon">☠️</div><div><strong>Doomsday theme</strong><p class="muted" style="margin:4px 0 0">Green and black, with puffy Kirby-style green and black dots that pop out every time you click a menu option. Inspired by Avengers: Doomsday (Dec 18, 2026).</p></div></div><label class="doom-switch" aria-label="Turn Doomsday theme on or off"><input type="checkbox" id="doomToggle"><span></span></label></div><div class="doom-cd" id="doomCountdown" aria-live="off"></div><div class="panel-sub" id="doomNote"></div></div></div><div class="panel" id="settingsVersionHistoryPanel" data-settings-panel="version-history"><div class="panel-head"><div><h2>Version history</h2><div class="panel-sub">Review Savely updates by version and importance.</div></div></div><div id="savelyVersionHistory"></div></div><div class="panel" id="settingsAccountPanel" data-settings-panel="account"><div class="panel-head"><div><h2>Account &amp; session</h2><div class="panel-sub">Manage your current Savely session.</div></div><span class="pill">ACCOUNT</span></div><p class="muted">Log out to return to the Savely welcome screen. Your locally saved savings data will remain in this browser unless you reset or clear it.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-danger" type="button" id="settingsLogoutButton">↪ Log out</button></div></div></div></div></section>
+<button type="button" class="financial-tab" data-settings-tab="account">Account</button><button type="button" class="financial-tab" data-settings-tab="notifications">Notifications</button><button type="button" class="financial-tab" data-settings-tab="themes">Themes</button><button type="button" class="financial-tab" data-settings-tab="version-history">Version History</button>
+</div><div class="section-grid"><div class="panel" id="settingsDateTimePanel" data-settings-panel="datetime"><div class="panel-head"><div><h2>Date &amp; time</h2><div class="panel-sub">Your local time, updated every second.</div></div><span class="pill">LIVE</span></div><div class="dt-hero"><div class="dt-hero-glow" aria-hidden="true"></div><div class="dt-hero-body"><div id="settingsLiveDateTime" aria-live="off"><div class="dt-time"><span class="dt-hm">--:--</span></div><div class="dt-date">Loading date…</div></div><div class="dt-chips"><span class="dt-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="dateTimeZoneLabel">Timezone: Asia/Manila (UTC+8)</span></span></div></div><button class="dt-edit" type="button" onclick="openDateTimeSettings()">✎ Edit date &amp; time</button></div><div class="dt-loc" id="weatherLocationSettings"><div class="dt-loc-icon" aria-hidden="true">📍</div><div class="dt-loc-copy"><strong>Weather location</strong><div class="panel-sub">Choose a Philippine region, province, city/municipality, and barangay.</div><div id="weatherLocationSummary" class="dt-loc-summary">Using device location when available</div></div><button class="btn btn-secondary btn-sm" type="button" onclick="openWeatherLocationSettings()">✎ Edit location</button></div></div><div class="panel" id="settingsBackupPanel" data-settings-panel="backup"><div class="panel-head"><div><h2>Data backup</h2><div class="panel-sub">Save a copy of your records or restore a backup.</div></div></div><p class="muted">Your data is stored locally and synced to your signed-in account when Supabase database setup is complete. Export a backup regularly.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-primary" onclick="backupJSON()">↓ Download backup</button><label class="btn btn-light">↑ Restore backup<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label><button class="btn btn-danger" type="button" onclick="deleteAllRecords()">Delete all your records</button></div></div><div class="panel" id="settingsRecurringPanel" data-settings-panel="recurring"><div class="panel-head"><div><h2>Recurring deposits</h2><div class="panel-sub">Track planned deposits. This file does not execute bank transfers.</div></div><button class="btn btn-primary" onclick="openModal('recurring')">＋ Add schedule</button></div><div id="recurringList"></div></div><div class="panel" id="settingsSecurityPanel" data-settings-panel="security"><div class="panel-head"><div><h2>Local security</h2></div></div><p class="muted">Savely uses Supabase email one-time-code authentication. Cloud financial-data sync requires the savely_user_data table and row-level security policies to be configured.</p><div class="theme-choice-card" id="savelyFpSetting" style="margin:14px 0"><div class="theme-choice-copy"><div class="theme-choice-icon">🔐</div><div><strong>Fingerprint to show figures</strong><div class="panel-sub" id="savelyFpNote">On phones, tapping the eye icon to show hidden amounts asks for your fingerprint or face unlock.</div></div></div><label style="display:inline-flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="savelyFpToggle" style="width:20px;height:20px"> On</label></div><button class="btn btn-danger" onclick="resetData()">Reset all local data</button></div><div class="panel" id="settingsNotificationsPanel" data-settings-panel="notifications"><div class="panel-head"><div><h2>Notifications</h2><div class="panel-sub">Choose what Savely tells you about on this device.</div></div></div><div class="nt-list"><label class="nt-row" for="notifyDaily"><span class="nt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 3.500 3.500L20 8"/><path d="M15 8h5v5"/></svg></span><span class="nt-copy"><strong>Daily interest</strong><span>How much interest was added to your savings, for each bank.</span></span><span class="xmas-switch nt-switch"><input type="checkbox" role="switch" id="notifyDaily"><span></span></span></label><label class="nt-row" for="notifyUpdates"><span class="nt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.500"/><path d="M7.500 10.500L12 15l4.500-4.500"/><path d="M5 19.500h14"/></svg></span><span class="nt-copy"><strong>App updates</strong><span>When there is a new version of Savely, and what changed.</span></span><span class="xmas-switch nt-switch"><input type="checkbox" role="switch" id="notifyUpdates"><span></span></span></label></div><p class="nt-note" id="notifyNote" role="status">While Savely is closed, your device decides when to check, so a notification can arrive late. Anything missed shows up the next time you open the app.</p></div><div class="panel" id="settingsThemesPanel" data-settings-panel="themes"><div class="panel-head"><div><h2>Themes</h2><div class="panel-sub">Personalize the appearance of Savely on this device.</div></div></div><div class="theme-choice-card"><div class="theme-choice-copy"><div class="theme-choice-icon" id="themeModeIcon">🌗</div><div><strong>Day &amp; night mode</strong><p class="muted" style="margin:4px 0 0">Automatically switches to a dark UI at night and returns to the white UI in the morning.</p></div></div><div class="field" style="min-width:180px;max-width:220px"><label for="themeModeSelect">Theme mode</label><select id="themeModeSelect" aria-label="Theme mode"><option value="auto">Automatic (Day &amp; Night)</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div></div><div class="panel-sub" id="themeStatus" style="margin-top:12px">Automatic mode: light from 6:00 AM to 5:59 PM, dark from 6:00 PM to 5:59 AM.</div><div class="xmas-card" id="xmasCard"><div class="xmas-top"><div class="theme-choice-copy"><div class="theme-choice-icon">🎄</div><div><strong>Christmas theme</strong><p class="muted" style="margin:4px 0 0">Snow, twinkling lights and a festive look. Available every December only.</p></div></div><label class="xmas-switch" aria-label="Turn Christmas theme on or off"><input type="checkbox" id="xmasToggle"><span></span></label></div><div class="xmas-cd" id="xmasCountdown" aria-live="off"></div><div class="panel-sub" id="xmasNote"></div></div><div class="doom-card" id="doomCard"><div class="doom-top"><div class="theme-choice-copy"><div class="theme-choice-icon doom-icon">☠️</div><div><strong>Doomsday theme</strong><p class="muted" style="margin:4px 0 0">Green and black, with puffy Kirby-style green and black dots that pop out every time you click a menu option. Inspired by Avengers: Doomsday (Dec 18, 2026).</p></div></div><label class="doom-switch" aria-label="Turn Doomsday theme on or off"><input type="checkbox" id="doomToggle"><span></span></label></div><div class="doom-cd" id="doomCountdown" aria-live="off"></div><div class="panel-sub" id="doomNote"></div></div></div><div class="panel" id="settingsVersionHistoryPanel" data-settings-panel="version-history"><div class="panel-head"><div><h2>Version history</h2><div class="panel-sub">Review Savely updates by version and importance.</div></div></div><div id="savelyVersionHistory"></div></div><div class="panel" id="settingsAccountPanel" data-settings-panel="account"><div class="panel-head"><div><h2>Account &amp; session</h2><div class="panel-sub">Manage your current Savely session.</div></div><span class="pill">ACCOUNT</span></div><p class="muted">Log out to return to the Savely welcome screen. Your locally saved savings data will remain in this browser unless you reset or clear it.</p><div class="form-actions" style="justify-content:flex-start"><button class="btn btn-danger" type="button" id="settingsLogoutButton">↪ Log out</button></div></div></div></div></section>
 
   
 
@@ -12376,6 +12444,7 @@ window.addEventListener('resize',()=>{
  requestAnimationFrame(()=>{savingsTrendResizeQueued=false;renderSavingsTrend();});
 });
 function renderOverallTrend(){
+ if(document.getElementById('overallTrendView')?.hidden)return; // not on screen
  const canvas=document.getElementById('overallTrendChart'),legend=document.getElementById('overallTrendLegend');
  const meta=document.getElementById('overallTrendMeta');
  if(!canvas||!legend)return;
@@ -24719,7 +24788,12 @@ html body #page-salary .salary-history-month-totals,html body #page-salary .sala
   open.forEach(el=>{if(!el.contains(top))el.classList.add('savely-popup-under');});
   obs.takeRecords();
  }
- const obs=new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(run);}});
+ // Look again only when a popup itself may have changed, not on every movement of the page.
+ const POP='[class*="backdrop"],[class*="overlay"],[id$="Backdrop"],[id$="Modal"]';
+ const touches=r=>{const t=r.target;if(r.type==='attributes')return t===document.body||t.matches(POP);
+  for(const n of r.addedNodes)if(n.nodeType===1&&(n.matches(POP)||n.querySelector(POP)))return true;
+  for(const n of r.removedNodes)if(n.nodeType===1&&(n.matches(POP)||n.querySelector(POP)))return true;return false;};
+ const obs=new MutationObserver(list=>{if(!queued&&list.some(touches)){queued=true;requestAnimationFrame(run);}});
  obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','open']});
 })();
 </script>
@@ -25379,29 +25453,29 @@ html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td:nth-child(5) .interest-chip{display:inline-block!important;margin:0!important;padding:4px 9px!important;border-radius:12px!important;background:rgba(255,255,255,.42)!important;font-size:12px!important;line-height:16px!important;font-weight:500!important;letter-spacing:0!important}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td:nth-child(5) .interest-sub{display:block!important;margin:0!important;font-size:12.5px!important;line-height:17px!important;letter-spacing:-.05px!important;color:rgba(0,0,0,.8)!important;white-space:nowrap!important}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb{display:block!important;position:absolute!important;inset:0!important;z-index:0!important;padding:0!important;border:0!important;border-radius:inherit!important;overflow:hidden!important;pointer-events:none!important;container-type:size!important;clip-path:inset(0 round 20px)!important}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{position:absolute!important;display:block!important;right:16px!important;bottom:16px!important;width:min(var(--mw),calc(var(--mh)*var(--ar,1)))!important;aspect-ratio:var(--ar,1)!important;--mw:clamp(84px,32cqw,148px)!important;--mh:clamp(62px,23cqw,86px)!important;-webkit-mask:var(--sil) center/100% 100% no-repeat!important;mask:var(--sil) center/100% 100% no-repeat!important;background:linear-gradient(300deg,color-mix(in srgb,var(--kt) 78%,#000) 0%,color-mix(in srgb,var(--kt) 90%,transparent) 34%,color-mix(in srgb,var(--kt) 42%,transparent) 78%,color-mix(in srgb,var(--kt) 20%,transparent) 100%)!important}
-@supports (color:oklch(from red l c h)){
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{background:linear-gradient(300deg,oklch(from var(--kt) .57 min(c,.17) h) 0%,oklch(from var(--kt) .6 min(c,.17) h/.86) 34%,oklch(from var(--kt) .66 min(c,.15) h/.42) 78%,oklch(from var(--kt) .68 min(c,.14) h/.2) 100%)!important}
-}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row[data-wide] > td.lb i{bottom:25px!important;--mh:clamp(50px,18cqw,70px)!important}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{position:absolute!important;display:grid!important;place-items:center!important;right:15px!important;bottom:17px!important;width:var(--s)!important;height:var(--s)!important;--s:clamp(60px,19.200cqw,84px)!important;border-radius:50%!important;overflow:hidden!important;background:color-mix(in srgb,var(--kt) 62%,#1c2b27) center/100% 100% no-repeat!important;background-image:var(--img,none)!important;-webkit-mask:var(--fade)!important;mask:var(--fade)!important;--fade:linear-gradient(285deg,#000 0%,#000 34%,rgba(0,0,0,.72) 58%,rgba(0,0,0,.3) 82%,rgba(0,0,0,.14) 100%)!important;color:#fff!important;font-size:calc(var(--s)*.27)!important;line-height:1!important;font-weight:600!important;font-style:normal!important;letter-spacing:0!important}
 @container (max-width:330px){
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i,
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row[data-wide] > td.lb i{bottom:34px!important}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{bottom:36px!important;--s:64px!important}
 }
+@container (max-width:262px){
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{right:12px!important;bottom:42px!important;--s:52px!important}
+}
+@media(max-width:560px){@container (max-width:388px){
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{bottom:47px!important;--s:56px!important}
+}}
 @media(min-width:561px){
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row:not(:has(.interest-chip)) > td:nth-child(5){padding-right:96px!important}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td:nth-child(5){flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
 }
 }
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{opacity:0;transform-origin:100% 100%;transition:opacity .5s ease}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i.on{opacity:.7}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{transform-origin:100% 100%}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-180%) skewX(-18deg)}
 @media(prefers-reduced-motion:no-preference){
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row:active{transform:scale(.982)}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i.on{animation:lb-drift 7s ease-in-out calc(var(--n)*-.9s) infinite alternate}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{animation:lb-drift 7s ease-in-out calc(var(--n)*-.9s) infinite alternate}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in{animation:lb-card .55s cubic-bezier(.2,.85,.3,1) calc(var(--d,0)*80ms) backwards}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td.lb i.on{animation:lb-drift 7s ease-in-out calc(var(--n)*-.9s) infinite alternate,lb-slide .95s cubic-bezier(.16,.9,.25,1) calc(160ms + var(--d,0)*80ms) backwards}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td.lb i{animation:lb-drift 7s ease-in-out calc(var(--n)*-.9s) infinite alternate,lb-slide .95s cubic-bezier(.16,.9,.25,1) calc(160ms + var(--d,0)*80ms) backwards}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td.lb i::after{animation:lb-shine 1s ease-in-out calc(820ms + var(--d,0)*80ms) both}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td:nth-child(1),
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td:nth-child(2){animation:lb-text .5s cubic-bezier(.2,.85,.3,1) calc(60ms + var(--d,0)*80ms) backwards}
@@ -25412,7 +25486,7 @@ html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-wait{opacity:0}
 @media(hover:hover){
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row:hover > td.lb i{scale:1.06}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{transition:opacity .5s ease,scale .5s cubic-bezier(.2,.8,.3,1)}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{transition:scale .5s cubic-bezier(.2,.8,.3,1)}
 }
 }
 @keyframes lb-card{from{opacity:0}}
@@ -25423,45 +25497,20 @@ html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active
 @keyframes lb-drift{from{transform:none}to{transform:translate(-4px,-3px) rotate(-1.4deg)}}
 </style>
 <script id="savely-card-logos-script">
-/* Savings cards: the bank's own logo, pressed into the lower right corner of its card. Drawing only; records are not touched. */
+/* Savings cards: the bank's own logo in the lower right corner of its card, fading toward the text. Looks only; records are not touched. */
 (function(){
  var table=document.getElementById('savingsListTable'),page=document.getElementById('page-financial-list');if(!table||!page||!window.MutationObserver)return;
- var N=320,made=new Map(),waiting=[],busy=false,was=false,seen=new Set(),TILT=-.24,still=matchMedia('(prefers-reduced-motion:reduce)');
- var later=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:400})}:function(f){setTimeout(f,30)};
- function load(src){return new Promise(function(ok,no){var m=new Image();m.onload=function(){ok(m)};m.onerror=no;m.src=src})}
- /* Silhouette of a logo: whatever differs from the logo's own background, without small specks. */
- function trace(img,text){
-  var c=document.createElement('canvas'),k,u,v,i;c.width=c.height=N;var x=c.getContext('2d',{willReadFrequently:true});
-  if(text){x.fillStyle='#000';x.fillRect(0,0,N,N);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 '+Math.round(N*.3)+'px "Savely Geist",sans-serif';x.fillText(text,N/2,N/2)}
-  else{x.imageSmoothingQuality='high';x.drawImage(img,0,0,N,N)}
-  var d=x.getImageData(0,0,N,N),p=d.data,ring=[];
-  for(k=0;k<360;k+=5){u=Math.round(N/2+N*.455*Math.cos(k*Math.PI/180));v=Math.round(N/2+N*.455*Math.sin(k*Math.PI/180));i=(v*N+u)*4;if(p[i+3]>200)ring.push([p[i],p[i+1],p[i+2]])}
-  if(!ring.length)return null;
-  var bg=[0,1,2].map(function(q){var s=ring.map(function(r){return r[q]}).sort(function(a,b){return a-b});return s[s.length>>1]}),A=new Float32Array(N*N),id=new Int32Array(N*N),size=[0],n=0,tot=0;
-  for(v=0;v<N;v++)for(u=0;u<N;u++){k=v*N+u;i=k*4;if(p[i+3]<128||Math.hypot(u-N/2,v-N/2)>N*.43)continue;var a=(Math.hypot(p[i]-bg[0],p[i+1]-bg[1],p[i+2]-bg[2])/441-.2)/.16;a=a<0?0:a>1?1:a;A[k]=a*a*(3-2*a)}
-  for(k=0;k<N*N;k++)if(A[k]>.12&&!id[k]){n++;var count=0,stack=[k];id[k]=n;while(stack.length){var t=stack.pop();if(A[t]>.5)count++;[t-1,t+1,t-N,t+N].forEach(function(e){if(e>=0&&e<N*N&&A[e]>.12&&!id[e]){id[e]=n;stack.push(e)}})}size[n]=count;tot+=count}
-  if(tot<N*N*.004)return null;
-  var x0=N,x1=0,y0=N,y1=0;for(v=0;v<N;v++)for(u=0;u<N;u++){k=v*N+u;i=k*4;var b=size[id[k]]>tot*.03?A[k]:0;p[i]=p[i+1]=p[i+2]=255;p[i+3]=b*255;if(b>.5){if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}}
-  if(x1<=x0||y1<=y0)return null;x.putImageData(d,0,0);
-  var w=x1-x0+1,h=y1-y0+1,C=Math.cos(TILT),S=Math.abs(Math.sin(TILT)),z=document.createElement('canvas'),up=Math.min(3,520/w);z.width=Math.ceil((w*C+h*S)*up);z.height=Math.ceil((w*S+h*C)*up);var q=z.getContext('2d');q.imageSmoothingQuality='high';q.translate(z.width/2,z.height/2);q.rotate(TILT);q.filter='blur('+(up*1.9).toFixed(1)+'px)';q.drawImage(c,x0,y0,w,h,-w*up/2,-h*up/2,w*up,h*up);
-  /* soften, then sharpen again: small logos get clean curves at this size */
-  var e=q.getImageData(0,0,z.width,z.height),o=e.data;for(k=3;k<o.length;k+=4){var g=(o[k]/255-.4)/.2;g=g<0?0:g>1?1:g;o[k-3]=o[k-2]=o[k-1]=255;o[k]=g*g*(3-2*g)*255}q.putImageData(e,0,0);
-  return new Promise(function(ok){z.toBlob(function(f){ok(f?{url:'url("'+URL.createObjectURL(f)+'")',ar:z.width/z.height,sq:Math.pow(w/h,.42),wide:w/h>1.7}:null)})});
- }
- function show(row,spot,r){if(!r||!spot.isConnected)return;spot.style.setProperty('--sil',r.url);spot.style.setProperty('--ar',r.ar.toFixed(3));spot.style.setProperty('--sq',r.sq.toFixed(3));if(r.wide)row.dataset.wide='1';spot.classList.add('on')}
- function next(){if(busy||!waiting.length)return;busy=true;var j=waiting.shift();later(function(){
-  Promise.resolve(j.src?load(j.src).then(function(m){return trace(m)}):trace(null,j.text)).catch(function(){return null}).then(function(r){made.set(j.key,r);j.to.forEach(function(t){show(t[0],t[1],r)});busy=false;next()})})}
+ var was=false,seen=new Set(),still=matchMedia('(prefers-reduced-motion:reduce)');
  function dress(){
   var rows=table.querySelectorAll('tbody tr.financial-draggable-row');
   rows.forEach(function(row,n){
    if(row.querySelector(':scope > td.lb'))return;
    var badge=row.querySelector('.financial-bank-logo');if(!badge)return;
-   var img=badge.querySelector('img'),text=img?'':badge.textContent.trim().slice(0,4),key=img?img.src:'text:'+text;if(!img&&!text)return;
-   var cell=document.createElement('td'),spot=document.createElement('i');cell.className='lb';cell.setAttribute('aria-hidden','true');cell.append(spot);row.append(cell);row.style.setProperty('--n',Math.min(n,9));
-   greet(row);
-   if(made.has(key)){show(row,spot,made.get(key));return}
-   var j=waiting.find(function(w){return w.key===key});if(j)j.to.push([row,spot]);else waiting.push({key:key,src:img?img.src:'',text:text,to:[[row,spot]]});
-  });next();
+   var img=badge.querySelector('img'),text=img?'':badge.textContent.trim().slice(0,4);if(!img&&!text)return;
+   var cell=document.createElement('td'),spot=document.createElement('i');cell.className='lb';cell.setAttribute('aria-hidden','true');
+   if(img)spot.style.setProperty('--img','url("'+img.src+'")');else spot.textContent=text;
+   cell.append(spot);row.append(cell);row.style.setProperty('--n',Math.min(n,9));greet(row);
+  });
  }
  /* Each card plays once per visit, when it scrolls into view. Redrawing the list does not replay it. */
  var eye=window.IntersectionObserver?new IntersectionObserver(function(list){var d=0;list.forEach(function(x){if(!x.isIntersecting)return;var row=x.target;eye.unobserve(row);seen.add(row.dataset.financialItemId);row.style.setProperty('--d',d++);row.classList.remove('lb-wait');row.classList.add('lb-in');setTimeout(function(){row.classList.remove('lb-in')},2600)})},{rootMargin:'0px 0px -84px 0px',threshold:.12}):null;
@@ -25469,7 +25518,87 @@ html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active
  function visit(){var on=page.classList.contains('active'),start=on&&!was;if(!on&&was&&eye){eye.disconnect();table.querySelectorAll('.lb-wait,.lb-in').forEach(function(r){r.classList.remove('lb-wait','lb-in')})}was=on;if(start){seen.clear();table.querySelectorAll('tbody tr.financial-draggable-row').forEach(function(r){if(r.querySelector(':scope > td.lb')){r.classList.remove('lb-in');greet(r)}})}dress()}
  new MutationObserver(dress).observe(table,{childList:true,subtree:true});
  new MutationObserver(visit).observe(page,{attributes:true,attributeFilter:['class']});
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(visit);else visit();
+ visit();
+})();
+</script>
+<style id="savely-notify-css">
+@layer savely-design{
+html body #page-settings#page-settings .nt-list{display:grid!important; margin:16px 0 0!important; border:1px solid var(--line)!important; border-radius:16px!important; overflow:hidden!important}
+html body #page-settings#page-settings .nt-row{display:grid!important; grid-template-columns:38px minmax(0,1fr) 46px!important; align-items:center!important; gap:13px!important; padding:15px 16px!important; cursor:pointer!important; margin:0!important; font-weight:400!important; letter-spacing:0!important}
+html body #page-settings#page-settings .nt-row + .nt-row{border-top:1px solid var(--line)!important}
+html body #page-settings#page-settings .nt-ico{display:grid!important; place-items:center!important; width:38px!important; height:38px!important; border-radius:12px!important; background:var(--green2)!important; color:var(--green)!important}
+html body #page-settings#page-settings .nt-ico svg{width:20px!important; height:20px!important}
+html body #page-settings#page-settings .nt-copy{display:grid!important; gap:2px!important; min-width:0!important}
+html body #page-settings#page-settings .nt-copy strong{font-size:14px!important; line-height:20px!important; font-weight:500!important; color:var(--text)!important}
+html body #page-settings#page-settings .nt-copy > span{font-size:12.5px!important; line-height:17px!important; font-weight:400!important; color:var(--muted)!important}
+html body #page-settings#page-settings .nt-switch{width:46px!important; height:27px!important; flex:none!important}
+html body #page-settings#page-settings .nt-switch > span::after{width:21px!important; height:21px!important}
+html body #page-settings#page-settings .nt-switch input:checked + span{background:#0f8f62!important}
+html body #page-settings#page-settings .nt-switch input:checked + span::after{transform:translateX(19px)!important}
+html body #page-settings#page-settings .nt-note{margin:12px 2px 0!important; font-size:12.5px!important; line-height:18px!important; color:var(--muted)!important; max-width:62ch!important}
+html body #page-settings#page-settings .nt-note.warn{color:#b4232f!important}
+html body.dark-theme #page-settings#page-settings .nt-note.warn{color:#ff9aa2!important}
+html body.dark-theme #page-settings#page-settings .nt-switch input:not(:checked) + span{background:#3a4644!important}
+@media(max-width:700px){
+html body[data-ph] #page-settings#page-settings#page-settings#page-settings .settings-tabs.settings-tabs{grid-template-columns:repeat(12,minmax(0,1fr))!important}
+html body[data-ph] #page-settings#page-settings#page-settings#page-settings .settings-tabs .financial-tab{grid-column:span 3!important; letter-spacing:-.1px!important; font-size:12px!important}
+html body[data-ph] #page-settings#page-settings#page-settings#page-settings .settings-tabs .financial-tab:nth-child(n+5){grid-column:span 4!important; font-size:12.5px!important}
+}
+
+}
+</style>
+<script id="savely-notify-script">
+/* Notifications: one for the interest added each day, one for new versions of Savely. The service worker shows them, so they also work when the app is in the background. */
+(function(){
+ var KEY='savely_notify_v1',$=function(i){return document.getElementById(i)},boxes={daily:$('notifyDaily'),updates:$('notifyUpdates')},note=$('notifyNote');if(!boxes.daily||!boxes.updates||!note)return;
+ var usual=note.textContent,build=(document.querySelector('meta[name="savely-build"]')||{}).content||'',checked=0;
+ var can=typeof Notification!=='undefined'&&'serviceWorker' in navigator&&typeof ServiceWorkerRegistration!=='undefined'&&'showNotification' in ServiceWorkerRegistration.prototype;
+ function prefs(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+ function signedIn(){try{return !!localStorage.getItem('savely_auth_session_v1')}catch(e){return true}}
+ function on(k){return can&&Notification.permission==='granted'&&prefs()[k]===true&&(k!=='daily'||signedIn())}
+ function say(text){note.textContent=text||usual;note.classList.toggle('warn',!!text)}
+ function paint(){boxes.daily.checked=on('daily');boxes.updates.checked=on('updates');if(can&&Notification.permission==='denied'&&(prefs().daily||prefs().updates))say(blocked())}
+ function blocked(){return /Android|iPhone|iPad/i.test(navigator.userAgent)||window.SAVELY_FRAMED?'Notifications are blocked for Savely. Open your phone’s Settings, go to Apps, Savely, Notifications, allow them, then turn this on again.':'Notifications are blocked for Savely. Click the icon beside the web address, allow notifications, then turn this on again.'}
+ function worker(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(ok,no){setTimeout(no,6000)})])}
+ function tell(m){if(!can)return Promise.resolve();return worker().then(function(r){if(r.active)r.active.postMessage(m)}).catch(function(){})}
+ function zone(){return (typeof dateTimePrefs!=='undefined'&&dateTimePrefs.timezone)||'Asia/Manila'}
+ /* Interest already written in the records, by day, and what an ordinary day adds (used when the app is closed). */
+ function interest(){
+  var days={},plan=[],list=(typeof data!=='undefined'&&data.savingsList)||[],from=new Date(Date.now()-32*864e5).toISOString().slice(0,10);
+  list.forEach(function(item){
+   (item.changeHistory||[]).forEach(function(h){if(!h||h.type!=='interest'||!h.interestDate||h.interestDate<from||!(h.interestEarned>0))return;var d=days[h.interestDate]||(days[h.interestDate]={});d[item.name]=(d[item.name]||0)+Number(h.interestEarned)});
+   try{var r=getTrackedDailyInterestRate(item),v=r?Math.max(0,Number(item.amount)||0)*r/100*.8/365:0;if(v>0)plan.push([item.name,v])}catch(e){}});
+  return {days:days,plan:plan}}
+ function setup(extra){return Object.assign({type:'savely-setup',daily:on('daily'),updates:on('updates'),zone:zone()},extra||{})}
+ function sendInterest(){if(on('daily'))tell(Object.assign({type:'savely-interest',zone:zone()},interest()))}
+ function checkUpdate(){if(!on('updates')||Date.now()-checked<30*6e4)return;checked=Date.now();tell({type:'savely-check'})}
+ function background(){if(!can)return;worker().then(function(r){if(!r.periodicSync)return;if(!on('daily')&&!on('updates'))return r.periodicSync.unregister('savely-daily');
+  return navigator.permissions.query({name:'periodic-background-sync'}).then(function(s){if(s.state==='granted')return r.periodicSync.register('savely-daily',{minInterval:6*36e5})})}).catch(function(){})}
+ function flip(k){
+  var box=boxes[k],want=box.checked;say('');
+  function keep(v){var p=prefs();p[k]=v;try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}paint()}
+  if(!want){keep(false);tell(setup());background();return}
+  if(!can){box.checked=false;say('This browser can’t show notifications. Install Savely as an app, then try again there.');return}
+  box.disabled=true;
+  Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission()).then(function(a){
+   box.disabled=false;
+   if(a!=='granted'){box.checked=false;say(a==='denied'?blocked():'Savely needs your permission first. Turn this on again and choose Allow.');return}
+   keep(true);return worker().then(function(){tell(setup({hello:k,build:build,now:interest()}));background()},function(){keep(false);say('Notifications could not start. Close Savely, open it again while online, then try once more.')})
+  }).catch(function(){box.disabled=false;keep(false)})}
+ Object.keys(boxes).forEach(function(k){boxes[k].addEventListener('change',function(){flip(k)})});
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-settings-tab="notifications"]')){say('');paint()}},true);
+ /* Signed out: nothing about the money in this account is shown any more. */
+ if(typeof window.savelyLogout==='function'){var out=window.savelyLogout;window.savelyLogout=function(){var r=out.apply(this,arguments);Promise.resolve(r).then(function(){tell(setup())},function(){tell(setup())});return r}}
+ /* Tapping a notification opens the page it is about. */
+ function visit(to){if(to==='interest'&&typeof showPage==='function')showPage('financial-list');if(to==='updates'&&typeof showPage==='function'){showPage('settings');if(typeof setSettingsTab==='function')setSettingsTab('version-history')}}
+ if(can)navigator.serviceWorker.addEventListener('message',function(e){var m=e.data||{};if(m.type!=='savely-go')return;if(m.to==='updates'&&m.build&&build&&m.build!==build){try{sessionStorage.setItem('savelyGo','updates')}catch(x){}location.reload();return}visit(m.to)});
+ (function(){var q=new URLSearchParams(location.search).get('go'),s='';try{s=sessionStorage.getItem('savelyGo')||'';sessionStorage.removeItem('savelyGo')}catch(e){}if(q)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(q||s)visit(q||s)})();
+ /* New interest is recorded by the app itself; this only passes it on. */
+ if(typeof accrueRealtimeInterest==='function'){var was=accrueRealtimeInterest,last='';window.accrueRealtimeInterest=function(){var r=was.apply(this,arguments);if(on('daily')){var now=JSON.stringify(interest().days);if(now!==last){last=now;sendInterest()}}return r}}
+ if(window.Notification&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'notifications'}).then(function(s){s.onchange=function(){paint();tell(setup())}}).catch(function(){});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden){paint();checkUpdate()}});
+ paint();
+ window.addEventListener('load',function(){setTimeout(function(){if(!can)return;tell(setup({opened:true,build:build}));sendInterest();background();setTimeout(checkUpdate,15000)},3500)});
 })();
 </script>
 </body>
