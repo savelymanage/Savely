@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='savely-offline-v2';
+const VERSION='savely-offline-v3';
 const APP_CACHE=VERSION+'-app';
 const RUNTIME_CACHE=VERSION+'-runtime';
 const APP_SHELL=['./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
