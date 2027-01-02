@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="savelyViewport" content="width=device-width, initial-scale=1">
-<meta name="savely-build" content="8411ebbf76">
+<meta name="savely-build" content="440291dcca">
 <script id="savely-ribbon">
 /* Savely ribbon logo in motion: the app's opening, and the way in after signing in. Movement only.
    Everything is drawn on one canvas by a worker, so it stays smooth while the app is still loading. */
@@ -13,14 +13,15 @@
   DARK='linear-gradient(180deg,#07402d 0%,#0a5a40 52%,#0f7a57 100%)';
  /* ---- The drawing. It also runs inside the worker, so it uses nothing from outside itself. ---- */
  function player(post,clock,raf,SHAPE,FILL){
-  var WORD=[["M280 12Q203 12 151 -11Q100 -34 73 -75Q46 -115 42 -168L151 -173Q159 -129 188 -103Q217 -77 280 -77Q330 -77 356 -93Q383 -109 383 -144Q383 -164 374 -177Q365 -190 339 -199Q313 -209 262 -218Q184 -233 140 -253Q97 -274 79 -305Q61 -335 61 -379Q61 -452 116 -498Q171 -544 275 -544Q348 -544 395 -520Q442 -495 466 -455Q490 -415 495 -369L386 -363Q385 -388 372 -409Q360 -430 336 -443Q312 -455 273 -455Q221 -455 196 -435Q171 -415 171 -383Q171 -359 181 -344Q191 -329 216 -319Q241 -310 283 -303Q364 -290 410 -270Q456 -249 475 -219Q493 -188 493 -145Q493 -70 435 -29Q376 12 280 12Z",537],["M224 12Q141 12 91 -26Q42 -64 42 -133Q42 -202 83 -241Q125 -279 212 -296L395 -331Q395 -393 366 -424Q337 -454 280 -454Q229 -454 200 -431Q171 -409 160 -365L51 -372Q66 -452 126 -498Q185 -544 280 -544Q388 -544 444 -487Q501 -429 501 -325V-118Q501 -99 508 -91Q514 -84 529 -84H548V0Q543 1 532 2Q521 3 509 3Q475 3 450 -8Q426 -19 414 -44Q402 -70 402 -113L413 -108Q405 -73 378 -46Q352 -19 312 -3Q271 12 224 12ZM241 -72Q289 -72 323 -90Q357 -109 376 -142Q395 -175 395 -217V-251L239 -221Q191 -212 172 -192Q152 -173 152 -143Q152 -109 175 -90Q199 -72 241 -72Z",565],["M216 0 22 -532H135L280 -108L425 -532H539L344 0Z",560],["M294 12Q216 12 160 -22Q103 -56 72 -119Q42 -182 42 -266Q42 -350 72 -412Q103 -475 159 -509Q215 -544 291 -544Q363 -544 418 -511Q473 -477 504 -414Q534 -351 534 -262V-235H152Q156 -157 194 -118Q231 -79 295 -79Q342 -79 373 -101Q404 -123 416 -160L526 -153Q505 -79 444 -33Q382 12 294 12ZM152 -315H422Q417 -386 381 -420Q346 -454 291 -454Q234 -454 198 -418Q161 -383 152 -315Z",576],["M191 0Q139 0 107 -27Q75 -54 75 -113V-710H181V-123Q181 -105 191 -96Q200 -87 218 -87H260V0Z",282],["M105 150V63H170Q197 63 210 55Q223 47 230 28L247 -16H214L22 -532H134L280 -114L419 -532H532L320 62Q304 108 272 129Q241 150 185 150Z",553]],SIGNING=["M336 16Q254 16 193 -15Q132 -46 96 -100Q61 -155 55 -227L145 -233Q152 -180 176 -143Q200 -106 240 -87Q281 -68 338 -68Q388 -68 423 -81Q458 -94 476 -119Q495 -144 495 -180Q495 -213 480 -238Q464 -264 420 -286Q377 -307 292 -328Q210 -349 162 -374Q113 -399 92 -435Q70 -471 70 -524Q70 -584 98 -630Q127 -675 180 -700Q233 -726 306 -726Q384 -726 440 -696Q496 -667 529 -616Q562 -565 570 -500L480 -494Q474 -537 452 -570Q431 -604 394 -623Q357 -642 304 -642Q238 -642 199 -610Q160 -579 160 -528Q160 -495 176 -474Q191 -452 231 -436Q271 -419 346 -400Q435 -378 488 -348Q540 -317 562 -277Q585 -237 585 -186Q585 -124 553 -78Q521 -33 465 -8Q409 16 336 16ZM720 0V-530H804V0ZM718 -613V-711H806V-613ZM1165 162Q1108 162 1062 143Q1016 124 985 89Q954 54 943 8L1031 2Q1043 39 1074 60Q1104 82 1165 82Q1237 82 1276 53Q1314 24 1314 -34V-120Q1295 -78 1253 -53Q1211 -28 1159 -28Q1092 -28 1040 -61Q987 -94 958 -152Q928 -210 928 -285Q928 -361 957 -418Q986 -476 1038 -509Q1089 -542 1155 -542Q1211 -542 1256 -516Q1300 -490 1318 -446V-530H1398V-36Q1398 26 1370 70Q1342 115 1290 138Q1238 162 1165 162ZM1163 -108Q1231 -108 1272 -156Q1313 -203 1314 -285Q1315 -340 1296 -380Q1278 -419 1244 -440Q1209 -462 1163 -462Q1093 -462 1054 -414Q1016 -367 1016 -285Q1016 -203 1056 -156Q1095 -108 1163 -108ZM1558 0V-530H1635L1638 -395L1628 -404Q1638 -451 1663 -482Q1688 -512 1724 -527Q1759 -542 1800 -542Q1861 -542 1900 -515Q1940 -488 1960 -442Q1979 -397 1979 -341V0H1895V-317Q1895 -366 1884 -400Q1872 -433 1847 -450Q1822 -468 1782 -468Q1721 -468 1682 -430Q1642 -391 1642 -317V0ZM2139 0V-530H2223V0ZM2137 -613V-711H2225V-613ZM2383 0V-530H2460L2463 -395L2453 -404Q2463 -451 2488 -482Q2513 -512 2548 -527Q2584 -542 2625 -542Q2686 -542 2726 -515Q2765 -488 2784 -442Q2804 -397 2804 -341V0H2720V-317Q2720 -366 2708 -400Q2697 -433 2672 -450Q2647 -468 2607 -468Q2546 -468 2506 -430Q2467 -391 2467 -317V0ZM3165 162Q3108 162 3062 143Q3016 124 2985 89Q2954 54 2943 8L3031 2Q3043 39 3074 60Q3104 82 3165 82Q3237 82 3276 53Q3314 24 3314 -34V-120Q3295 -78 3253 -53Q3211 -28 3159 -28Q3092 -28 3040 -61Q2987 -94 2958 -152Q2928 -210 2928 -285Q2928 -361 2957 -418Q2986 -476 3038 -509Q3089 -542 3155 -542Q3211 -542 3256 -516Q3300 -490 3318 -446V-530H3398V-36Q3398 26 3370 70Q3342 115 3290 138Q3238 162 3165 162ZM3163 -108Q3231 -108 3272 -156Q3313 -203 3314 -285Q3315 -340 3296 -380Q3278 -419 3244 -440Q3209 -462 3163 -462Q3093 -462 3054 -414Q3016 -367 3016 -285Q3016 -203 3056 -156Q3095 -108 3163 -108ZM3831 150V76H3892Q3920 76 3934 68Q3947 59 3954 40L3973 -10H3944L3750 -530H3842L4000 -88L4151 -530H4243L4028 67Q4013 110 3983 130Q3953 150 3900 150ZM4552 12Q4479 12 4424 -22Q4369 -56 4339 -118Q4309 -181 4309 -265Q4309 -350 4339 -412Q4369 -474 4424 -508Q4479 -542 4552 -542Q4625 -542 4680 -508Q4734 -474 4764 -412Q4794 -350 4794 -265Q4794 -181 4764 -118Q4734 -56 4680 -22Q4625 12 4552 12ZM4552 -68Q4625 -68 4666 -120Q4706 -173 4706 -265Q4706 -357 4666 -410Q4625 -462 4552 -462Q4479 -462 4438 -410Q4397 -357 4397 -265Q4397 -173 4438 -120Q4479 -68 4552 -68ZM5092 12Q5013 12 4966 -42Q4918 -95 4918 -189V-530H5002V-212Q5002 -135 5030 -98Q5057 -62 5114 -62Q5177 -62 5213 -102Q5249 -143 5249 -214V-530H5333V0H5253V-131L5266 -124Q5250 -59 5205 -24Q5160 12 5092 12ZM5743 0V-530H5827V0ZM5741 -613V-711H5829V-613ZM5987 0V-530H6064L6067 -395L6057 -404Q6067 -451 6092 -482Q6117 -512 6152 -527Q6188 -542 6229 -542Q6290 -542 6330 -515Q6369 -488 6388 -442Q6408 -397 6408 -341V0H6324V-317Q6324 -366 6312 -400Q6301 -433 6276 -450Q6251 -468 6211 -468Q6150 -468 6110 -430Q6071 -391 6071 -317V0Z",6488],ctx,W,H,D,U,S=null,G={},P=null,L=null,UX=.6172,UY=.7868;
+  var WORD=[[1,[36.6,0,84,0,65.4,30,18,30],2],[0,[18,30,45,30,68,70,41,70],1],[1,[20.6,70,68,70,49.4,100,2,100],0],[0,[94,100,121,100,154,0,127,0],0],[0,[127,0,154,0,187,100,160,100],1],[0,[198,0,225,0,258,100,231,100],2],[0,[264,0,291,0,258,100,231,100],1],[1,[326.1,0,374,0,357.9,26,310,26],2],[1,[322.1,37,362,37,345.9,63,306,63],1],[1,[318.1,74,366,74,349.9,100,302,100],0],[0,[404,0,431,0,415,100,388,100],1],[1,[408.1,74,456,74,439.9,100,392,100],0],[0,[466,0,493,0,525,56,498,56],2],[0,[532,0,559,0,507,100,480,100],1]],SIGNING=["M336 16Q254 16 193 -15Q132 -46 96 -100Q61 -155 55 -227L145 -233Q152 -180 176 -143Q200 -106 240 -87Q281 -68 338 -68Q388 -68 423 -81Q458 -94 476 -119Q495 -144 495 -180Q495 -213 480 -238Q464 -264 420 -286Q377 -307 292 -328Q210 -349 162 -374Q113 -399 92 -435Q70 -471 70 -524Q70 -584 98 -630Q127 -675 180 -700Q233 -726 306 -726Q384 -726 440 -696Q496 -667 529 -616Q562 -565 570 -500L480 -494Q474 -537 452 -570Q431 -604 394 -623Q357 -642 304 -642Q238 -642 199 -610Q160 -579 160 -528Q160 -495 176 -474Q191 -452 231 -436Q271 -419 346 -400Q435 -378 488 -348Q540 -317 562 -277Q585 -237 585 -186Q585 -124 553 -78Q521 -33 465 -8Q409 16 336 16ZM720 0V-530H804V0ZM718 -613V-711H806V-613ZM1165 162Q1108 162 1062 143Q1016 124 985 89Q954 54 943 8L1031 2Q1043 39 1074 60Q1104 82 1165 82Q1237 82 1276 53Q1314 24 1314 -34V-120Q1295 -78 1253 -53Q1211 -28 1159 -28Q1092 -28 1040 -61Q987 -94 958 -152Q928 -210 928 -285Q928 -361 957 -418Q986 -476 1038 -509Q1089 -542 1155 -542Q1211 -542 1256 -516Q1300 -490 1318 -446V-530H1398V-36Q1398 26 1370 70Q1342 115 1290 138Q1238 162 1165 162ZM1163 -108Q1231 -108 1272 -156Q1313 -203 1314 -285Q1315 -340 1296 -380Q1278 -419 1244 -440Q1209 -462 1163 -462Q1093 -462 1054 -414Q1016 -367 1016 -285Q1016 -203 1056 -156Q1095 -108 1163 -108ZM1558 0V-530H1635L1638 -395L1628 -404Q1638 -451 1663 -482Q1688 -512 1724 -527Q1759 -542 1800 -542Q1861 -542 1900 -515Q1940 -488 1960 -442Q1979 -397 1979 -341V0H1895V-317Q1895 -366 1884 -400Q1872 -433 1847 -450Q1822 -468 1782 -468Q1721 -468 1682 -430Q1642 -391 1642 -317V0ZM2139 0V-530H2223V0ZM2137 -613V-711H2225V-613ZM2383 0V-530H2460L2463 -395L2453 -404Q2463 -451 2488 -482Q2513 -512 2548 -527Q2584 -542 2625 -542Q2686 -542 2726 -515Q2765 -488 2784 -442Q2804 -397 2804 -341V0H2720V-317Q2720 -366 2708 -400Q2697 -433 2672 -450Q2647 -468 2607 -468Q2546 -468 2506 -430Q2467 -391 2467 -317V0ZM3165 162Q3108 162 3062 143Q3016 124 2985 89Q2954 54 2943 8L3031 2Q3043 39 3074 60Q3104 82 3165 82Q3237 82 3276 53Q3314 24 3314 -34V-120Q3295 -78 3253 -53Q3211 -28 3159 -28Q3092 -28 3040 -61Q2987 -94 2958 -152Q2928 -210 2928 -285Q2928 -361 2957 -418Q2986 -476 3038 -509Q3089 -542 3155 -542Q3211 -542 3256 -516Q3300 -490 3318 -446V-530H3398V-36Q3398 26 3370 70Q3342 115 3290 138Q3238 162 3165 162ZM3163 -108Q3231 -108 3272 -156Q3313 -203 3314 -285Q3315 -340 3296 -380Q3278 -419 3244 -440Q3209 -462 3163 -462Q3093 -462 3054 -414Q3016 -367 3016 -285Q3016 -203 3056 -156Q3095 -108 3163 -108ZM3831 150V76H3892Q3920 76 3934 68Q3947 59 3954 40L3973 -10H3944L3750 -530H3842L4000 -88L4151 -530H4243L4028 67Q4013 110 3983 130Q3953 150 3900 150ZM4552 12Q4479 12 4424 -22Q4369 -56 4339 -118Q4309 -181 4309 -265Q4309 -350 4339 -412Q4369 -474 4424 -508Q4479 -542 4552 -542Q4625 -542 4680 -508Q4734 -474 4764 -412Q4794 -350 4794 -265Q4794 -181 4764 -118Q4734 -56 4680 -22Q4625 12 4552 12ZM4552 -68Q4625 -68 4666 -120Q4706 -173 4706 -265Q4706 -357 4666 -410Q4625 -462 4552 -462Q4479 -462 4438 -410Q4397 -357 4397 -265Q4397 -173 4438 -120Q4479 -68 4552 -68ZM5092 12Q5013 12 4966 -42Q4918 -95 4918 -189V-530H5002V-212Q5002 -135 5030 -98Q5057 -62 5114 -62Q5177 -62 5213 -102Q5249 -143 5249 -214V-530H5333V0H5253V-131L5266 -124Q5250 -59 5205 -24Q5160 12 5092 12ZM5743 0V-530H5827V0ZM5741 -613V-711H5829V-613ZM5987 0V-530H6064L6067 -395L6057 -404Q6067 -451 6092 -482Q6117 -512 6152 -527Q6188 -542 6229 -542Q6290 -542 6330 -515Q6369 -488 6388 -442Q6408 -397 6408 -341V0H6324V-317Q6324 -366 6312 -400Q6301 -433 6276 -450Q6251 -468 6211 -468Q6150 -468 6110 -430Q6071 -391 6071 -317V0Z",6488],ctx,W,H,D,U,S=null,G={},P=null,L=null,UX=.6172,UY=.7868;
   function bez(a,b,c,d){return function(x){if(x<=0)return 0;if(x>=1)return 1;var t=x,i,e,k;for(i=0;i<8;i++){e=3*a*(1-t)*(1-t)*t+3*c*(1-t)*t*t+t*t*t-x;if(Math.abs(e)<1e-5)break;k=3*(1-t)*(1-t)*a+6*(1-t)*t*(c-a)+3*t*t*(1-c);if(Math.abs(k)<1e-6)break;t=Math.min(1,Math.max(0,t-e/k))}return 3*b*(1-t)*(1-t)*t+3*d*(1-t)*t*t+t*t*t}}
   var OUT=bez(.16,.84,.3,1),IO=bez(.65,0,.3,1),DOOR=bez(.72,0,.18,1),EASEOUT=bez(0,0,.58,1),EASEIN=bez(.42,0,1,1),BOTH=bez(.42,0,.58,1),A1=bez(.4,0,.3,1),A2=bez(.35,0,.3,1),A3=bez(.35,0,.25,1),GL=bez(.4,0,.5,1),ST=bez(.6,0,.3,1),W1=bez(.7,0,.2,1),W2=bez(.6,0,.15,1),W3=bez(.3,0,.3,1);
   /* value at time t of a list of [time, value, easing to the next one] */
   function at(t,k){var i=0,a,b,p;if(t<=k[0][0])return k[0][1];while(i<k.length-1&&t>=k[i+1][0])i++;if(i===k.length-1)return k[i][1];a=k[i];b=k[i+1];p=(t-a[0])/(b[0]-a[0]);if(a[2])p=a[2](p);return a[1]+(b[1]-a[1])*p}
   function lin(x0,y0,x1,y1,c){var g=ctx.createLinearGradient(x0,y0,x1,y1);c.forEach(function(s){g.addColorStop(s[0],s[1])});return g}
-  function setup(c,w,h,d,u){ctx=c.getContext('2d');W=w;H=h;D=d;U=u;P=SHAPE.map(function(s){return new Path2D(s)});P.all=new Path2D(SHAPE.join(''));L=WORD.map(function(g){return [new Path2D(g[0]),g[1]]});
-   G.dark=lin(0,0,0,H,[[0,'#07402d'],[.52,'#0a5a40'],[1,'#0f7a57']]);G.mint=lin(0,0,0,H,[[0,'#9af0cd'],[1,'#3fcb98']]);G.white=lin(0,0,0,H,[[0,'#ffffff'],[1,'#d8f7ea']]);
+  function setup(c,w,h,d,u){ctx=c.getContext('2d');W=w;H=h;D=d;U=u;P=SHAPE.map(function(s){return new Path2D(s)});P.all=new Path2D(SHAPE.join(''));   G.dark=lin(0,0,0,H,[[0,'#07402d'],[.52,'#0a5a40'],[1,'#0f7a57']]);G.mint=lin(0,0,0,H,[[0,'#9af0cd'],[1,'#3fcb98']]);G.white=lin(0,0,0,H,[[0,'#ffffff'],[1,'#d8f7ea']]);
+   /* savely in letters folded from the same ribbon as the logo; 560 wide, 100 high */
+   var TONE=[['#2fc491','#9af0cd',1],['#ffffff','#c9f2e0',0],['#a9f3d4','#35c08d',0]];L=WORD.map(function(g){var a=g[1],p=new Path2D(),x0=Math.min(a[0],a[2],a[4],a[6]),x1=Math.max(a[0],a[2],a[4],a[6]),y0=Math.min(a[1],a[5]),y1=Math.max(a[1],a[5]),c=TONE[g[2]];p.moveTo(a[0],a[1]);p.lineTo(a[2],a[3]);p.lineTo(a[4],a[5]);p.lineTo(a[6],a[7]);p.closePath();return {side:g[0],p:p,x:x0,y:g[0]?y0:(a[1]<a[5]?y0:y1),f:lin(x0,c[2]?y1:y0,x1,c[2]?y0:y1,[[0,c[0]],[1,c[1]]])}});L.all=new Path2D();L.forEach(function(o){L.all.addPath(o.p)});
    if(SIGNING.length)G.signing=new Path2D(SIGNING[0]);
    G.f=FILL.map(function(f){return lin(f[2],f[3],f[4],f[5],[[0,f[0]],[1,f[1]]])});
    G.band=lin(0,0,133,0,[[0,'rgba(255,255,255,0)'],[.5,'rgba(255,255,255,.75)'],[1,'rgba(255,255,255,0)']])}
@@ -37,13 +38,16 @@
   function glint(x){if(x==null)return;ctx.save();ctx.clip(P.all);ctx.transform(1,0,-.6745,1,172.700,0);ctx.translate(x,0);ctx.fillStyle=G.band;ctx.fillRect(0,-110,133,732);ctx.restore()}
   function sweep(t,d){return t<d||t>d+620?null:133*(-1.6+6.8*GL((t-d)/620))}
   function box(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s*280*U/512,s*280*U/512);ctx.translate(-256,-256)}
-  /* the word savely, letter by letter */
-  function word(t,d,dx,dy){var f=31*U,ls=-.7*U,w=0,x,y=H*.44+135*U;L.forEach(function(g){w+=g[1]/1000*f+ls});x=W/2-w/2;ctx.fillStyle='#fff';
-   L.forEach(function(g,i){var p=OUT((t-d-i*30)/420);if(p>0){ctx.save();ctx.globalAlpha=p;ctx.translate(x+dx,y+dy+18*U*(1-p));ctx.scale(f/1000,f/1000);ctx.fill(g[0]);ctx.restore()}x+=g[1]/1000*f+ls})}
+  /* the word savely, one fold after another; then a light runs over it */
+  var FOLD=bez(.3,1.1,.4,1);
+  function word(t,d,dx,dy){var f=276*U/560,gap=S.kind==='load'?34:44,g=(t-d-L.length*gap)/480;if(t<=d)return;ctx.save();ctx.translate(W/2-276*U/2+4*U+dx,H*.44+123*U+dy);ctx.scale(f,f);
+   L.forEach(function(o,i){var p=(t-d-i*gap)/260;if(p<=0)return;p=p>=1?1:FOLD(p);ctx.save();ctx.translate(o.x,o.y);if(o.side)ctx.scale(p,1);else ctx.scale(1,p);ctx.translate(-o.x,-o.y);ctx.fillStyle=o.f;ctx.fill(o.p);if(p<1){ctx.globalAlpha=.5*(1-p);ctx.fillStyle='#03291c';ctx.fill(o.p)}ctx.restore()});
+   if(g>0&&g<1){ctx.save();ctx.clip(L.all);ctx.transform(1,0,-.62,1,62,0);ctx.translate(-160+GL(g)*760,0);ctx.fillStyle=G.band;ctx.fillRect(0,-10,133,120);ctx.restore()}
+   ctx.restore()}
   /* text made on the page: [picture, x from the middle, y from the top of the text, width, height, line] */
   function text(t,d,dx,dy){var n=0;(S.text||[]).forEach(function(b){var p=OUT((t-(b[5]?d+30*n++:d-60))/(b[5]?420:380));if(p<=0)return;ctx.globalAlpha=p;ctx.drawImage(b[0],W/2+b[1]*U+dx,H*.44+104*U+b[2]*U+dy+(b[5]?18:12)*U*(1-p),b[3]*U,b[4]*U)});ctx.globalAlpha=1}
   function signing(t,dx,dy){var p=OUT((t-900)/420),q=S.greet==null?0:EASEIN((t-S.greet)/200),f=15*U/1000,y=H*.44+131*U;if(p<=0||q>=1)return;ctx.save();ctx.globalAlpha=p*(1-q);ctx.fillStyle='#bfeeda';ctx.translate(W/2-SIGNING[1]*f/2+dx,y+dy+12*U*(1-p)-10*U*q);ctx.scale(f,f);ctx.fill(G.signing);ctx.restore()}
-  function words(t,dx,dy){if(S.kind==='open'||S.kind==='load')word(t,1090,dx,dy);else if(S.kind==='signin'){if(S.greet==null)signing(99999,dx,dy);else text(99999,0,dx,dy)}else text(t,800,dx,dy)}
+  function words(t,dx,dy){if(S.kind==='open'||S.kind==='load')word(t,0,dx,dy);else if(S.kind==='signin'){if(S.greet==null)signing(99999,dx,dy);else text(99999,0,dx,dy)}else text(t,800,dx,dy)}
   /* The screen parts along the slant of the ribbon and shows its colours on the way to the app. */
   function door(t,d){
    var cx=W/2,cy=H*.44,R=W+H,far=Math.max((W-cx)*UY+cy*UX,cx*UY+(H-cy)*UX)+24;
@@ -63,7 +67,7 @@
    plane(0,1,S.greet!=null&&t>S.greet?flap(160,-.16):at(t,[[360,1,EASEIN],[520,.035],[540,.035,A1],[801,1.07,BOTH],[900,1]]),t<540?at(t,[[360,0],[520,.6]]):.6*(1-EASEOUT((t-540)/360)),S.greet!=null&&t>S.greet?307:0,t>=540);
    plane(2,1,S.greet!=null&&t>S.greet?flap(100,-.16):at(t,[[200,1,EASEIN],[400,0],[1040,0,A3],[1398,1.13,BOTH],[1516,.97,BOTH],[1600,1]]),t<1040?at(t,[[200,0],[400,.6]]):.6*(1-EASEOUT((t-1040)/460)),0,t>=540);
    if(S.full!=null&&t>=1600)glint(sweep((t-Math.max(S.full,1600))%1900,0));
-   ctx.restore();if(S.kind==='signin'){signing(t,0,0);if(S.greet!=null)text(t,S.greet+260,0,0)}else word(t,1090,0,0)}
+   ctx.restore();if(S.kind==='signin'){signing(t,0,0);if(S.greet!=null)text(t,S.greet+260,0,0)}else word(t,S.kind==='load'?800:1000,0,0)}
   /* Signed in: the logo leaves the login page, fills the screen, folds once and greets. */
   function welcome(t){
    var f=S.from,p=W1((t-120)/560),q=W2((t-120)/640),l=f[0]*(1-p),o=f[1]*(1-p),w=f[2]+(W-f[2])*p,h=f[3]+(H-f[3])*p,r=16*U*(1-p),x=f[0]+f[2]/2,y=f[1]+f[3]/2;
@@ -7379,7 +7383,7 @@ function savelyFitTrack(t){if(!t)return;var f=function(){if(innerWidth>700){t.st
     </section>
   </section>
 
-  <section class="page" id="page-financial-list">
+  <section class="page" id="page-financial-list"><div id="sv1Bg" aria-hidden="true"></div><div id="sv1Top"><div class="sv1-n savely-sv1-n" aria-live="off"></div><div class="sv1-s"><span class="sv1-p"></span><span class="sv1-d"></span></div></div><span id="sv1Until" hidden></span><button type="button" id="sv1Bank" aria-label="Show all savings" hidden><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div id="sv1Cap"></div><div id="sv1Tabs" role="tablist" aria-label="Savings graph" data-at="0"><i aria-hidden="true"></i><button type="button" role="tab" data-t="day" aria-selected="true">Day</button><button type="button" role="tab" data-t="time" aria-selected="false">Time</button><button type="button" role="tab" data-t="fore" aria-selected="false">Prediction</button></div>
     <div class="cards" id="financialCategoryStats"></div>
         <div class="panel" id="savingsTrendPanel" style="margin-bottom:18px">
       <div class="panel-head"><div><h2>Savings growth by bank</h2><div class="panel-sub">Live comparison of current savings balances across your banks and digital wallets.</div></div><div class="savings-head-right" onclick="event.stopPropagation()"><span class="panel-sub" id="savingsTrendMeta">Savings only</span><div class="savings-month-bar" id="savingsTrendMonthBar"><button type="button" class="savings-month-arrow" id="savingsMonthPrev" aria-label="Previous month" onclick="savingsTrendShiftMonth(-1)">‹</button><select id="savingsMonthSelect" aria-label="Choose month" onchange="savingsTrendSetMonth(this.value)" hidden></select><div class="smp" id="savingsMonthPicker"></div><button type="button" class="savings-month-arrow" id="savingsMonthNext" aria-label="Next month" onclick="savingsTrendShiftMonth(1)">›</button><button type="button" id="savingsMonthNow" onclick="savingsTrendSetMonth('')">This month</button></div></div></div>
@@ -11890,7 +11894,7 @@ function renderSavingsTrend(){
  legend.innerHTML=entries.map(e=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.color||'#15966d'}"></span>${esc(e.name)}: ${peso(e.value)}</span>`).join('');
  {
   const pIdx=monthKeys.indexOf(activeMonthKey);
-  return savelyDrawModernTrend({canvas,legend,allSavingsItems,monthStart,monthEnd,prevStart:pIdx>0?monthStartOf(monthKeys[pIdx-1]):null,isCurrentMonth,nowTs,bankColor,height:window.savelySavH?savelySavH(SAV_H):SAV_H});
+  return savelyDrawModernTrend(Object.assign({canvas,legend,allSavingsItems,monthStart,monthEnd,prevStart:pIdx>0?monthStartOf(monthKeys[pIdx-1]):null,isCurrentMonth,nowTs,bankColor,height:window.savelySavH?savelySavH(SAV_H):SAV_H},window.savelySavRange?savelySavRange(isCurrentMonth,nowTs,monthStart):null));
  }
  const graphViewport=canvas.parentElement;
  const prevScrollLeft=graphViewport.scrollLeft;
@@ -12161,7 +12165,7 @@ function savelyBuildHourly(e){
  const lab=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:dec,maximumFractionDigits:dec});
  ctx.font='450 13px "Savely Geist",system-ui,sans-serif';
  const lw=Math.max(...[0,1,2,3,4].map(j=>ctx.measureText(lab(aMin+st*j)).width));
- const pad={l:Math.max(50,Math.ceil(lw)+16),r:14,t:50,b:34},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
+ const pad=window.savelySavTimePad&&savelySavTimePad()||{l:Math.max(50,Math.ceil(lw)+16),r:14,t:50,b:34},plotW=width-pad.l-pad.r,plotH=height-pad.t-pad.b;
  const xOf=h=>pad.l+(h/24)*plotW,yOf=v=>pad.t+plotH-((v-aMin)/(aMax-aMin))*plotH;
  const hourLabel=h=>{const x=h%24;return (x%12===0?12:x%12)+(x<12?'am':'pm');};
  const every=[1,2,3,4,6,12].find(n=>n*plotW/24>=40)||12;
@@ -12312,7 +12316,7 @@ function savelyDrawModernTrend(o){
  const candleColor=(delta,previous)=>{const pct=Math.abs(delta)/Math.max(Math.abs(previous),1);return delta>0?css2('--chart-save','#0b7a4b'):css2('--red','#b3261e');};
  function draw(hover){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-  if(any&&window.savelySavDraw&&savelySavDraw({canvas,ctx,width,height,pad,plotH,step,D,last,days,prevSeries,isCurrentMonth,axisMin,axisMax,xOf,yOf,short,textColor,color,ink},hover)){savelyTrendBlink(canvas,null,null);return;}
+  if((any||window.savelySv1&&savelySv1())&&window.savelySavDraw&&savelySavDraw({canvas,ctx,width,height,pad,plotH,step,D,last,days,prevSeries,isCurrentMonth,axisMin,axisMax,xOf,yOf,short,textColor,color,ink},hover)){savelyTrendBlink(canvas,null,null);return;}
   // grid + y labels
   ctx.font='450 13px "Savely Geist",system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
   for(let j=0;j<=4;j++){
@@ -12460,7 +12464,7 @@ let savingsTrendResizeQueued=false;
   if(!root.contains(e.target)){if(open){open=false;render();}return;}
   const t=e.target.closest('[data-smp-toggle],[data-smp-year],[data-smp-page],[data-smp-back],[data-smp-month]');if(!t)return;
   e.stopPropagation();
-  if(t.dataset.smpToggle){open=!open;view='year';page=Math.max(0,Math.floor(ctx().years.indexOf(+ctx().active.slice(0,4))/9));render();}
+  if(t.dataset.smpToggle){open=!open;view=window.savelySv1&&savelySv1()?'month':'year';year=+ctx().active.slice(0,4);page=Math.max(0,Math.floor(ctx().years.indexOf(+ctx().active.slice(0,4))/9));render();}
   else if(t.dataset.smpYear){year=+t.dataset.smpYear;view='month';render();}
   else if(t.dataset.smpPage){page=Math.max(0,page+(+t.dataset.smpPage));render();}
   else if(t.dataset.smpBack){view='year';render();}
@@ -17022,7 +17026,7 @@ body.dark-theme .app > .sidebar .nav button.active {
     sync:syncVisibility
   };
 })();
-</script><script>savelyRibbon.at(0.34)</script>
+</script>
 
 <style id="savely-global-consistent-typography-v1">
 /*
@@ -18543,7 +18547,7 @@ window.addEventListener('pageshow',()=>{
  if(page&&page.classList.contains('active')&&!window.__savelyLocationUserStopped&&(window.__savelyLiveLocationWatchId===null||window.__savelyLiveLocationWatchId===undefined))startSavelyLiveLocation();
 });
 savelyRestoreLocationState();
-</script>
+</script><script>savelyRibbon.at(0.34)</script>
 
 <script id="savely-goal-menu-dismiss-v1">
 document.addEventListener('click',function(event){
@@ -20689,7 +20693,7 @@ document.addEventListener('keydown',function(event){
   if(form&&!form.hidden)closePersonalEventForm();
  }
 });
-</script><script>savelyRibbon.at(0.4)</script>
+</script>
 
 
 <style id="savely-calendar-filter-switch-fix-v1">
@@ -22055,7 +22059,7 @@ html body #page-salary .salary-year-picker-trigger .salary-year-picker-caret{
   const head=document.querySelector('#page-salary .salary-calendar-head');
   if(row && head && !row.contains(head)) row.appendChild(head);
 })();
-</script>
+</script><script>savelyRibbon.at(0.4)</script>
 
 
 <style id="savely-salary-countdown-vertical-center-v1">
@@ -24409,7 +24413,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
   }
   dots.forEach((b,i)=>b.onclick=()=>go(i));
   // the graph follows the finger / mouse while sliding
-  s.addEventListener('pointerdown',e=>{from={x:e.clientX,y:e.clientY,on:false};});
+  s.addEventListener('pointerdown',e=>{if(window.savelySv1&&savelySv1())return;from={x:e.clientX,y:e.clientY,on:false};});
   window.addEventListener('pointermove',e=>{
    if(!from)return;const dx=e.clientX-from.x,dy=e.clientY-from.y;
    if(!from.on){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;from.on=true;track.style.transition='none';}
@@ -24436,7 +24440,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
  }
  init();
 })();
-</script><script>savelyRibbon.at(0.46)</script>
+</script>
 <script id="savely-day-time-details">
 (function(){
  let view='day',picked=null;
@@ -24946,7 +24950,7 @@ body.doomsday-theme .doom-bar{display:block}
   if(!b)return;lastBtn=b;window.savelyDoomDots(b);
  },true);
 })();
-</script>
+</script><script>savelyRibbon.at(0.46)</script>
 <script>
 (function(){
  // Savings page graph: slim bars for Day, Time and the prediction.
@@ -25496,30 +25500,30 @@ html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td:nth-child(5) .interest-chip{display:inline-block!important;margin:0!important;padding:4px 9px!important;border-radius:12px!important;background:rgba(255,255,255,.42)!important;font-size:12px!important;line-height:16px!important;font-weight:500!important;letter-spacing:0!important}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td:nth-child(5) .interest-sub{display:block!important;margin:0!important;font-size:12.5px!important;line-height:17px!important;letter-spacing:-.05px!important;color:rgba(0,0,0,.8)!important;white-space:nowrap!important}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb{display:block!important;position:absolute!important;inset:0!important;z-index:0!important;padding:0!important;border:0!important;border-radius:inherit!important;overflow:hidden!important;pointer-events:none!important;container-type:size!important;clip-path:inset(0 round 20px)!important}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{position:absolute!important;display:grid!important;place-items:center!important;right:15px!important;bottom:17px!important;width:var(--s)!important;height:var(--s)!important;--s:clamp(60px,19.200cqw,84px)!important;border-radius:50%!important;overflow:hidden!important;background:color-mix(in srgb,var(--kt) 62%,#1c2b27) center/100% 100% no-repeat!important;background-image:var(--img,none)!important;-webkit-mask:var(--fade)!important;mask:var(--fade)!important;--fade:linear-gradient(285deg,#000 0%,#000 34%,rgba(0,0,0,.72) 58%,rgba(0,0,0,.3) 82%,rgba(0,0,0,.14) 100%)!important;color:#fff!important;font-size:calc(var(--s)*.27)!important;line-height:1!important;font-weight:600!important;font-style:normal!important;letter-spacing:0!important}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row[data-tint]{background:var(--g1)!important}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb::before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(118deg,var(--g1,transparent) 0%,var(--g2,transparent) 42%,var(--g3,transparent) 100%)!important}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{position:absolute!important;display:block!important;--k:clamp(56px,19cqw,74px)!important;--x:15px!important;--y:15px!important;right:var(--x)!important;bottom:var(--y)!important;width:calc(var(--k)*var(--sq,1))!important;aspect-ratio:var(--ar,1)!important;-webkit-mask:var(--sil,linear-gradient(transparent,transparent)) center/100% 100% no-repeat!important;mask:var(--sil,linear-gradient(transparent,transparent)) center/100% 100% no-repeat!important;background:linear-gradient(300deg,#fff 0%,rgba(255,255,255,.95) 22%,rgba(255,255,255,.62) 58%,rgba(255,255,255,.4) 100%)!important}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row[data-wide] > td.lb i{--k:clamp(54px,19.5cqw,76px)!important;--x:16px!important;--y:41px!important}
 @container (max-width:330px){
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{bottom:36px!important;--s:64px!important}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{--k:58px!important;--x:14px!important;--y:36px!important}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row[data-wide] > td.lb i{--k:56px!important;--x:14px!important;--y:42px!important}
 }
-@container (max-width:262px){
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{right:12px!important;bottom:42px!important;--s:52px!important}
-}
-@media(max-width:560px){@container (max-width:388px){
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{bottom:47px!important;--s:56px!important}
-}}
 @media(min-width:561px){
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row:not(:has(.interest-chip)) > td:nth-child(5){padding-right:96px!important}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td:nth-child(5){flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
 }
 }
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{transform-origin:100% 100%}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-180%) skewX(-18deg)}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:38%;background:linear-gradient(90deg,transparent,#fff,transparent);transform:translateX(-180%) skewX(-18deg)}
 @media(prefers-reduced-motion:no-preference){
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row:active{transform:scale(.982)}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i{animation:lb-drift 7s ease-in-out calc(var(--n)*-.9s) infinite alternate}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in{animation:lb-card .55s cubic-bezier(.2,.85,.3,1) calc(var(--d,0)*80ms) backwards}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td.lb i{animation:lb-drift 7s ease-in-out calc(var(--n)*-.9s) infinite alternate,lb-slide .95s cubic-bezier(.16,.9,.25,1) calc(160ms + var(--d,0)*80ms) backwards}
-html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td.lb i::after{animation:lb-shine 1s ease-in-out calc(820ms + var(--d,0)*80ms) both}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row > td.lb i::after{animation:lb-shine 7.5s ease-in-out calc(2.6s + var(--n)*.35s) infinite}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in{animation:lb-card .45s cubic-bezier(.2,.85,.3,1) calc(var(--d,0)*80ms) backwards}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td.lb::before{animation:lb-flood .95s cubic-bezier(.3,.7,.2,1) calc(90ms + var(--d,0)*80ms) backwards}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td.lb i{animation:lb-drift 7s ease-in-out calc(var(--n)*-.9s) infinite alternate,lb-slide .9s cubic-bezier(.16,.9,.25,1) calc(300ms + var(--d,0)*80ms) backwards}
+html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td.lb i::after{animation:lb-once 1s ease-in-out calc(960ms + var(--d,0)*80ms) both}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td:nth-child(1),
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td:nth-child(2){animation:lb-text .5s cubic-bezier(.2,.85,.3,1) calc(60ms + var(--d,0)*80ms) backwards}
 html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active #savingsListTable#savingsListTable#savingsListTable tbody tr.financial-draggable-row.lb-in > td:nth-child(4),
@@ -25533,35 +25537,79 @@ html body[data-sv][data-cd="g5"] #page-financial-list#page-financial-list.active
 }
 }
 @keyframes lb-card{from{opacity:0}}
-@keyframes lb-slide{from{translate:78px 52px;rotate:10deg}}
+@keyframes lb-flood{from{clip-path:circle(0 at 88% 82%)}to{clip-path:circle(135% at 88% 82%)}}
+@keyframes lb-slide{from{translate:46px 40px;rotate:12deg;scale:.8;opacity:0}}
 @keyframes lb-text{from{opacity:0;transform:translateY(12px)}}
 @keyframes lb-pop{from{transform:scale(0)}}
-@keyframes lb-shine{from{transform:translateX(-180%) skewX(-18deg)}to{transform:translateX(420%) skewX(-18deg)}}
-@keyframes lb-drift{from{transform:none}to{transform:translate(-4px,-3px) rotate(-1.4deg)}}
+@keyframes lb-once{from{transform:translateX(-180%) skewX(-18deg)}to{transform:translateX(420%) skewX(-18deg)}}
+@keyframes lb-shine{0%{transform:translateX(-180%) skewX(-18deg)}16%,100%{transform:translateX(420%) skewX(-18deg)}}
+@keyframes lb-drift{from{transform:none}to{transform:translate(-5px,-3px)}}
 </style>
 <script id="savely-card-logos-script">
-/* Savings cards: the bank's own logo in the lower right corner of its card, fading toward the text. Looks only; records are not touched. */
+/* Savings cards: each card takes its bank's colour, with the bank's logo in white in the lower right corner. Looks only; records are not touched. */
 (function(){
  var table=document.getElementById('savingsListTable'),page=document.getElementById('page-financial-list');if(!table||!page||!window.MutationObserver)return;
- var was=false,seen=new Set(),still=matchMedia('(prefers-reduced-motion:reduce)');
+ var N=320,made=new Map(),waiting=[],busy=false,was=false,seen=new Map(),still=matchMedia('(prefers-reduced-motion:reduce)');
+ var later=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:300})}:function(f){setTimeout(f,20)};
+ function load(src){return new Promise(function(ok,no){var m=new Image();m.onload=function(){ok(m)};m.onerror=no;m.src=src})}
+ function rgb(s){var c=document.createElement('canvas');c.width=c.height=1;var x=c.getContext('2d');x.fillStyle='#64748b';x.fillStyle=s||'#64748b';x.fillRect(0,0,1,1);return [].slice.call(x.getImageData(0,0,1,1).data,0,3)}
+ /* light, medium and deep version of one colour */
+ function tints(c){
+  var l=c.map(function(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}),r=l[0],g=l[1],b=l[2],L=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),M=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),S=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b),
+   i=.2104542553*L+.793617785*M-.0040720468*S,a=1.9779984951*L-2.428592205*M+.4505937099*S,e=.0259040371*L+.7827717662*M-.808675766*S,C=Math.hypot(a,e),h=(Math.atan2(e,a)*180/Math.PI+360)%360,o=function(x,m){
+    /* as strong as a screen can show, and no stronger: otherwise the gradient gets a hard edge */
+    var k=Math.min(C,m),p,q,w,y,ok=function(v){return v>-.001&&v<1.001};for(y=0;y<60;y++){p=Math.pow(x+.3963377774*k*Math.cos(h*Math.PI/180)+.2158037573*k*Math.sin(h*Math.PI/180),3);q=Math.pow(x-.1055613458*k*Math.cos(h*Math.PI/180)-.0638541728*k*Math.sin(h*Math.PI/180),3);w=Math.pow(x-.0894841775*k*Math.cos(h*Math.PI/180)-1.291485548*k*Math.sin(h*Math.PI/180),3);
+     if(ok(4.0767416621*p-3.3077115913*q+.2309699292*w)&&ok(-1.2684380046*p+2.6097574011*q-.3413193965*w)&&ok(-.0041960863*p-.7034186147*q+1.707614701*w))break;k*=.97}
+    return 'oklch('+x.toFixed(3)+' '+k.toFixed(4)+' '+h.toFixed(1)+')'};
+  return [o(.9,.075),o(.84,.11),o(Math.max(.64,Math.min(i,.74)),.18)]}
+ function sat(a,b,c){var M=Math.max(a,b,c),m=Math.min(a,b,c);return (M-m)*(M/255)}
+ /* The logo's main colour, and its silhouette: whatever differs from the logo's own background, without small specks. */
+ function trace(img,text,own){
+  var c=document.createElement('canvas'),k,u,v,i;c.width=c.height=N;var x=c.getContext('2d',{willReadFrequently:true});
+  if(text){x.fillStyle='#000';x.fillRect(0,0,N,N);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='600 '+Math.round(N*.27)+'px "Savely Geist",sans-serif';x.fillText(text,N/2,N/2)}
+  else{x.imageSmoothingQuality='high';x.drawImage(img,0,0,N,N)}
+  var d=x.getImageData(0,0,N,N),p=d.data,ring=[];
+  for(k=0;k<360;k+=5){u=Math.round(N/2+N*.455*Math.cos(k*Math.PI/180));v=Math.round(N/2+N*.455*Math.sin(k*Math.PI/180));i=(v*N+u)*4;if(p[i+3]>200)ring.push([p[i],p[i+1],p[i+2]])}
+  var out={tint:own};if(!ring.length)return out;
+  var bg=[0,1,2].map(function(q){var s=ring.map(function(r){return r[q]}).sort(function(a,b){return a-b});return s[s.length>>1]});
+  if(!text){var main=sat(bg[0],bg[1],bg[2])>70?bg:null;if(!main){var H={},best=null;for(v=0;v<N;v+=3)for(u=0;u<N;u+=3){if(Math.hypot(u-N/2,v-N/2)>N*.46)continue;i=(v*N+u)*4;if(p[i+3]<200||sat(p[i],p[i+1],p[i+2])<80)continue;k=(p[i]>>4)+','+(p[i+1]>>4)+','+(p[i+2]>>4);var t=H[k]||(H[k]=[0,0,0,0]);t[0]++;t[1]+=p[i];t[2]+=p[i+1];t[3]+=p[i+2];if(!best||t[0]>best[0])best=t}main=best?[best[1]/best[0],best[2]/best[0],best[3]/best[0]]:null}if(main)out.tint=tints(main)}
+  var A=new Float32Array(N*N),id=new Int32Array(N*N),size=[0],n=0,tot=0;
+  for(v=0;v<N;v++)for(u=0;u<N;u++){k=v*N+u;i=k*4;if(p[i+3]<128||Math.hypot(u-N/2,v-N/2)>N*.43)continue;var a=(Math.hypot(p[i]-bg[0],p[i+1]-bg[1],p[i+2]-bg[2])/441-.2)/.16;a=a<0?0:a>1?1:a;A[k]=a*a*(3-2*a)}
+  for(k=0;k<N*N;k++)if(A[k]>.12&&!id[k]){n++;var count=0,stack=[k];id[k]=n;while(stack.length){var z0=stack.pop();if(A[z0]>.5)count++;[z0-1,z0+1,z0-N,z0+N].forEach(function(e){if(e>=0&&e<N*N&&A[e]>.12&&!id[e]){id[e]=n;stack.push(e)}})}size[n]=count;tot+=count}
+  if(tot<N*N*.004)return out;
+  var x0=N,x1=0,y0=N,y1=0;for(v=0;v<N;v++)for(u=0;u<N;u++){k=v*N+u;i=k*4;var b=size[id[k]]>tot*.03?A[k]:0;p[i]=p[i+1]=p[i+2]=255;p[i+3]=b*255;if(b>.5){if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}}
+  if(x1<=x0||y1<=y0)return out;x.putImageData(d,0,0);
+  var w=x1-x0+1,h=y1-y0+1,pad=3,z=document.createElement('canvas'),up=Math.min(3,560/w);z.width=Math.ceil((w+pad*2)*up);z.height=Math.ceil((h+pad*2)*up);var q=z.getContext('2d');q.imageSmoothingQuality='high';q.filter='blur('+(up*1.2).toFixed(1)+'px)';q.drawImage(c,x0,y0,w,h,pad*up,pad*up,w*up,h*up);
+  /* soften, then sharpen again: small logos get clean curves at this size */
+  var e=q.getImageData(0,0,z.width,z.height),o=e.data;for(k=3;k<o.length;k+=4){var g=(o[k]/255-.36)/.26;g=g<0?0:g>1?1:g;o[k-3]=o[k-2]=o[k-1]=255;o[k]=g*g*(3-2*g)*255}q.putImageData(e,0,0);
+  return new Promise(function(ok){z.toBlob(function(f){if(f){out.url='url("'+URL.createObjectURL(f)+'")';out.ar=z.width/z.height;out.sq=Math.pow(w/h,.38);out.wide=w/h>1.7}ok(out)})});
+ }
+ function show(row,spot,r){if(!spot.isConnected)return;if(r&&r.tint){row.dataset.tint='1';r.tint.forEach(function(c,i){row.style.setProperty('--g'+(i+1),c)})}
+  if(r&&r.url){spot.style.setProperty('--sil',r.url);spot.style.setProperty('--ar',r.ar.toFixed(3));row.style.setProperty('--sq',r.sq.toFixed(3));if(r.wide)row.dataset.wide='1'}spot.ready=true;if(row.classList.contains('lb-wait')&&eye)eye.observe(row)}
+ function next(){if(busy||!waiting.length)return;if(!was&&window.savelyRibbon&&savelyRibbon.busy()){if(!next.held){next.held=true;savelyRibbon.onDoor(function(){next.held=false;setTimeout(next,1200)})}return}
+  busy=true;var j=waiting.shift(),go=function(){
+  Promise.resolve(j.src?load(j.src).then(function(m){return trace(m,'',j.own)}):trace(null,j.text,j.own)).catch(function(){return {tint:j.own}}).then(function(r){made.set(j.key,r);j.to.forEach(function(t){show(t[0],t[1],r)});busy=false;next()})};if(was)go();else later(go)}
  function dress(){
-  var rows=table.querySelectorAll('tbody tr.financial-draggable-row');
-  rows.forEach(function(row,n){
+  table.querySelectorAll('tbody tr.financial-draggable-row').forEach(function(row,n){
    if(row.querySelector(':scope > td.lb'))return;
    var badge=row.querySelector('.financial-bank-logo');if(!badge)return;
-   var img=badge.querySelector('img'),text=img?'':badge.textContent.trim().slice(0,4);if(!img&&!text)return;
-   var cell=document.createElement('td'),spot=document.createElement('i');cell.className='lb';cell.setAttribute('aria-hidden','true');
-   if(img)spot.style.setProperty('--img','url("'+img.src+'")');else spot.textContent=text;
-   cell.append(spot);row.append(cell);row.style.setProperty('--n',Math.min(n,9));greet(row);
-  });
+   var img=badge.querySelector('img'),text=img?'':badge.textContent.trim().slice(0,4),key=img?img.src:'text:'+text;if(!img&&!text)return;
+   var cell=document.createElement('td'),spot=document.createElement('i');cell.className='lb';cell.setAttribute('aria-hidden','true');cell.append(spot);row.append(cell);row.style.setProperty('--n',Math.min(n,9));
+   if(made.has(key)){show(row,spot,made.get(key));greet(row);return}
+   greet(row);var j=waiting.find(function(w){return w.key===key});if(j)j.to.push([row,spot]);else waiting.push({key:key,src:img?img.src:'',text:text,own:tints(rgb(getComputedStyle(row).getPropertyValue('--kt').trim())),to:[[row,spot]]});
+  });next();
  }
- /* Each card plays once per visit, when it scrolls into view. Redrawing the list does not replay it. */
- var eye=window.IntersectionObserver?new IntersectionObserver(function(list){var d=0;list.forEach(function(x){if(!x.isIntersecting)return;var row=x.target;eye.unobserve(row);seen.add(row.dataset.financialItemId);row.style.setProperty('--d',d++);row.classList.remove('lb-wait');row.classList.add('lb-in');setTimeout(function(){row.classList.remove('lb-in')},2600)})},{rootMargin:'0px 0px -84px 0px',threshold:.12}):null;
- function greet(row){if(!eye||still.matches||!page.classList.contains('active')||seen.has(row.dataset.financialItemId))return;row.classList.add('lb-wait');eye.observe(row)}
- function visit(){var on=page.classList.contains('active'),start=on&&!was;if(!on&&was&&eye){eye.disconnect();table.querySelectorAll('.lb-wait,.lb-in').forEach(function(r){r.classList.remove('lb-wait','lb-in')})}was=on;if(start){seen.clear();table.querySelectorAll('tbody tr.financial-draggable-row').forEach(function(r){if(r.querySelector(':scope > td.lb')){r.classList.remove('lb-in');greet(r)}})}dress()}
+ /* Each card plays once per visit, when it scrolls into view and its colours are ready. Redrawing the list does not replay it. */
+ var eye=window.IntersectionObserver?new IntersectionObserver(function(list){var d=0;list.forEach(function(x){if(!x.isIntersecting)return;var row=x.target;eye.unobserve(row);row.classList.remove('lb-wait');play(row,d);seen.set(row.dataset.financialItemId,{t:performance.now(),d:d++})})},{rootMargin:'0px 0px -84px 0px',threshold:.12}):null;
+ function play(row,d){row.style.setProperty('--d',d);row.classList.add('lb-in');clearTimeout(row.lbEnd);row.lbEnd=setTimeout(function(){row.classList.remove('lb-in')},2600)}
+ /* The list is often redrawn while a card is still arriving: the new card goes on from the same moment. */
+ function greet(row){if(!eye||still.matches||!page.classList.contains('active'))return;var s=seen.get(row.dataset.financialItemId);
+  if(s){var t=performance.now()-s.t;if(t<2200&&row.getAnimations){play(row,s.d);row.getAnimations({subtree:true}).forEach(function(a){if(/^lb-(card|flood|slide|text|pop|once)$/.test(a.animationName||''))a.currentTime=t})}return}
+  row.classList.add('lb-wait');var i=row.querySelector(':scope > td.lb > i');if(i&&i.ready)eye.observe(row);else setTimeout(function(){if(row.classList.contains('lb-wait'))eye.observe(row)},1500)}
+ function visit(){var on=page.classList.contains('active'),start=on&&!was;if(!on&&was&&eye){eye.disconnect();table.querySelectorAll('.lb-wait,.lb-in').forEach(function(r){clearTimeout(r.lbEnd);r.classList.remove('lb-wait','lb-in')})}was=on;if(start){seen.clear();table.querySelectorAll('tbody tr.financial-draggable-row').forEach(function(r){if(r.querySelector(':scope > td.lb')){r.classList.remove('lb-in');greet(r)}})}dress()}
  new MutationObserver(dress).observe(table,{childList:true,subtree:true});
  new MutationObserver(visit).observe(page,{attributes:true,attributeFilter:['class']});
- visit();
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(visit);else visit();
 })();
 </script>
 <style id="savely-notify-css">
@@ -25937,6 +25985,271 @@ html.savely-app #page-settings.st-vh .version-history-grid > div::before{animati
  var live=$('settingsLiveDateTime');if(live)new MutationObserver(function(){if(was)clock()}).observe(live,{childList:true,subtree:true,characterData:true});
  if(window.savelyRibbon)savelyRibbon.onDoor(function(){if(was&&at==='home')play(st,2200)});
  visit();
+})();
+</script>
+<style id="savely-app-savings">
+@font-face{font-family:'Savely Number';src:url(data:font/woff2;base64,d09GMgABAAAAAAokAA8AAAAAE0AAAAnKAAEAQgAAAAAAAAAAAAAAAAAAAAAAAAAAG4V+HE4GYD9TVEFUSABUEQgKk0SPfAE2AiQDbAs4AAQgBYViByAMBxs6ECOSkNZ0Qf11AqdDhjll+oNkMMHiwRWzikkEFt2Xf+a80cs3ll/JAGYEDnAvdu9WTUTrWmGC/+/347f2uf6+mZNUk0rodBKJhCeGkMl4IkRCoiQu/xCH+rI7NlDAKhLhgHTO815ApEJj/yHcrAYq6SlqwYMcwa5FNNA6waSmiIcV9RNx+y+A/7W5jFIT8oniCd2Aodf+71z+bJwc2AG6eWC/5w9JqbOpsEeMW9ry8Dbdu9+6G5rhLMG6NaQlnvjqgm3QIEwD8Idrr95b9Y+yCjrAFUXheBP4Heu+VbXgGv8tKmxiExzYQHXAumVtLfGu9wLJaf+XAQKNWdts0TeSAO3H00QFtPOASgR0NN+ogAwExDOZafwlkzxoccx18MJLr7z20Sdf/faHtBDjeEFWNPoNGBb4QGAiyHka0krAgAMeBBBBBgU0oD8yAIZzSWogiUhiJJWQFEnEsUauSeL0lxsoNKQhKiMqIb4TGzwCHnomfaFVO6pfcV/IrQyt3h1zdy+oQtQ3BwIq9RlXGkL1oj4JJBZsj3M+QC2oMAROpsZZTuwEqAkqyzadhi6qLehCTcJdAkUM1ocoNaCqFJOYTlRssSy+ERU0GagkcfX1rB5NXUDNUBF1bDV0tGaL2lFnk/bb/e1zqLQ2yAJUH3WSJV1C1FeMOhgqX68lCPM+kbbGJDKeCDgN6TegGDKshcgQB1o0osAU4lhl5rHZYbiyaNPaLCEtvExpuMHv/HGvK62yIoLMihoGwgc/jHYLBNgKyHBJSEuwPTgmbJsxeG/6cfMR2JNOJEZi4LvJ+bT7/L+Ef9GBKgzbsNfYpDYalOVA73tglZ3VmqtIwPM5Yolk6G5xiSBpJUOnNCE26OEZoACauVUJhm4yHEUE7/jdG5kxk9YdzacrgUkrNpPH9ob6f20Jq/bLhg0Y0k8U6QAyAmAfLMAdgl8A8/FyjFTciGd9Z40gfOKgu8zM9iwsdnf2dnf1rHR19zR+Zq5ncbFTcqUES44swEYFR8gpioTjeWBQquaWQ5GEhD9Md6wm35+TQ4yeDu7JEUGaaDebLfPILJrVUr5btdAOvds9KcHBtqopII0rXR/n5y67yDmjUWoHZEVSUBJHsGhQkFjNZ3KEj3GO03+gtpKKxb8PGlGuD2QamJZisQtskIJESYq+Jduoq3vt+UelZ7DAdMV8rL4kAXHrSQ2m5ppJ7xcKubMefK1l0souKtywtJgpxpNm1ftFGhXjVlIJmDazHh2BwFpgHxuWIDXTqGTAbNf2XKVWZVNYXXYlrMD0O417DBu3XXMdPZ4r7Gcrhl/mf+9z9dyyqLrOuttgzAX5+cp3a9prPXWup06713qIBMmBIEe0290EYcxakWUfk9mrMx+cZ2Heobo2nP3BL6XFOkZyAU0sOayc3t3KzlVk4TyDcuBsaNIh/4Vm5pdp5NZVtBNwu4RrgzIrioj8cy809I81/3nIHmenQVLQjMiq2I3or8dh9c2iwYx8DV7DzloViSeWR71nlcKKdb2ZOdS1INFnmWk3Li1/aUB+VuYTbmZm1A1a41hFd+++0hGw8Pj5Os/MX26B8CxICX/6+VWKFdSOIUu55owPLOntKTcqHj794+nCemeOXADM6p/gfyQZRFt8gO/cIuTzsMp4Z4uZ7gy9eR7kJRWeIl67ABptq5rM6W6PK7fCDJjXdb+MzLlmDbPU14+us3Xu99WH5s6FrloC3DpS1NkSruVM+ac9Xl8gILrx8CExd+R2fWSLYN0NhSD1DQhJ2d1Y0qadD8a9ecIMQm3PsesuqwbOXR/LohHOg4oh8zK2zq/gI8eUGC1pFEL+EqSB8bUBhrRnTN+TxTQ8/IZx5eAi/NEPf3GVH9lgxboulUgFrQTLtsJDjv2ZLXdAEVLh8fIzoRWOffD5SWBvsdXqQNRtUAUGtSyoQi/TutovIEjQ6A5GV6kjBQ731luE0t1+llrtZ62UCS65HWHB8AxPxp+1XskUTPXJpfxZCV7hn/r49J/O441UkaFQTeuKOt2Bkf5TTmWmWVJcH6rsp7TYxp3dZzH0D09QYwa2azzYhYhH9gWZ8u5R9MycD+Hh548psYlNseB5tRJ2bH1ofkG+7g+V6hSrSPzyD19yZS9rgaq6xlF/RrYGr/nOIiKhSC3qPqsUlq/DMpOobUH4roaeceHi8glE8I2WkfO66Fndd+DnkVas/8ATpSMDRVAkf5CvXX+LDecJn16ukQZVbwdX0aChnvJyZyZU1btSHoN4eAKzKG6qd64iF4Cg+iZ4P8MDxv0AQshk4CcDniZe7xAkTwtuFfQiitBudtPglGsaXWC9dnStDVrvbfTPrYYuAkRGLOvstZiYpcePqYMXjlws4Y09rvdtg9NuKwzS3uh67I/xtFjaplPws4C9bdl7U9+5K2Jx/TDngGxI1mILaK9yFN1SjAKnSMbHIZ4Yd78itib1VnLExSezyt5F4cEHvoKb3vTmrckbtKve/Rlc0gcfCuxf2BLsgXbB6W3l0dEVgX3KCxIAaSFC7QO0IhDUfgbl6XnGqxtEKcls0VSPFFhPEpuxhvM2heIye0BtXviSAQvJXwlb2pdoPNDJfLtNiOcDLr/sObQzUkB6B/NaB8PlCQVeM9TQKPdB+SClyZGOQoN0pCGmxFC2fswKSW3PrxJLArUIDhefSCu92VUxH6C9x1aGxhZg8RPC77wqEGx64M3veehrWMiazUr1Jo32kHoQkM/i00PkAaTlomS4vi/AgbM8r9kcr3q8nzpsnwHO0GA3wBPXx/PH/z1r7sAcADjM/3wIJEhO/mYFo5MU129dzv0DeG8PXwLgu9x35P8+UrkH+14AbgWJoLjpsXSfQg88ew0kdvt1pAASLaBPFsALG1BEL2BHErAiPCSqQJe+QY9msqwCtBFDQgxoAAYh0Eei2aD6rVAfAgYs1/3/P9IMYKU+wE1/sSLB2qxO93W6ou9m04u3iU59AS9g4slpj/JMe8o850Zij/RVtCHbtcSNjqeHGwkWQSaeaI1hntHEPC/RGUZtD73+OAioqlmpIW/REgLMzMjMDJbIgHk9Vtx+VlXJtMUv9KdVEYg11bXQOQIF/WxHWn82i7CkijXBkAHOI9Q0OaBQi/IVsJYZBkwrQycghEvy5jXkg69/2kqoGUemRuMcZtet5hah1wqsYRrWiDAnlrGo1cFPaTAxMDIycfJLGBHjHKa/4HZGfwFJSZnQlF9dAVP9RQsI1YrvaxplZGBnYGFhMGfeMjY6i5smzW6+kdYepnfcKV04W94BTGthJuStykmb3yWwtLy5zdQ8bl5ZvrEe37T68sfexuKbXbCt7pP0/1uufS8AAA==) format('woff2');font-weight:600;font-display:block;unicode-range:U+0020-007E,U+2022}@font-face{font-family:'Savely Number';src:url(data:font/woff2;base64,d09GMgABAAAAAAMIABAAAAAABmQAAAKuAAEAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhQbIBwqBmA/U1RBVEgANBEICnyBEQE2AiQDCAsGAAQgBYViByAMBxtdBQguBpwyOzVSITqSPNtHXiKW1Hh8JMeNh/qx/53df7+Ik/Aqok2TSyOKWBLtVIbI0FUjlMT7a7/2FtNKYn48Nftmd3tYhkalRELXFH06FQhjd1toEQcY5dSnkclSap7K/3XrtdsvkOt5uTXRHoALuNQ9flNegoFGURQG1AQYBVSf4Kub2gZ7eQhDShhBAnu2IdAEiDpGgyHn0OKlhQbsKVCpAODcsTQ25p0c2IolOKPXoOSC3GibvPi0wKp3YxNbfADZWFNdSsoC+BacQg2exsyNNp/8H6Ccj+sIyIa8jTGOhVCnCl02MNnG4SOrG4SjFzMoxdHdDEYhFW2QkNEJCyAkUZsbARId2xSpbxkjlmwwZv4rFfhTgQBHd9kpQoKCGkwApgBQADWllNK91Y9GzdHoUApH4pe+xInPDQ0Tfdp2Of7xY8Pa6sbSE6g8r2yuPFZe3scNbO26XVoTMD8d/j71LDAbMr3WrBdRt475t7fbx24DzIcQFj54f7O5dfbv3mbVP/jRvOop4O+mqw+VP39t7a56ghoJgi/HpyjBBASvZ66n6Y9eCGm3Xdtt43cqAk3uWqLU4zUnCIu9QWqJOqiyPj39wkK19Tng1ZifV7mgrxsBoSkHIDXkWKjVVgvujLPmi5Mpri2xaAyMYGNhY0NoYJAIMUusOZlgiu7E9JIMI62o1kOuiBydC3G0tzGGzFcImkurmGLFx8yMxiJT1mZMgUXQqf7bAhZpCVtiTV0zmxkNo7XkXi6Kn550xZemYq/1hRqjrUW/smRlYmFh5RfVUFDjv1dVmrGqxFYIfYUdS4j839IomEwmWOmzMPEysbMzWSBd8NCjWdh4kay8KEM7Wu4jiFNKeJZvkNrIvxGebNYCLteRRKwEl5ItieuxTaByz7YlX0Tl7pcrAAA=) format('woff2');font-weight:600;font-display:block;unicode-range:U+20B1}
+@layer savely-design{
+
+#sv1Bg,#sv1Top,#sv1Until,#sv1Bank,#sv1Cap,#sv1Tabs{display:none!important}
+@media(max-width:700px){
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active{display:block!important;position:relative!important;width:calc(100% + 28px)!important;max-width:none!important;margin:-14px -14px 0!important;padding:446px 14px 0!important;--h:412px}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Bg{display:block!important;position:absolute!important;left:0!important;right:0!important;top:0!important;height:442px!important;margin:0!important;z-index:0!important;background:linear-gradient(170deg,#0a6e45 0%,#0d5f43 48%,#0a4634 100%)!important;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 413px no-repeat,radial-gradient(circle 30px at 100% 100%,transparent 29.5px,#000 30px) 0 412px/30px 30px no-repeat,radial-gradient(circle 30px at 0 100%,transparent 29.5px,#000 30px) 100% 412px/30px 30px no-repeat!important;mask:linear-gradient(#000 0 0) 0 0/100% 413px no-repeat,radial-gradient(circle 30px at 100% 100%,transparent 29.5px,#000 30px) 0 412px/30px 30px no-repeat,radial-gradient(circle 30px at 0 100%,transparent 29.5px,#000 30px) 100% 412px/30px 30px no-repeat!important}
+html.savely-app body:is(.christmas-theme,.doomsday-theme) #page-financial-list #sv1Bg#sv1Bg#sv1Bg#sv1Bg#sv1Bg#sv1Bg#sv1Bg{background:var(--hero)!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #financialCategoryStats{display:block!important;position:absolute!important;inset:0!important;height:0!important;margin:0!important;padding:0!important;z-index:4!important;background:none!important;border:0!important;box-shadow:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card{position:static!important;display:block!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialCategoryStats :is(.sv-hero-copy,.sv-hero-asof){display:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialCategoryStats .savely-hero-eye.savely-hero-eye,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialSettingsButton{position:absolute!important;display:grid!important;place-items:center!important;top:14px!important;right:60px!important;left:auto!important;bottom:auto!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.15)!important;color:#fff!important;box-shadow:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialCategoryStats .savely-hero-eye svg,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialSettingsButton svg{width:19px!important;height:19px!important;min-width:19px!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > .panel:has(#financialSettingsWrap){position:static!important;padding:0!important;margin:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .financial-items-head{display:block!important;position:static!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .financial-items-head > div:first-child{display:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .financial-items-actions{position:static!important;display:block!important;margin:0!important;padding:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialSettingsWrap{position:absolute!important;top:14px!important;right:18px!important;width:36px!important;height:36px!important;margin:0!important;z-index:7!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialSettingsButton{top:0!important;right:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialSettingsMenu{top:44px!important;right:0!important;left:auto!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #savingsTrendPanel{display:block!important;position:static!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsTrendPanel :is(.panel-head,.savings-head-right){display:block!important;position:static!important;height:0!important;min-height:0!important;width:auto!important;margin:0!important;padding:0!important;border:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsTrendPanel .panel-head > div:first-child,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsTrendMeta,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsTrendPanel :is(.sv-dots,#savingsTrendLegend,#savingsGraphAction,.footer-note,#savDetails,.savings-month-arrow){display:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsTrendMonthBar{display:block!important;position:absolute!important;left:18px!important;top:14px!important;width:auto!important;height:36px!important;margin:0!important;padding:0!important;z-index:6!important;background:none!important;border:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker{position:relative!important;width:auto!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker .smp-trigger{display:inline-flex!important;align-items:center!important;gap:5px!important;width:auto!important;min-width:0!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 10px 0 15px!important;border:0!important;border-radius:18px!important;background:rgba(255,255,255,.15)!important;color:#fff!important;font-size:13.5px!important;font-weight:500!important;line-height:20px!important;box-shadow:none!important;white-space:nowrap!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker .smp-trigger svg{width:14px!important;height:14px!important;min-width:14px!important;color:#fff!important;stroke-width:2!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker .smp-pop{position:absolute!important;left:0!important;right:auto!important;top:44px!important;width:264px!important;z-index:9!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker .smp-pop{padding:12px!important;border:0!important;border-radius:22px!important;background:var(--panel)!important;box-shadow:0 18px 44px -12px rgba(0,25,16,.55)!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker .smp-pop button{border:0!important;border-radius:13px!important;background:none!important;color:var(--text)!important;font-size:13.5px!important;font-weight:400!important;box-shadow:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker .smp-pop .smp-title{font-size:14px!important;font-weight:500!important;color:var(--text)!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker .smp-pop button:disabled{opacity:.32!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsMonthPicker .smp-pop button[aria-current="true"]{background:#0f7a57!important;color:#fff!important;font-weight:500!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialSettingsMenu{border:0!important;border-radius:22px!important;padding:8px!important;background:var(--panel)!important;box-shadow:0 18px 44px -12px rgba(0,25,16,.55)!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialSettingsMenu button{display:block!important;width:100%!important;height:44px!important;min-height:44px!important;padding:0 14px!important;border:0!important;border-radius:14px!important;background:none!important;box-shadow:none!important;text-align:left!important;font-size:14px!important;font-weight:400!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialSettingsMenu .financial-settings-danger{color:var(--red)!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Until{display:inline-flex!important;align-items:center!important;position:absolute!important;left:18px!important;top:14px!important;height:36px!important;margin:0!important;padding:0 15px!important;border-radius:18px!important;background:rgba(255,255,255,.15)!important;color:#fff!important;font-size:13.5px!important;line-height:20px!important;font-weight:500!important;z-index:5!important;white-space:nowrap!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Bank{display:inline-flex!important;align-items:center!important;gap:4px!important;position:absolute!important;right:106px!important;top:14px!important;height:36px!important;min-height:36px!important;max-width:128px!important;margin:0!important;padding:0 8px 0 13px!important;border:0!important;border-radius:18px!important;background:#b9f5d8!important;color:#07402d!important;font-size:13px!important;font-weight:500!important;z-index:5!important;box-shadow:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Bank span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Bank svg{flex:none!important;width:16px!important;height:16px!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > :is(#sv1Until,#sv1Bank)[hidden]{display:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Top{display:block!important;position:absolute!important;left:18px!important;right:18px!important;top:62px!important;height:96px!important;margin:0!important;color:#fff!important;z-index:1!important;pointer-events:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-n{display:block!important;height:60px!important;line-height:60px!important;font-family:"Savely Number","Savely Geist",system-ui,sans-serif!important;font-size:53px!important;font-weight:600!important;letter-spacing:-.03em!important;white-space:nowrap!important;color:#fff!important;font-variant-numeric:lining-nums!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-n span{display:inline-block!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-n .c{font-size:.66em!important;margin-right:.06em!important;opacity:.8!important;vertical-align:.18em!important;letter-spacing:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-n .z{font-size:.52em!important;letter-spacing:-.01em!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-s{display:flex!important;align-items:center!important;gap:9px!important;height:28px!important;margin-top:6px!important;font-size:13px!important;line-height:18px!important;white-space:nowrap!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-p{display:inline-flex!important;align-items:center!important;gap:4px!important;height:27px!important;padding:0 11px 0 8px!important;border-radius:14px!important;background:#b9f5d8!important;color:#07402d!important;font-weight:500!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-p svg{width:15px!important;height:15px!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-p.dn{background:#ffd9d6!important;color:#7a1a20!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-p.fl{background:rgba(255,255,255,.16)!important;color:#fff!important;padding:0 12px!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .sv1-d{font-size:12.5px!important;color:rgba(255,255,255,.82)!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svSlider{position:absolute!important;left:0!important;right:0!important;top:170px!important;width:auto!important;height:192px!important;margin:0!important;padding:0!important;overflow:hidden!important;z-index:2!important;background:none!important;border-radius:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svSlider .sv-track{height:192px!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svSlider .sv-slide{position:relative!important;height:192px!important;min-height:0!important;padding:0!important;margin:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active :is(#savingsTrendCanvasWrap,#savForecastWrap){margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;touch-action:pan-y!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savForecastWrap canvas{touch-action:pan-y!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsTrendBlink{display:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svSlider .sv-view{display:none!important;position:absolute!important;left:18px!important;right:18px!important;top:0!important;height:30px!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;justify-content:space-between!important;align-items:center!important;background:none!important;border:0!important;box-shadow:none!important;z-index:2!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active[data-sv1="time"] #svSlider .sv-view{display:flex!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svSlider .sv-view button[data-view]{display:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svSlider .sv-view button:not([data-view]){display:grid!important;place-items:center!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0 0 3px!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.15)!important;color:#fff!important;font-size:19px!important;font-weight:400!important;line-height:1!important;box-shadow:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svSlider .sv-view button:not([data-view]):disabled{opacity:.4!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svSlider .sv-view .sv1-day{font-size:13px!important;font-weight:500!important;color:#fff!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svRange{display:grid!important;grid-template-columns:1.15fr 1fr 1fr .9fr!important;gap:6px!important;position:absolute!important;left:18px!important;right:18px!important;top:0!important;height:30px!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;z-index:2!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svRange button{height:30px!important;min-height:30px!important;min-width:0!important;margin:0!important;padding:0 4px!important;border:0!important;border-radius:15px!important;background:rgba(255,255,255,.13)!important;color:rgba(255,255,255,.9)!important;font-size:12.5px!important;font-weight:400!important;box-shadow:none!important;white-space:nowrap!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #svRange button[aria-pressed="true"]{background:#fff!important;color:#0a5a40!important;font-weight:500!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Cap{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;position:absolute!important;left:14px!important;right:14px!important;top:363px!important;height:18px!important;margin:0!important;font-size:12px!important;line-height:18px!important;color:rgba(255,255,255,.78)!important;z-index:1!important;white-space:nowrap!important;pointer-events:none!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Cap i{display:block!important;width:20px!important;height:2px!important;background:radial-gradient(circle 1px at 1px 1px,rgba(255,255,255,.85) 98%,transparent) 0 0/6px 2px!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Tabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;position:absolute!important;left:36px!important;right:36px!important;top:390px!important;height:44px!important;margin:0!important;padding:4px!important;border-radius:22px!important;background:var(--panel)!important;box-shadow:0 10px 24px -10px rgba(4,40,28,.45)!important;z-index:3!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Tabs i{position:absolute!important;left:4px!important;top:4px!important;bottom:4px!important;width:calc((100% - 8px)/3)!important;border-radius:18px!important;background:#0f7a57!important}
+html.savely-app body:is(.christmas-theme,.doomsday-theme) #page-financial-list #sv1Tabs#sv1Tabs#sv1Tabs#sv1Tabs#sv1Tabs#sv1Tabs#sv1Tabs i{background:var(--green)!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Tabs button{position:relative!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font-size:13.5px!important;font-weight:400!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Tabs button[aria-selected="true"]{color:#fff!important;font-weight:500!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsListTable{margin:0!important}
+html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Bg,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Top,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Cap,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #sv1Tabs,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > .panel,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active > #financialCategoryStats,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #financialCategoryStats .savings-total-card,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .financial-items-head,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .financial-items-actions,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active #savingsTrendPanel .panel-head,html.savely-app body[data-sv] #page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list#page-financial-list.active .savings-head-right{animation:none!important;transform:none!important;filter:none!important;backdrop-filter:none!important;will-change:auto!important;contain:none!important;perspective:none!important}
+body[data-savely-figures="hidden"] #page-financial-list #sv1Cap{filter:none!important}
+
+html.savely-app body #savingsCandleTooltip{min-width:0!important;padding:9px 12px!important}
+html.savely-app body #savingsCandleTooltip > div:nth-child(-n+2),html.savely-app body #savingsCandleTooltip > div:nth-child(3) > :is(:first-child,:last-child){display:none!important}
+html.savely-app body #savingsCandleTooltip > div:nth-child(3){border:0!important;padding:0!important}
+html.savely-app body #savingsCandleTooltip:not(:has(> div:nth-child(3) > :nth-child(3))){display:none!important}
+}
+}
+/* movement, app only */
+@media(max-width:700px){
+html.savely-app #sv1Tabs i{transition:transform .38s cubic-bezier(.3,1.1,.4,1)}
+html.savely-app #sv1Tabs[data-at="1"] i{transform:translateX(100%)}
+html.savely-app #sv1Tabs[data-at="2"] i{transform:translateX(200%)}
+html.savely-app #sv1Tabs button{transition:color .25s}
+html.savely-app #sv1Tabs button:active{transform:scale(.95)}
+@keyframes sv1up{from{transform:translateY(46%);opacity:0}}
+@keyframes sv1in{from{transform:translateY(10px);opacity:0}}
+@keyframes sv1menu{from{transform:scale(.9) translateY(-8px);opacity:0}}
+html.savely-app #page-financial-list.sv1-pop #savingsMonthPicker .smp-pop:not([hidden]){transform-origin:20% 0;animation:sv1menu .24s cubic-bezier(.2,1,.3,1)}
+html.savely-app #page-financial-list.sv1-pop #financialSettingsMenu:not([hidden]){transform-origin:90% 0;animation:sv1menu .24s cubic-bezier(.2,1,.3,1)}
+@keyframes sv1pop{from{transform:scale(.6);opacity:0}}
+html.savely-app #sv1Top.go .sv1-n span{animation:sv1up .5s cubic-bezier(.2,.9,.25,1) calc(var(--i)*32ms) backwards}
+html.savely-app #sv1Top.go .sv1-s{animation:sv1in .45s cubic-bezier(.2,.9,.25,1) .3s backwards}
+html.savely-app #sv1Top.sw .sv1-n,html.savely-app #sv1Top.sw .sv1-s{animation:sv1in .32s cubic-bezier(.2,.9,.25,1) backwards}
+html.savely-app :is(#sv1Bank,#sv1Until):not([hidden]){animation:sv1pop .3s cubic-bezier(.3,1.3,.4,1)}
+html.savely-app #svRange button{transition:background .2s,color .2s}
+html.savely-app #page-financial-list[data-sv1="time"] .sv-view{animation:sv1in .35s ease-out}
+}
+@media(prefers-reduced-motion:reduce){html.savely-app :is(#sv1Top,#sv1Top *,#sv1Tabs i,#sv1Bank,#sv1Until,.sv-view){animation:none;transition:none}}
+</style>
+<script id="savely-app-savings-script">
+/* Savings in the phone app. The figures, months, hours and prediction come from the app's own graph;
+   this only draws them as one wide curve and shows the chosen day in the big number. */
+(function(){
+ var page=document.getElementById('page-financial-list');if(!document.documentElement.classList.contains('savely-app')||!page)return;
+ var $=function(s){return page.querySelector(s)},DAY=864e5,TZ=8*36e5,F='"Savely Geist",system-ui,sans-serif',HI=192,
+  on=function(){return innerWidth<=700},calm=function(){return matchMedia('(prefers-reduced-motion:reduce)').matches},
+  top=$('#sv1Top'),num=$('.sv1-n'),pill=$('.sv1-p'),when=$('.sv1-d'),cap=$('#sv1Cap'),tabs=$('#sv1Tabs'),bank=$('#sv1Bank'),until=$('#sv1Until'),slider=$('#svSlider'),view=$('.sv-view'),
+  MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ window.savelySv1=on;
+ function utc(t){return new Date(t+TZ)}
+ function md(t,wd){var d=utc(t),y=d.getUTCFullYear();return (wd?WD[d.getUTCDay()]+', ':'')+MON[d.getUTCMonth()]+' '+d.getUTCDate()+(y!==utc(Date.now()).getUTCFullYear()&&Date.now()-t>300*DAY?', '+y:'')}
+ function two(v){return Number(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+ function money(v){return '₱'+two(Math.abs(v))}
+ function hidden(){return document.body.getAttribute('data-savely-figures')==='hidden'}
+ var IC={up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dn:'<path d="M12 5v14M6 13l6 6 6-6"/>',sw:'<path d="M4 8.500h15M15.500 5 19 8.500 15.500 12M20 15.500H5M8.500 12 5 15.500 8.500 19"/>'};
+ function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'}
+
+ /* ---- the big number ---- */
+ var sizes={},shown='';
+ function big(v){
+  var a=hidden()?['••••••','']:two(v).split('.'),s=(v<0?'-':'')+a[0],c=a[1]?'.'+a[1]:'',key=s+c;if(key===shown)return;shown=key;
+  var i=0,span=function(x,k){return '<span class="'+k+'" style="--i:'+i+++'">'+x+'</span>'};
+  num.innerHTML=span('₱','c')+s.split('').map(function(x){return span(x,'')}).join('')+(c?span(c,'z'):'');num.setAttribute('aria-label',hidden()?'Hidden':'₱'+s+c);
+  /* long amounts get smaller instead of running off the screen */
+  var k=s.length+'/'+c.length,room=top.clientWidth;if(!room)return;
+  if(!sizes[k]){num.style.setProperty('font-size','53px','important');var w=0;[].forEach.call(num.children,function(n){w+=n.offsetWidth});sizes[k]=Math.max(28,Math.min(53,Math.floor(53*room/(w+6))))}
+  num.style.setProperty('font-size',sizes[k]+'px','important')}
+ function say(o){big(o.v);var h=hidden();pill.className='sv1-p'+(o.k==='dn'?' dn':o.k==='up'?'':' fl');pill.innerHTML=(o.k&&!h?icon(o.k):'')+(h&&o.k?'••••':o.p);when.textContent=o.d;cap.innerHTML=h&&o.h?'':o.c||''}
+ function change(v,zero){return Math.abs(v)<.005?{k:'',p:zero||'No change'}:{k:v>0?'up':'dn',p:money(v)}}
+ /* the newest change, as the app words it: "＋ ₱3.17 interest", "As of Dec 30, 2026 · 12:00 AM PHT" */
+ function latest(){var t=(document.querySelector('#financialCategoryStats .savely-change-note')||{}).textContent||'',a=(document.getElementById('financialSavingsAsOf')||{}).textContent||'',m=t.match(/^\s*([＋+−⇄-])\s*(.*)$/),y=utc(Date.now()).getUTCFullYear();
+  a=a.replace(/^As of\s*/,'').replace(/ PHT$/,'').replace(' · ',', ');if(a.indexOf(', '+y)>-1||/Dec /.test(a)&&a.indexOf(', '+(y-1))>-1)a=a.replace(/, \d{4}/,'');
+  return m?{k:m[1]==='⇄'?'sw':/[＋+]/.test(m[1])?'up':'dn',p:m[2],d:a}:{k:'',p:t.trim()||'No changes yet',d:a==='—'?'':a}}
+
+ /* ---- drawing ---- */
+ var last={},anim=null,enter=false,finger=-1;
+ function ease(p){return 1-Math.pow(1-p,3)}
+ function yAt(P,x){if(x<=P[0].x)return P[0].y;for(var i=1;i<P.length;i++)if(x<=P[i].x){var a=P[i-1],b=P[i],t=(x-a.x)/((b.x-a.x)||1);t=t*t*(3-2*t);return a.y+(b.y-a.y)*t}return P[P.length-1].y}
+ function path(c,P,go){if(go)c.moveTo(P[0].x,P[0].y);for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],m=(a.x+b.x)/2;c.bezierCurveTo(m,a.y,m,b.y,b.x,b.y)}}
+ function txt(c,s,x,y,w,sz,col,al){c.font=w+' '+sz+'px '+F;c.fillStyle=col;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y)}
+ /* g: curve points, previous month, coming days, labels and the chosen point. q: 0..1 how much of it is there. */
+ function paint(c,W,H,g,q,sel){
+  /* with a prediction: first the past up to today, then the days to come */
+  var z1=1;if(g.Z&&q<1){z1=Math.max(0,(q-.45)/.55);q=Math.min(1,q/.45)}
+  var P=g.P,end=P[P.length-1],X=end.x,cut=q<1?X*q:X,B=g.B,A=sel||{x:q<1?cut:X,y:q<1?yAt(P,cut):end.y};
+  if(g.Q&&g.Q.length>1){c.save();c.globalAlpha=Math.min(1,q*1.4);c.beginPath();path(c,g.Q,true);c.setLineDash([.1,7]);c.lineCap='round';c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.5)';c.stroke();c.restore()}
+  function line(){
+  var f=c.createLinearGradient(0,g.T,0,B);f.addColorStop(0,'rgba(185,245,216,.5)');f.addColorStop(1,'rgba(185,245,216,0)');
+  c.beginPath();path(c,P,true);c.lineTo(X,B);c.lineTo(P[0].x,B);c.closePath();c.fillStyle=f;c.fill();
+  var l=c.createLinearGradient(0,0,Math.max(X,1),0);l.addColorStop(0,'#7fe0b4');l.addColorStop(1,'#ffffff');
+  c.beginPath();path(c,P,true);c.strokeStyle=l;c.lineWidth=3.2;c.lineCap='round';c.lineJoin='round';c.stroke()}
+  function part(a,b,al){c.save();c.beginPath();c.rect(a,0,b-a,H);c.clip();c.globalAlpha=al;line();c.restore()}
+  if(sel&&sel.x<X){part(-10,sel.x,1);part(sel.x,W,.38)}else part(-10,q<1?cut:W,1);
+  if(g.Z&&(q>=1||sel)){var z=g.Z,Zx=z[z.length-1].x,r=X+(Zx-X)*z1;c.save();c.beginPath();c.rect(0,0,r+(z1<1?0:12),H);c.clip();
+   c.beginPath();path(c,z,true);c.lineTo(Zx,B);c.lineTo(z[0].x,B);c.closePath();f=c.createLinearGradient(0,g.T,0,B);f.addColorStop(0,'rgba(255,255,255,.2)');f.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=f;c.fill();
+   c.beginPath();path(c,z,true);c.setLineDash([.1,7]);c.lineCap='round';c.lineWidth=3.2;c.strokeStyle='#fff';c.stroke();c.restore();
+   (g.sal||[]).forEach(function(s){if(s.x>r)return;c.beginPath();c.arc(s.x,s.y,g.sal.length>12?2.4:4.5,0,7);c.fillStyle='#b9f5d8';c.fill();if(s.t&&!hidden()){c.font='500 12px '+F;var w=c.measureText(s.t).width/2;txt(c,s.t,Math.max(w+8,Math.min(s.x-4-w>8?s.x-w-4:s.x,W-w-8)),Math.max(44,s.y-14),500,12,'#d9fbec')}});
+   c.fillStyle='rgba(255,255,255,.4)';c.fillRect(X-.5,Math.min(B-6,end.y+9),1,Math.max(0,B-end.y-9));if(!sel){c.beginPath();c.arc(X,end.y,4,0,7);c.fillStyle='#fff';c.fill();A={x:r,y:yAt(z,r)}}}
+  c.fillStyle='rgba(255,255,255,'+(sel?.7:.45)+')';c.fillRect(A.x-.6,Math.min(A.y+11,B),1.2,Math.max(0,B-A.y-11));
+  c.beginPath();c.arc(A.x,A.y,13,0,7);c.fillStyle='rgba(255,255,255,'+(.28*(g.pulse==null?1:g.pulse))+')';c.fill();
+  c.beginPath();c.arc(A.x,A.y,6.5,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(A.x,A.y,3,0,7);c.fillStyle='#0f7a57';c.fill();
+  c.globalAlpha=Math.min(1,q*1.6);g.L.forEach(function(b){c.font='400 11.5px '+F;var w=c.measureText(b.t).width/2;txt(c,b.t,Math.max(w+12,Math.min(W-w-12,b.x)),H-9,b.on?600:400,11.5,b.on?'#fff':'rgba(255,255,255,.74)')});c.globalAlpha=1;
+ }
+ function scale(vals,T,B){var lo=Math.min.apply(0,vals),hi=Math.max.apply(0,vals),flat=hi-lo<.005;return function(v){return flat?T+(B-T)*.45:B-12-(v-lo)/(hi-lo)*(B-12-T)}}
+ /* x labels that never touch: the first one wins */
+ function spread(c,L,gap){var out=[];c.font='500 11.5px '+F;L.forEach(function(b){var w=c.measureText(b.t).width/2+gap/2;if(out.every(function(o){return Math.abs(o.x-b.x)>=o.w+w})){b.w=w;out.push(b)}});return out}
+ function dprOf(c){return c.canvas.width/(parseFloat(c.canvas.style.width)||c.canvas.clientWidth||c.canvas.width)}
+ function put(slot,c,W,H,g,sel){
+  var was=last[slot],moved=was&&was.key!==g.key;last[slot]={c:c,W:W,H:H,g:g,key:g.key,sel:sel,P:g.P};
+  if(!calm()&&page.classList.contains('active')){
+   if(g.fresh||moved&&!sel&&slot==='fore'||enter&&slot==='main'){enter=false;anim={slot:slot,kind:'in',t:performance.now(),d:900};requestAnimationFrame(tick)}
+   else if(moved&&!sel){anim={slot:slot,kind:'to',t:performance.now(),d:420,from:anim&&anim.now||was.P};requestAnimationFrame(tick)}}
+  frame(slot)}
+ function frame(slot){
+  var s=last[slot],a=anim&&anim.slot===slot?anim:null,p=a?Math.min(1,Math.max(0,(performance.now()-a.t)/a.d)):1,g=s.g,c=s.c,d=dprOf(c);
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,s.W,s.H);
+  if(a&&a.kind==='to'&&!s.sel){var e=ease(p),f=a.from,xe=f[f.length-1].x,ne=s.P[s.P.length-1].x,r=ne?xe/ne:1;g=Object.assign({},g,{P:s.P.map(function(o){return {x:o.x*(r+(1-r)*e),y:yAt(f,o.x*r)*(1-e)+o.y*e}})});a.now=g.P}
+  paint(c,s.W,s.H,g,a&&a.kind==='in'&&!s.sel?ease(p):1,s.sel);if(a&&p>=1)anim=null}
+ function tick(){if(!anim)return;frame(anim.slot);if(anim)requestAnimationFrame(tick)}
+ /* the end of the line breathes while the page is open */
+ (function breathe(){setInterval(function(){if(!page.classList.contains('active')||anim||calm()||document.hidden||!on())return;var s=last[slide()===1?'fore':'main'];if(!s||s.sel||!s.c.canvas.offsetParent)return;var t0=performance.now();(function go(){var p=(performance.now()-t0)/1400;if(anim||s.sel||last[slide()===1?'fore':'main']!==s){s.g.pulse=null;return}s.g.pulse=p>=1?null:.35+.65*Math.abs(Math.cos(p*Math.PI));frame(slide()===1?'fore':'main');if(p<1)requestAnimationFrame(go)})()},3600)})();
+
+ /* ---- where the app's graph asks for its picture ---- */
+ function wrap(name,mine){var old=window[name];window[name]=function(a,b,c){return on()?mine(a,b,c):old?old(a,b,c):undefined}}
+ wrap('savelySavH',function(){return HI});
+ wrap('savelySavPad',function(){return {l:0,r:34,t:42,b:26}});
+ wrap('savelySavTimePad',function(){return {l:0,r:20,t:42,b:26}});
+ /* this month: the last 28 days up to today, so the start of a month is never an empty graph */
+ wrap('savelySavRange',function(now,t){if(!now)return null;var d0=Math.floor((t+TZ)/DAY)*DAY-TZ,a=d0-27*DAY,u=utc(a),y=u.getUTCFullYear(),m=u.getUTCMonth()-1,dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();return {monthStart:a,monthEnd:d0+DAY,prevStart:Date.UTC(y,m,Math.min(u.getUTCDate(),dim))-TZ}});
+ wrap('savelySavDraw',function(e,hv){
+  if(!e.days.length)return false;finger=hv;var B=e.pad.t+e.plotH,T=e.pad.t,at=function(d){return e.xOf(d)+e.step/2},D=e.days,n=D.length,sel=savingsTrendSelectedBank,
+   open=D[0].previous,vals=[open].concat(D.map(function(x){return x.total}),e.prevSeries||[]),Y=scale(vals,T,B),
+   P=[{x:-6,y:Y(open)}].concat(D.map(function(x){return {x:at(x.d),y:Y(x.total)}})),Q=e.prevSeries&&e.prevSeries.slice(0,n).map(function(v,i){return {x:i?at(i):-6,y:Y(v)}}),L=[{x:at(n-1),t:md(D[n-1].at),on:hv<0||hv===n-1}];
+  if(hv>=0&&D[hv])L.unshift({x:at(hv),t:md(D[hv].at),on:true});for(var i=0;i<n-3;i+=e.isCurrentMonth?7:6){var k=e.isCurrentMonth?i:i;L.push({x:at(k),t:k===0||utc(D[k].at).getUTCDate()<8&&e.isCurrentMonth?md(D[k].at):String(utc(D[k].at).getUTCDate())})}
+  last.info={day:true};var z=D[n-1],q=hv>=0&&D[hv]?D[hv]:null;
+  put('main',e.ctx,e.width,e.height,{P:P,Q:Q,T:T,B:B,L:spread(e.ctx,L,14),key:'day|'+D[0].at+'|'+(sel||'')},q&&{x:at(q.d),y:Y(q.total)});
+  var c=e.prevSeries?'<i></i>Previous month':'',o;
+  if(q)o=Object.assign(change(q.delta),{v:q.total,d:md(q.at,true)});
+  else if(!e.isCurrentMonth)o=Object.assign(change(z.total-open),{v:z.total,d:'in '+new Date(z.at+TZ).toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})});
+  else if(sel){for(var j=n-1;j>0&&Math.abs(D[j].delta)<.005;)j--;o=Object.assign(change(D[j].delta,'No change'),{v:z.total,d:Math.abs(D[j].delta)<.005?'in 28 days':md(D[j].at,true)})}
+  else o=Object.assign(latest(),{v:z.total});
+  o.c=c;say(o);return true});
+ wrap('savelySavTime',function(e,hv){finger=hv;
+  var B=e.pad.t+e.plotH,S=e.samples,n=S.length,Y=scale(S.map(function(s){return s.bal}),e.pad.t,B),P=S.map(function(s,i){return {x:e.xOf(s.h),y:Y(s.bal)}}),L=[],q=hv>=0&&S[hv]?S[hv]:null,z=S[n-1],open=S[0].bal-S[0].delta;
+  P.unshift({x:-6,y:P[0].y});if(q)L.push({x:e.xOf(q.h),t:clock(q.t),on:true});[0,6,12,18,24].forEach(function(h){L.push({x:e.xOf(h),t:h%24===0?'12 AM':h===12?'12 PM':(h%12)+(h<12?' AM':' PM')})});
+  var t=view.querySelector('.sv1-day');if(t)t.textContent=md(e.dayStart,true);
+  put('main',e.ctx,e.width,e.height,{P:P,T:e.pad.t,B:B,L:spread(e.ctx,L,10),key:'time|'+e.dayStart+'|'+(savingsTrendSelectedBank||'')},q&&{x:e.xOf(q.h),y:Y(q.bal)});
+  var d=q?q.delta:S.reduce(function(a,s){return a+s.delta},0);
+  say(Object.assign(change(d),{v:(q||z).bal,d:q?md(e.dayStart)+', '+clock(q.t):'on this day',c:'Balance by hour'}));return true});
+ function clock(t){return new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'}).replace(':00 ',' ')}
+ wrap('savelySavFore',function(e,hv){finger=hv;
+  var c=e.c,W=e.w,H=e.h,T=42,B=H-26,span=e.back+e.n,X=function(d){return d===-e.back?-6:(d+e.back)/span*(W-20)},D=e.days,Z=e.fut,Y=scale(D.map(function(x){return x.total}).concat(Z.map(function(x){return x.total})),T+4,B),
+   thin=function(a){var k=Math.max(1,Math.ceil(a.length/90));return a.filter(function(x,i){return i%k===0||i===a.length-1||x.sal>0||Math.abs(x.delta||0)>=.005&&a.length<200})},
+   P=thin(D).map(function(x){return {x:X(x.d),y:Y(x.total)}}),F2=thin(Z).map(function(x){return {x:X(x.d),y:Y(x.total)}}),start=Z[0].total,L=[{x:X(0),t:'Today',on:hv<0}],now=Date.now(),q=null,h=null,z=Z[Z.length-1];
+  if(P.length<2)P.unshift({x:-6,y:P[0].y});
+  if(hv>=0){h=Math.max(-e.back,Math.min(e.n,Math.round(hv/(W-20)*span)-e.back));q=h<=0?D[h+e.back]:Z[h];L.unshift({x:X(h),t:e.fmtDate(h),on:true})}
+  L.push({x:X(e.n),t:e.fmtDate(e.n).replace(/, \d{4}$/,'')});
+  for(var d=-e.back;d<e.n;d++){var u=e.dateOf(d),t=u.getUTCDate();if(e.range===0?t===1||t%7===1&&t<29:t===1)L.push({x:X(d),t:e.range===0?(t===1?e.MONS[u.getUTCMonth()]+' 1':String(t)):e.MONS[u.getUTCMonth()]})}
+  var sal=Z.filter(function(x){return x.sal>0}).map(function(x){return {x:X(x.d),y:Y(x.total),t:e.range<=3&&Z.filter(function(y){return y.sal>0}).length<4?'+'+money(x.sal):''}}),gain=z.total-start,S=Z.reduce(function(a,x){return a+(x.sal||0)},0),I=Math.max(0,gain-S);
+  put('fore',c,W,H,{P:P,Z:F2,T:T,B:B,L:spread(c,L,12),sal:sal,key:'fore|'+e.range+'|'+(savingsTrendSelectedBank||''),fresh:fresh},q&&{x:X(h),y:Y(q.total)});fresh=false;
+  until.textContent='Until '+e.fmtDate(e.n);
+  var o=q?h<=0?Object.assign(change(q.delta),{v:q.total,d:e.fmtDate(h)}):Object.assign(change(q.total-start),{v:q.total,d:'by '+e.fmtDate(h)}):Object.assign(change(gain,'No growth yet'),{v:z.total,d:e.range===0?'by end of month':'in '+(e.range>=12?'1 year':e.range+' months')});
+  o.h=1;o.c=gain<.005?'No interest rate or upcoming salary':S>0?'Salary '+money(S)+' + interest '+money(I)+', after 20% tax':'Interest '+money(I)+', after 20% tax';say(o);return true});
+
+ /* ---- tabs: Day, Time, Prediction ---- */
+ var fresh=false,dots=[].slice.call(page.querySelectorAll('.sv-dots button'));
+ function slide(){return dots[1]&&dots[1].getAttribute('aria-current')==='true'?1:0}
+ function mode(){if(slide())return 'fore';var b=view.querySelector('[data-view="time"]');return b&&b.getAttribute('aria-pressed')==='true'?'time':'day'}
+ function soft(k){if(calm())return;top.classList.remove('go','sw');void top.offsetWidth;top.classList.add(k);clearTimeout(soft.t);soft.t=setTimeout(function(){top.classList.remove('go','sw')},1100)}
+ function sync(){var m=mode(),n={day:0,time:1,fore:2}[m];if(page.dataset.sv1!==m){if(page.dataset.sv1)soft('sw');page.dataset.sv1=m}
+  tabs.dataset.at=n;tabs.querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-selected',i===n)});until.hidden=m!=='fore';
+  var s=savingsTrendSelectedBank;bank.hidden=!s;if(s&&bank.firstElementChild.textContent!==s)bank.firstElementChild.textContent=s}
+ tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var t=b.dataset.t,m=mode();if(t===m)return;
+  if(t==='fore'){fresh=true;dots[1].click()}else{if(slide())dots[0].click();var v=view.querySelector('[data-view="'+t+'"]');if(v.getAttribute('aria-pressed')!=='true')v.click()}sync()});
+ bank.addEventListener('click',function(){savingsTrendSelectedBank=null;renderSavingsTrend();sync()});
+ var mo=new MutationObserver(sync);[view].concat(dots).forEach(function(n){mo.observe(n,{attributes:true,subtree:true,attributeFilter:['aria-pressed','aria-current']})});
+ {var s=document.createElement('span');s.className='sv1-day';view.insertBefore(s,view.lastElementChild)}
+ /* a bank chosen further down the list: go up to its curve */
+ document.getElementById('savingsListTable').addEventListener('click',function(e){if(!on()||!e.target.closest('tr[data-trend-bank]')||e.target.closest('button,a,input,select,textarea,.drag-handle'))return;setTimeout(function(){sync();if(savingsTrendSelectedBank&&window.scrollY>40)window.scrollTo({top:0,behavior:calm()?'auto':'smooth'})},0)});
+ /* menus open from their button */
+ page.addEventListener('click',function(e){if(!e.target.closest('[data-smp-toggle],#financialSettingsButton'))return;page.classList.add('sv1-pop');setTimeout(function(){page.classList.remove('sv1-pop')},420)},true);
+ /* the chosen bank, and the amounts again when the list changes or figures are hidden */
+ function again(){var m=mode(),cv=document.getElementById('savingsTrendChart');if(!on()||!page.classList.contains('active'))return;if(m==='fore'){if(window.savelyDrawForecast)savelyDrawForecast()}else if(cv&&cv._savM)cv._savM.draw(-1)}
+ new MutationObserver(function(){sync();if(finger<0)again()}).observe(document.getElementById('financialCategoryStats'),{childList:true,subtree:true,characterData:true});
+ new MutationObserver(function(){shown='';again()}).observe(document.body,{attributes:true,attributeFilter:['data-savely-figures']});
+ new MutationObserver(sync).observe(document.getElementById('savingsTrendLegend'),{childList:true});
+ /* a touch on the prediction shows its day at once */
+ var fw=document.getElementById('savForecastWrap');fw.addEventListener('pointerdown',function(e){if(on())fw.dispatchEvent(new PointerEvent('pointermove',{clientX:e.clientX,clientY:e.clientY}))});
+ /* coming to the page: the curve draws itself and the number rises */
+ var was=page.classList.contains('active');
+ function arrive(){if(!on()||!page.classList.contains('active'))return;enter=true;soft('go');sizes={};shown='';sync();again()}
+ new MutationObserver(function(){var a=page.classList.contains('active');if(a&&!was)setTimeout(arrive,30);was=a}).observe(page,{attributes:true,attributeFilter:['class']});
+ if(was){if(window.savelyRibbon&&savelyRibbon.busy())savelyRibbon.onDoor(arrive);else setTimeout(arrive,60)}
+ if(document.fonts&&document.fonts.load)document.fonts.load('600 53px "Savely Number"','₱0').then(function(){sizes={};shown='';again()},function(){});
+ sync();
 })();
 </script>
 </body>
