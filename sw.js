@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='savely-offline-v4';
+const VERSION='savely-offline-v5';
 const APP_CACHE=VERSION+'-app';
 const RUNTIME_CACHE=VERSION+'-runtime';
 const APP_SHELL=['./index.html','./manifest.json','./icon-192.png','./icon-512.png','./savely-icon-192.png','./savely-icon-512.png','./badge-96.png'];
@@ -9,12 +9,22 @@ const OPTIONAL_ASSETS=[
  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
 ];
 
+/* The app page, and the small start of it. The installed app opens with the small one, so Chrome's loading line is gone at once
+   and the loading is shown in the logo. */
+async function keep(response){
+ const cache=await caches.open(APP_CACHE),text=await response.clone().text(),end=text.indexOf('<!--savely-small-page-ends-->');
+ await cache.put('./index.html',response);
+ if(end<0){await cache.delete('./small.html');return}
+ const small=text.slice(0,end).replace('<head>','<head><script>window.SAVELY_SMALL=true</'+'script>')+'<script>window.SAVELY_SHELL?document.write(window.SAVELY_SHELL):location.replace(location.pathname+"?full"+location.hash)</'+'script></body></html>';
+ await cache.put('./small.html',new Response(small,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+}
+
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(APP_CACHE);
   // One missing file must not stop the whole app from installing.
   await Promise.all(APP_SHELL.map(async url=>{
-   try{const r=await fetch(new Request(url,{cache:'reload'}));if(r.ok)await cache.put(url,r);}catch(_){}
+   try{const r=await fetch(new Request(url,{cache:'reload'}));if(r.ok)await (url==='./index.html'?keep(r):cache.put(url,r));}catch(_){}
   }));
   const runtime=await caches.open(RUNTIME_CACHE);
   await Promise.all(OPTIONAL_ASSETS.map(async url=>{
@@ -41,9 +51,13 @@ self.addEventListener('fetch',event=>{
  if(request.mode==='navigate'){
   const page=url.pathname.endsWith('/')||url.pathname.endsWith('/index.html');
   event.respondWith((async()=>{
+   if(page&&request.destination!=='iframe'&&!url.searchParams.has('full')){
+    const small=await caches.match('./small.html');
+    if(small&&(await recall().catch(()=>({}))).app)return small;
+   }
    const saved=page?await caches.match('./index.html'):null;
    const network=fetch(request).then(response=>{
-    if(response&&response.ok&&page){const copy=response.clone();event.waitUntil(caches.open(APP_CACHE).then(c=>c.put('./index.html',copy)).catch(()=>{}));}
+    if(response&&response.ok&&page){const copy=response.clone();event.waitUntil(keep(copy).catch(()=>{}));}
     return response;
    }).catch(()=>null);
    event.waitUntil(network);
@@ -137,15 +151,15 @@ async function checkForUpdate(){
  const cache=await caches.open(APP_CACHE),saved=await cache.match('./index.html'),tag=r=>((r&&r.headers.get('etag'))||'').replace(/^W\//,'');
  const head=await fetch('./index.html',{method:'HEAD',cache:'no-store'});if(!head.ok||(tag(saved)&&tag(saved)===tag(head)))return;
  const fresh=await fetch('./index.html',{cache:'no-store'});if(!fresh.ok)return;
- const copy=fresh.clone(),text=await fresh.text(),found=text.match(/<meta name="savely-build" content="([^"]+)"/);
- await cache.put('./index.html',copy);
+ const text=await fresh.clone().text(),found=text.match(/<meta name="savely-build" content="([^"]+)"/);
+ await keep(fresh);
  if(found)await announce(found[1],false);
 }
 self.addEventListener('message',event=>{
  const m=event.data||{};if(!/^savely-/.test(m.type||''))return;
  event.waitUntil(queue(async()=>{
   if(m.type==='savely-setup'){
-   const state=await remember({daily:!!m.daily,updates:!!m.updates,zone:m.zone});
+   const state=await remember(Object.assign({daily:!!m.daily,updates:!!m.updates,zone:m.zone},m.app?{app:true}:{}));
    if(m.hello==='daily'){
     /* Just turned on: say so, and start counting from today. */
     const days=Object.keys(m.now.days).sort(),latest=days[days.length-1],yesterday=shift(localDay(m.zone),-1);

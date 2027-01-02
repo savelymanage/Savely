@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" id="savelyViewport" content="width=device-width, initial-scale=1">
-<meta name="savely-build" content="268cf2a80c">
+<meta name="savely-build" content="8411ebbf76">
 <script id="savely-ribbon">
 /* Savely ribbon logo in motion: the app's opening, and the way in after signing in. Movement only.
    Everything is drawn on one canvas by a worker, so it stays smooth while the app is still loading. */
@@ -13,7 +13,7 @@
   DARK='linear-gradient(180deg,#07402d 0%,#0a5a40 52%,#0f7a57 100%)';
  /* ---- The drawing. It also runs inside the worker, so it uses nothing from outside itself. ---- */
  function player(post,clock,raf,SHAPE,FILL){
-  var WORD=[["M280 12Q203 12 151 -11Q100 -34 73 -75Q46 -115 42 -168L151 -173Q159 -129 188 -103Q217 -77 280 -77Q330 -77 356 -93Q383 -109 383 -144Q383 -164 374 -177Q365 -190 339 -199Q313 -209 262 -218Q184 -233 140 -253Q97 -274 79 -305Q61 -335 61 -379Q61 -452 116 -498Q171 -544 275 -544Q348 -544 395 -520Q442 -495 466 -455Q490 -415 495 -369L386 -363Q385 -388 372 -409Q360 -430 336 -443Q312 -455 273 -455Q221 -455 196 -435Q171 -415 171 -383Q171 -359 181 -344Q191 -329 216 -319Q241 -310 283 -303Q364 -290 410 -270Q456 -249 475 -219Q493 -188 493 -145Q493 -70 435 -29Q376 12 280 12Z",537],["M224 12Q141 12 91 -26Q42 -64 42 -133Q42 -202 83 -241Q125 -279 212 -296L395 -331Q395 -393 366 -424Q337 -454 280 -454Q229 -454 200 -431Q171 -409 160 -365L51 -372Q66 -452 126 -498Q185 -544 280 -544Q388 -544 444 -487Q501 -429 501 -325V-118Q501 -99 508 -91Q514 -84 529 -84H548V0Q543 1 532 2Q521 3 509 3Q475 3 450 -8Q426 -19 414 -44Q402 -70 402 -113L413 -108Q405 -73 378 -46Q352 -19 312 -3Q271 12 224 12ZM241 -72Q289 -72 323 -90Q357 -109 376 -142Q395 -175 395 -217V-251L239 -221Q191 -212 172 -192Q152 -173 152 -143Q152 -109 175 -90Q199 -72 241 -72Z",565],["M216 0 22 -532H135L280 -108L425 -532H539L344 0Z",560],["M294 12Q216 12 160 -22Q103 -56 72 -119Q42 -182 42 -266Q42 -350 72 -412Q103 -475 159 -509Q215 -544 291 -544Q363 -544 418 -511Q473 -477 504 -414Q534 -351 534 -262V-235H152Q156 -157 194 -118Q231 -79 295 -79Q342 -79 373 -101Q404 -123 416 -160L526 -153Q505 -79 444 -33Q382 12 294 12ZM152 -315H422Q417 -386 381 -420Q346 -454 291 -454Q234 -454 198 -418Q161 -383 152 -315Z",576],["M191 0Q139 0 107 -27Q75 -54 75 -113V-710H181V-123Q181 -105 191 -96Q200 -87 218 -87H260V0Z",282],["M105 150V63H170Q197 63 210 55Q223 47 230 28L247 -16H214L22 -532H134L280 -114L419 -532H532L320 62Q304 108 272 129Q241 150 185 150Z",553]],ctx,W,H,D,U,S=null,G={},P=null,L=null,UX=.6172,UY=.7868;
+  var WORD=[["M280 12Q203 12 151 -11Q100 -34 73 -75Q46 -115 42 -168L151 -173Q159 -129 188 -103Q217 -77 280 -77Q330 -77 356 -93Q383 -109 383 -144Q383 -164 374 -177Q365 -190 339 -199Q313 -209 262 -218Q184 -233 140 -253Q97 -274 79 -305Q61 -335 61 -379Q61 -452 116 -498Q171 -544 275 -544Q348 -544 395 -520Q442 -495 466 -455Q490 -415 495 -369L386 -363Q385 -388 372 -409Q360 -430 336 -443Q312 -455 273 -455Q221 -455 196 -435Q171 -415 171 -383Q171 -359 181 -344Q191 -329 216 -319Q241 -310 283 -303Q364 -290 410 -270Q456 -249 475 -219Q493 -188 493 -145Q493 -70 435 -29Q376 12 280 12Z",537],["M224 12Q141 12 91 -26Q42 -64 42 -133Q42 -202 83 -241Q125 -279 212 -296L395 -331Q395 -393 366 -424Q337 -454 280 -454Q229 -454 200 -431Q171 -409 160 -365L51 -372Q66 -452 126 -498Q185 -544 280 -544Q388 -544 444 -487Q501 -429 501 -325V-118Q501 -99 508 -91Q514 -84 529 -84H548V0Q543 1 532 2Q521 3 509 3Q475 3 450 -8Q426 -19 414 -44Q402 -70 402 -113L413 -108Q405 -73 378 -46Q352 -19 312 -3Q271 12 224 12ZM241 -72Q289 -72 323 -90Q357 -109 376 -142Q395 -175 395 -217V-251L239 -221Q191 -212 172 -192Q152 -173 152 -143Q152 -109 175 -90Q199 -72 241 -72Z",565],["M216 0 22 -532H135L280 -108L425 -532H539L344 0Z",560],["M294 12Q216 12 160 -22Q103 -56 72 -119Q42 -182 42 -266Q42 -350 72 -412Q103 -475 159 -509Q215 -544 291 -544Q363 -544 418 -511Q473 -477 504 -414Q534 -351 534 -262V-235H152Q156 -157 194 -118Q231 -79 295 -79Q342 -79 373 -101Q404 -123 416 -160L526 -153Q505 -79 444 -33Q382 12 294 12ZM152 -315H422Q417 -386 381 -420Q346 -454 291 -454Q234 -454 198 -418Q161 -383 152 -315Z",576],["M191 0Q139 0 107 -27Q75 -54 75 -113V-710H181V-123Q181 -105 191 -96Q200 -87 218 -87H260V0Z",282],["M105 150V63H170Q197 63 210 55Q223 47 230 28L247 -16H214L22 -532H134L280 -114L419 -532H532L320 62Q304 108 272 129Q241 150 185 150Z",553]],SIGNING=["M336 16Q254 16 193 -15Q132 -46 96 -100Q61 -155 55 -227L145 -233Q152 -180 176 -143Q200 -106 240 -87Q281 -68 338 -68Q388 -68 423 -81Q458 -94 476 -119Q495 -144 495 -180Q495 -213 480 -238Q464 -264 420 -286Q377 -307 292 -328Q210 -349 162 -374Q113 -399 92 -435Q70 -471 70 -524Q70 -584 98 -630Q127 -675 180 -700Q233 -726 306 -726Q384 -726 440 -696Q496 -667 529 -616Q562 -565 570 -500L480 -494Q474 -537 452 -570Q431 -604 394 -623Q357 -642 304 -642Q238 -642 199 -610Q160 -579 160 -528Q160 -495 176 -474Q191 -452 231 -436Q271 -419 346 -400Q435 -378 488 -348Q540 -317 562 -277Q585 -237 585 -186Q585 -124 553 -78Q521 -33 465 -8Q409 16 336 16ZM720 0V-530H804V0ZM718 -613V-711H806V-613ZM1165 162Q1108 162 1062 143Q1016 124 985 89Q954 54 943 8L1031 2Q1043 39 1074 60Q1104 82 1165 82Q1237 82 1276 53Q1314 24 1314 -34V-120Q1295 -78 1253 -53Q1211 -28 1159 -28Q1092 -28 1040 -61Q987 -94 958 -152Q928 -210 928 -285Q928 -361 957 -418Q986 -476 1038 -509Q1089 -542 1155 -542Q1211 -542 1256 -516Q1300 -490 1318 -446V-530H1398V-36Q1398 26 1370 70Q1342 115 1290 138Q1238 162 1165 162ZM1163 -108Q1231 -108 1272 -156Q1313 -203 1314 -285Q1315 -340 1296 -380Q1278 -419 1244 -440Q1209 -462 1163 -462Q1093 -462 1054 -414Q1016 -367 1016 -285Q1016 -203 1056 -156Q1095 -108 1163 -108ZM1558 0V-530H1635L1638 -395L1628 -404Q1638 -451 1663 -482Q1688 -512 1724 -527Q1759 -542 1800 -542Q1861 -542 1900 -515Q1940 -488 1960 -442Q1979 -397 1979 -341V0H1895V-317Q1895 -366 1884 -400Q1872 -433 1847 -450Q1822 -468 1782 -468Q1721 -468 1682 -430Q1642 -391 1642 -317V0ZM2139 0V-530H2223V0ZM2137 -613V-711H2225V-613ZM2383 0V-530H2460L2463 -395L2453 -404Q2463 -451 2488 -482Q2513 -512 2548 -527Q2584 -542 2625 -542Q2686 -542 2726 -515Q2765 -488 2784 -442Q2804 -397 2804 -341V0H2720V-317Q2720 -366 2708 -400Q2697 -433 2672 -450Q2647 -468 2607 -468Q2546 -468 2506 -430Q2467 -391 2467 -317V0ZM3165 162Q3108 162 3062 143Q3016 124 2985 89Q2954 54 2943 8L3031 2Q3043 39 3074 60Q3104 82 3165 82Q3237 82 3276 53Q3314 24 3314 -34V-120Q3295 -78 3253 -53Q3211 -28 3159 -28Q3092 -28 3040 -61Q2987 -94 2958 -152Q2928 -210 2928 -285Q2928 -361 2957 -418Q2986 -476 3038 -509Q3089 -542 3155 -542Q3211 -542 3256 -516Q3300 -490 3318 -446V-530H3398V-36Q3398 26 3370 70Q3342 115 3290 138Q3238 162 3165 162ZM3163 -108Q3231 -108 3272 -156Q3313 -203 3314 -285Q3315 -340 3296 -380Q3278 -419 3244 -440Q3209 -462 3163 -462Q3093 -462 3054 -414Q3016 -367 3016 -285Q3016 -203 3056 -156Q3095 -108 3163 -108ZM3831 150V76H3892Q3920 76 3934 68Q3947 59 3954 40L3973 -10H3944L3750 -530H3842L4000 -88L4151 -530H4243L4028 67Q4013 110 3983 130Q3953 150 3900 150ZM4552 12Q4479 12 4424 -22Q4369 -56 4339 -118Q4309 -181 4309 -265Q4309 -350 4339 -412Q4369 -474 4424 -508Q4479 -542 4552 -542Q4625 -542 4680 -508Q4734 -474 4764 -412Q4794 -350 4794 -265Q4794 -181 4764 -118Q4734 -56 4680 -22Q4625 12 4552 12ZM4552 -68Q4625 -68 4666 -120Q4706 -173 4706 -265Q4706 -357 4666 -410Q4625 -462 4552 -462Q4479 -462 4438 -410Q4397 -357 4397 -265Q4397 -173 4438 -120Q4479 -68 4552 -68ZM5092 12Q5013 12 4966 -42Q4918 -95 4918 -189V-530H5002V-212Q5002 -135 5030 -98Q5057 -62 5114 -62Q5177 -62 5213 -102Q5249 -143 5249 -214V-530H5333V0H5253V-131L5266 -124Q5250 -59 5205 -24Q5160 12 5092 12ZM5743 0V-530H5827V0ZM5741 -613V-711H5829V-613ZM5987 0V-530H6064L6067 -395L6057 -404Q6067 -451 6092 -482Q6117 -512 6152 -527Q6188 -542 6229 -542Q6290 -542 6330 -515Q6369 -488 6388 -442Q6408 -397 6408 -341V0H6324V-317Q6324 -366 6312 -400Q6301 -433 6276 -450Q6251 -468 6211 -468Q6150 -468 6110 -430Q6071 -391 6071 -317V0Z",6488],ctx,W,H,D,U,S=null,G={},P=null,L=null,UX=.6172,UY=.7868;
   function bez(a,b,c,d){return function(x){if(x<=0)return 0;if(x>=1)return 1;var t=x,i,e,k;for(i=0;i<8;i++){e=3*a*(1-t)*(1-t)*t+3*c*(1-t)*t*t+t*t*t-x;if(Math.abs(e)<1e-5)break;k=3*(1-t)*(1-t)*a+6*(1-t)*t*(c-a)+3*t*t*(1-c);if(Math.abs(k)<1e-6)break;t=Math.min(1,Math.max(0,t-e/k))}return 3*b*(1-t)*(1-t)*t+3*d*(1-t)*t*t+t*t*t}}
   var OUT=bez(.16,.84,.3,1),IO=bez(.65,0,.3,1),DOOR=bez(.72,0,.18,1),EASEOUT=bez(0,0,.58,1),EASEIN=bez(.42,0,1,1),BOTH=bez(.42,0,.58,1),A1=bez(.4,0,.3,1),A2=bez(.35,0,.3,1),A3=bez(.35,0,.25,1),GL=bez(.4,0,.5,1),ST=bez(.6,0,.3,1),W1=bez(.7,0,.2,1),W2=bez(.6,0,.15,1),W3=bez(.3,0,.3,1);
   /* value at time t of a list of [time, value, easing to the next one] */
@@ -21,10 +21,19 @@
   function lin(x0,y0,x1,y1,c){var g=ctx.createLinearGradient(x0,y0,x1,y1);c.forEach(function(s){g.addColorStop(s[0],s[1])});return g}
   function setup(c,w,h,d,u){ctx=c.getContext('2d');W=w;H=h;D=d;U=u;P=SHAPE.map(function(s){return new Path2D(s)});P.all=new Path2D(SHAPE.join(''));L=WORD.map(function(g){return [new Path2D(g[0]),g[1]]});
    G.dark=lin(0,0,0,H,[[0,'#07402d'],[.52,'#0a5a40'],[1,'#0f7a57']]);G.mint=lin(0,0,0,H,[[0,'#9af0cd'],[1,'#3fcb98']]);G.white=lin(0,0,0,H,[[0,'#ffffff'],[1,'#d8f7ea']]);
+   if(SIGNING.length)G.signing=new Path2D(SIGNING[0]);
    G.f=FILL.map(function(f){return lin(f[2],f[3],f[4],f[5],[[0,f[0]],[1,f[1]]])});
    G.band=lin(0,0,133,0,[[0,'rgba(255,255,255,0)'],[.5,'rgba(255,255,255,.75)'],[1,'rgba(255,255,255,0)']])}
   var Y0=[400,307,205];
-  function plane(i,sx,sy,shade,yo,turn){if(Math.abs(sy)<.002||sx<.002)return;ctx.save();yo=yo||Y0[i];ctx.translate(256,yo);ctx.scale(sx,sy);ctx.translate(-256,-yo);ctx.fillStyle=G.f[i];ctx.fill(P[i]);if(shade>.01){ctx.globalAlpha*=shade;ctx.fillStyle='#03291c';ctx.fill(P[i])}ctx.restore()}
+  /* How far the light has travelled along the ribbon: bottom fold, middle fold, top fold. */
+  var PART=[0,.38,.62,1];
+  function lit(i){return Math.min(1,Math.max(0,(S.pv-PART[i])/(PART[i+1]-PART[i])))}
+  function reach(i,f){ctx.beginPath();if(i===1){ctx.rect(150,309-106*f,212,200);return}var X=i?176+172*f:95+182*f,y=i?205:400;ctx.moveTo(-200,y+80);ctx.lineTo(X-53.300,y+80);ctx.lineTo(X+133.300,y-200);ctx.lineTo(-200,y-200);ctx.closePath()}
+  function plane(i,sx,sy,shade,yo,loading){if(Math.abs(sy)<.002||sx<.002)return;var f=loading?lit(i):1;ctx.save();yo=yo||Y0[i];ctx.translate(256,yo);ctx.scale(sx,sy);ctx.translate(-256,-yo);ctx.fillStyle=G.f[i];
+   if(f<1){ctx.save();ctx.globalAlpha*=.24;ctx.fill(P[i]);ctx.restore()}
+   if(f>0){ctx.save();if(f<1){reach(i,f);ctx.clip()}ctx.fillStyle=G.f[i];ctx.fill(P[i]);if(shade>.01){ctx.globalAlpha*=shade;ctx.fillStyle='#03291c';ctx.fill(P[i])}ctx.restore()}
+   if(f>0&&f<1){ctx.save();ctx.clip(P[i]);ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.globalAlpha*=.5+.3*Math.sin(S.t/170);ctx.beginPath();if(i===1){ctx.moveTo(150,309-106*f);ctx.lineTo(362,309-106*f)}else{var X=i?176+172*f:95+182*f,y=i?205:400;ctx.moveTo(X-53.300,y+80);ctx.lineTo(X+133.300,y-200)}ctx.stroke();ctx.restore()}
+   ctx.restore()}
   function glint(x){if(x==null)return;ctx.save();ctx.clip(P.all);ctx.transform(1,0,-.6745,1,172.700,0);ctx.translate(x,0);ctx.fillStyle=G.band;ctx.fillRect(0,-110,133,732);ctx.restore()}
   function sweep(t,d){return t<d||t>d+620?null:133*(-1.6+6.8*GL((t-d)/620))}
   function box(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s*280*U/512,s*280*U/512);ctx.translate(-256,-256)}
@@ -33,7 +42,8 @@
    L.forEach(function(g,i){var p=OUT((t-d-i*30)/420);if(p>0){ctx.save();ctx.globalAlpha=p;ctx.translate(x+dx,y+dy+18*U*(1-p));ctx.scale(f/1000,f/1000);ctx.fill(g[0]);ctx.restore()}x+=g[1]/1000*f+ls})}
   /* text made on the page: [picture, x from the middle, y from the top of the text, width, height, line] */
   function text(t,d,dx,dy){var n=0;(S.text||[]).forEach(function(b){var p=OUT((t-(b[5]?d+30*n++:d-60))/(b[5]?420:380));if(p<=0)return;ctx.globalAlpha=p;ctx.drawImage(b[0],W/2+b[1]*U+dx,H*.44+104*U+b[2]*U+dy+(b[5]?18:12)*U*(1-p),b[3]*U,b[4]*U)});ctx.globalAlpha=1}
-  function words(t,dx,dy){if(S.kind==='open')word(t,1090,dx,dy);else text(t,800,dx,dy)}
+  function signing(t,dx,dy){var p=OUT((t-900)/420),q=S.greet==null?0:EASEIN((t-S.greet)/200),f=15*U/1000,y=H*.44+131*U;if(p<=0||q>=1)return;ctx.save();ctx.globalAlpha=p*(1-q);ctx.fillStyle='#bfeeda';ctx.translate(W/2-SIGNING[1]*f/2+dx,y+dy+12*U*(1-p)-10*U*q);ctx.scale(f,f);ctx.fill(G.signing);ctx.restore()}
+  function words(t,dx,dy){if(S.kind==='open'||S.kind==='load')word(t,1090,dx,dy);else if(S.kind==='signin'){if(S.greet==null)signing(99999,dx,dy);else text(99999,0,dx,dy)}else text(t,800,dx,dy)}
   /* The screen parts along the slant of the ribbon and shows its colours on the way to the app. */
   function door(t,d){
    var cx=W/2,cy=H*.44,R=W+H,far=Math.max((W-cx)*UY+cy*UX,cx*UY+(H-cy)*UX)+24;
@@ -48,11 +58,12 @@
    var k=at(t,[[0,1],[200,1,IO],[640,0]]),x=W/2,y=H*(.44+.06*k),g=-47.6*U*at(t,[[200,0],[200,0,IO],[520,1],[540,1,IO],[1360,0]]);
    ctx.fillStyle=G.dark;ctx.fillRect(0,0,W,H);
    box(x,y+g,1+.157*k);
-   plane(1,1,at(t,[[300,1,EASEIN],[460,0],[780,0,A2],[1068,1.08,BOTH],[1180,1]]),t<780?at(t,[[300,0],[460,.6]]):.6*(1-EASEOUT((t-780)/400)));
-   plane(0,1,at(t,[[360,1,EASEIN],[520,.035],[540,.035,A1],[801,1.07,BOTH],[900,1]]),t<540?at(t,[[360,0],[520,.6]]):.6*(1-EASEOUT((t-540)/360)));
-   plane(2,1,at(t,[[200,1,EASEIN],[400,0],[1040,0,A3],[1398,1.13,BOTH],[1516,.97,BOTH],[1600,1]]),t<1040?at(t,[[200,0],[400,.6]]):.6*(1-EASEOUT((t-1040)/460)));
-   if(t>=1600)glint(t<2600?sweep(t,1520+80):sweep((t-2600)%1700,200));
-   ctx.restore();word(t,1090,0,0)}
+   var flap=function(d,low){if(S.greet==null)return 1;return at(t,[[S.greet+d,1,EASEIN],[S.greet+d+223,low,W3],[S.greet+d+471,1.12,BOTH],[S.greet+d+620,1]])};
+   plane(1,1,at(t,[[300,1,EASEIN],[460,0],[780,0,A2],[1068,1.08,BOTH],[1180,1]]),t<780?at(t,[[300,0],[460,.6]]):.6*(1-EASEOUT((t-780)/400)),0,t>=540);
+   plane(0,1,S.greet!=null&&t>S.greet?flap(160,-.16):at(t,[[360,1,EASEIN],[520,.035],[540,.035,A1],[801,1.07,BOTH],[900,1]]),t<540?at(t,[[360,0],[520,.6]]):.6*(1-EASEOUT((t-540)/360)),S.greet!=null&&t>S.greet?307:0,t>=540);
+   plane(2,1,S.greet!=null&&t>S.greet?flap(100,-.16):at(t,[[200,1,EASEIN],[400,0],[1040,0,A3],[1398,1.13,BOTH],[1516,.97,BOTH],[1600,1]]),t<1040?at(t,[[200,0],[400,.6]]):.6*(1-EASEOUT((t-1040)/460)),0,t>=540);
+   if(S.full!=null&&t>=1600)glint(sweep((t-Math.max(S.full,1600))%1900,0));
+   ctx.restore();if(S.kind==='signin'){signing(t,0,0);if(S.greet!=null)text(t,S.greet+260,0,0)}else word(t,1090,0,0)}
   /* Signed in: the logo leaves the login page, fills the screen, folds once and greets. */
   function welcome(t){
    var f=S.from,p=W1((t-120)/560),q=W2((t-120)/640),l=f[0]*(1-p),o=f[1]*(1-p),w=f[2]+(W-f[2])*p,h=f[3]+(H-f[3])*p,r=16*U*(1-p),x=f[0]+f[2]/2,y=f[1]+f[3]/2;
@@ -63,48 +74,54 @@
   function draw(){
    if(!S)return false;var n=clock(),t;
    /* After a busy moment the movement goes on from where it was; it never jumps ahead. */
-   S.t=S.n?S.t+Math.min(n-S.last,S.n<3?17:50):0;S.last=n;S.n++;t=S.t;
-   if(S.clear==null&&S.go&&t>=S.min){S.clear=t;post('clear')}
+   var dt=S.n?Math.min(n-S.last,S.n<3?17:50):0;S.t+=dt;S.last=n;S.n++;t=S.t;
+   /* The light creeps on between two steps, so it never looks stuck. */
+   var goal=S.go?1:Math.min(.97,S.p+.15*(1-Math.exp(-(t-S.pAt)/1700)));S.pv+=(goal-S.pv)*(1-Math.exp(-dt/(S.go?110:240)));if(S.go&&S.pv>.995&&t>=1500){S.pv=1;if(S.full==null)S.full=t}
+   var done=S.kind==='welcome'||(S.full!=null&&t>=S.full+(S.full>1700?330:0));if(S.greet!=null&&t<S.greet+1250)done=false;
+   if(S.clear==null&&S.go&&(done||S.hurry)&&t>=S.min){S.clear=t;post('clear')}
    if(S.door==null&&S.clear!=null&&t>=S.clear+50){S.door=t;post('door')}
    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,W*D+2,H*D+2);ctx.setTransform(D,0,0,D,0,0);
    if(S.door!=null){var d=t-S.door;if(d>=1030){S=null;post('done');return false}door(t,d)}
-   else if(S.kind==='open')open(t);else welcome(t);
+   else if(S.kind==='welcome')welcome(t);else open(t);
    return true}
   function loop(){if(draw())raf(loop)}
-  return function(m){if(m.canvas){setup(m.canvas,m.w,m.h,m.d,m.u);S={kind:m.kind,min:m.min,from:m.from,text:m.text,go:false,t:0,n:0};raf(loop)}else if(m.go&&S){S.go=true;if(m.now)S.min=0}}
+  return function(m){if(m.canvas){setup(m.canvas,m.w,m.h,m.d,m.u);S={kind:m.kind,min:m.min,from:m.from,text:m.text,go:false,n:0,t:m.kind==='open'?0:540,p:0,pv:m.kind==='welcome'?1:0,pAt:0};raf(loop)}else if(S){if(m.p>S.p){S.p=m.p;S.pAt=S.t}if(m.greet&&S.greet==null){S.text=m.greet;S.greet=Math.max(S.t,1700)}if(m.go){S.go=true;if(m.now){S.min=0;S.hurry=true}}}}
  }
  /* ---- The page side ---- */
- var root=document.documentElement,live=null,doorCalls=[],above=null;
+ var root=document.documentElement,live=null,doorCalls=[],above=null,waiting=null;
  function calm(){return matchMedia('(prefers-reduced-motion:reduce)').matches}
  /* The phone's status bar matches the screen while it plays. */
  function bar(c){var m=document.querySelector('meta[name="theme-color"]');if(!m)return;if(!m.dataset.was)m.dataset.was=m.content;m.content=c||m.dataset.was}
  function green(on){root.classList.toggle('savely-green',on)}
- function will(){var played=false;try{played=sessionStorage.getItem('savelyOpened')==='1'}catch(e){}return SAVELY_APP&&!played&&!calm()}
+ /* First opening: the whole animation. Opening again in the same session: a shorter one. Back from Google: also outside the app. */
+ function will(){if(/[#&]access_token=/.test(location.hash))return 'signin';if(!SAVELY_APP)return '';var played=false;try{played=sessionStorage.getItem('savelyOpened')==='1'}catch(e){}return played?'load':'open'}
  function unit(){var f=document.getElementById('savelyPhoneFrame');return f&&f.offsetWidth?f.getBoundingClientRect().width/f.offsetWidth:1}
  /* The same logo as the first drawn frame, so it is on screen from the very first paint. */
  function still(u){return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>'+FILL.map(function(f,i){return '<linearGradient id="g'+i+'" gradientUnits="userSpaceOnUse" x1="'+f[2]+'" y1="'+f[3]+'" x2="'+f[4]+'" y2="'+f[5]+'"><stop stop-color="'+f[0]+'"/><stop offset="1" stop-color="'+f[1]+'"/></linearGradient>'}).join('')+'</defs>'+[1,0,2].map(function(i){return '<path fill="url(#g'+i+')" d="'+SHAPE[i]+'"/>'}).join('')+'</svg>')+'") 50% 50%/'+(324*u)+'px no-repeat,'+DARK}
+ function plain(){return DARK}
  function begin(m,base){
   m.w=window.innerWidth;m.h=window.innerHeight;m.u=unit();
-  var W=m.w,H=m.h,s=window.screen||{},small=Math.min(s.width||9999,s.height||9999)<600&&navigator.maxTouchPoints>0,d=window.devicePixelRatio||1,D=small?Math.min(2,Math.min(s.width,s.height)*d/Math.min(W,H)):Math.min(2,d),
-   made=function(){var c=document.createElement('canvas');c.id='sp';c.setAttribute('aria-hidden','true');c.width=Math.round(W*D);c.height=Math.round(H*D);c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:block;touch-action:none;'+(base?'background:'+still(m.u):'');document.body.appendChild(c);return c},
-   me=live={c:null,w:null,send:null,end:null};m.d=D;
+  var W=m.w,H=m.h,s=window.screen||{},small=Math.min(s.width||9999,s.height||9999)<600&&navigator.maxTouchPoints>0,d=window.devicePixelRatio||1,D=small?Math.min(3,Math.min(s.width,s.height)*d/Math.min(W,H)):Math.min(2,d),
+   made=function(){var c=document.createElement('canvas');c.id='sp';c.setAttribute('aria-hidden','true');c.width=Math.round(W*D);c.height=Math.round(H*D);c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:block;touch-action:none;'+(base?'background:'+(m.kind==='open'?still(m.u):plain()):'');document.body.appendChild(c);return c},
+   me=live={c:null,w:null,send:null,end:null,sent:[]};m.d=D;
   function heard(x){if(live!==me)return;
    if(x==='clear'){me.c.style.background='none';green(false)}
    else if(x==='covered'){if(me.covered)me.covered()}
    else if(x==='door'){try{sessionStorage.setItem('savelyOpened','1')}catch(e){}setTimeout(function(){bar('')},420);var l=doorCalls;doorCalls=[];if(me.door)l.push(me.door);l.forEach(function(f){try{f()}catch(e){}})}
    else if(x==='done')finish()}
   function finish(){if(live!==me)return;live=null;green(false);clearTimeout(me.end);if(me.c)me.c.remove();if(me.w)me.w.terminate();bar('')}
-  function here(){if(live!==me)return;if(me.c)me.c.remove();me.w=null;me.c=made();var run=player(heard,function(){return performance.now()},function(f){requestAnimationFrame(f)},SHAPE,FILL);me.send=run;run(Object.assign({canvas:me.c},m));if(me.went)run(me.went)}
+  function here(){if(live!==me)return;if(me.c)me.c.remove();me.w=null;me.c=made();var run=player(heard,function(){return performance.now()},function(f){requestAnimationFrame(f)},SHAPE,FILL);me.send=run;run(Object.assign({canvas:me.c},m));me.sent.forEach(run)}
   me.end=setTimeout(function(){if(live!==me)return;if(me.covered)me.covered();heard('door');finish()},20000);
   bar('#07402d');
   if(API.film||!window.Worker||!window.OffscreenCanvas||!HTMLCanvasElement.prototype.transferControlToOffscreen){here();return me}
   try{
    var w=new Worker(URL.createObjectURL(new Blob(['var run=('+player+')(function(x){postMessage(x)},function(){return performance.now()},self.requestAnimationFrame?function(f){requestAnimationFrame(f)}:function(f){setTimeout(f,16)},'+JSON.stringify(SHAPE)+','+JSON.stringify(FILL)+');onmessage=function(e){run(e.data)}'],{type:'text/javascript'})));
    me.w=w;me.c=made();w.onmessage=function(e){heard(e.data)};w.onerror=function(){if(live===me&&me.c&&!me.gone){me.gone=true;try{w.terminate()}catch(e){}here()}};
-   var off=me.c.transferControlToOffscreen();w.postMessage(Object.assign({canvas:off},m),[off].concat((m.text||[]).map(function(b){return b[0]})));me.send=function(x){if(me.w)w.postMessage(x);else me.went=x};
+   var off=me.c.transferControlToOffscreen();w.postMessage(Object.assign({canvas:off},m),[off].concat((m.text||[]).map(function(b){return b[0]})));me.send=function(x){if(me.w)w.postMessage(x)};
   }catch(e){here()}
   return me}
- function go(now){if(!live)return;live.went={go:true,now:!!now};live.send(live.went)}
+ function say(x){if(!live)return;live.sent.push(x);live.send(x)}
+ function go(now){say({go:true,now:!!now})}
  /* Let the page finish painting before it is shown. */
  function settled(f){setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){(window.requestIdleCallback||function(g){setTimeout(g,60)})(f,{timeout:600})})})},320)}
  /* While the opening plays the app loads unpainted, which makes loading much faster. It is drawn once, just before it is shown. */
@@ -118,22 +135,34 @@
   busy:function(){return !!live||!!(above&&above.busy())},
   onDoor:function(f){if(live)doorCalls.push(f);else f()},
   ready:function(){if(live){live.ready=true;go(live.hurry)}},
+  /* How much of the app is ready, 0 to 1. */
+  at:function(p){var h=above||API;if(h===API)say({p:p});else try{h.at(p)}catch(e){}},
+  greet:function(list){say({greet:list})},
+  /* Sign-in through Google has an answer: a name, or nothing when it did not work. */
+  signed:function(name){if(!waiting)return;var w=waiting;waiting=null;if(name){var n=String(name).trim().split(/\s+/)[0].slice(0,18);try{(above||API).greet(pictures('Welcome back',n))}catch(e){}}w()},
   /* the opening itself; play again with savelyRibbon.open() */
-  open:function(){if(live||calm())return null;if(API.film!==true)green(true);begin({kind:'open',min:2010},true);(function(me){document.addEventListener('pointerdown',function tap(e){if(live!==me)return document.removeEventListener('pointerdown',tap,true);if(e.target.id!=='sp')return;me.hurry=true;if(me.ready)go(true)},true)})(live);return live},
-  welcome:function(r,user,covered,done){
-   if(above){var f=window.frameElement,b=f.getBoundingClientRect(),k=b.width/f.offsetWidth;return above.welcome({left:b.left+r.left*k,top:b.top+r.top*k,width:r.width*k,height:r.height*k},user,covered,done)}
+  open:function(kind){if(live||calm())return null;kind=kind||'open';if(API.film!==true)green(true);begin({kind:kind,min:kind==='open'?2010:1700},true);(function(me){document.addEventListener('pointerdown',function tap(e){if(live!==me)return document.removeEventListener('pointerdown',tap,true);if(e.target.id!=='sp')return;me.hurry=true;if(me.ready)go(true)},true)})(live);return live},
+  welcome:function(r,user,covered,done,words){
+   var n=String(user||'').trim().split(/\s+/)[0].slice(0,18);words=words||pictures(n?'Welcome back':'',n||'Welcome back');
+   if(above){var f=window.frameElement,b=f.getBoundingClientRect(),k=b.width/f.offsetWidth;return above.welcome({left:b.left+r.left*k,top:b.top+r.top*k,width:r.width*k,height:r.height*k},user,covered,done,words)}
    if(live){covered();done();return}
-   var n=String(user||'').trim().split(/\s+/)[0].slice(0,18);
-   begin({kind:'welcome',min:2050,from:[r.left,r.top,r.width,r.height],text:pictures(n?'Welcome back':'',n||'Welcome back')},false);live.door=done;live.covered=function(){covered();settled(function(){go()})}},
+   begin({kind:'welcome',min:2050,from:[r.left,r.top,r.width,r.height],text:words},false);live.door=done;live.covered=function(){covered();settled(function(){go()})}},
+  kind:function(url){return calm()?'':/[#&]access_token=/.test(url)?'signin':will()},
   /* Called in the page's head: the first paint is already green. */
   early:function(){if(will())green(true)},
   /* Called at the top of the page, before the app's own code. */
   start:function(){
-   var framed=SAVELY_FRAMED;if(framed){try{above=window.parent.savelyRibbon||null}catch(e){}}
-   if(window.SAVELY_FRAME||!will()||(framed?!(above&&above.busy()):!API.open())){green(false);return}
+   var kind=will();if(SAVELY_FRAMED){try{above=window.parent.savelyRibbon||null}catch(e){}}
+   if(window.SAVELY_FRAME||!kind){green(false);return}
    root.classList.add('savely-opening');
-   var host=above||API,shown=false;
-   function show(){if(shown)return;shown=true;reveal();settled(function(){host.ready()})}
+   if(calm()){var plainly=function(){reveal()};document.addEventListener('DOMContentLoaded',plainly);setTimeout(plainly,9000);return}
+   var host=above||API,shown=false,painted=false,answer=kind!=='signin';
+   if(!host.busy())host.open(kind);
+   if(!host.busy()){reveal();return}
+   API.at(.08);
+   function both(){if(painted&&answer)host.ready()}
+   function show(){if(shown)return;shown=true;API.at(.6);reveal();API.at(.8);settled(function(){painted=true;both()})}
+   if(!answer){var t=setTimeout(function(){API.signed('')},12000);waiting=function(){clearTimeout(t);answer=true;both()}}
    host.onDoor(function(){var g=document.getElementById('savely-auth-gate');setTimeout(function(){if(window.savelyLoginEnter&&g&&getComputedStyle(g).display!=='none')window.savelyLoginEnter()},260)});
    document.addEventListener('DOMContentLoaded',show);setTimeout(show,9000)}
  };
@@ -142,6 +171,7 @@
 <style>@layer savely-first{html.savely-green,html.savely-green body{background:#0a5a40!important}html.savely-green body::before,html.savely-green body::after{display:none!important}}html.savely-opening body>*:not(#sp){display:none!important}</style>
 <script id="savely-phone-size">
 /* Installed app only. The website is left as it is. */
+if(location.search==='?full')try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 var SAVELY_APP=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 /* When Chrome's "Desktop site" is on, the app runs inside a phone-sized frame (see below). */
 var SAVELY_FRAMED=false;try{SAVELY_FRAMED=window.parent!==window&&window.parent.SAVELY_FRAME===true}catch(e){}
@@ -153,26 +183,34 @@ if(SAVELY_APP)document.documentElement.classList.add('savely-app');
   var c=(p>=300&&p<W&&!land)?'width='+W:'width=device-width, initial-scale=1';if(m.content!==c)m.content=c;}
  fit();window.addEventListener('orientationchange',function(){setTimeout(fit,60)});
 })();
-/* Chrome's "Desktop site" setting ignores the phone width, so the app would open in its desktop layout.
-   On a phone-sized touch screen, show the same page in a phone-width frame, scaled to fill the screen. */
+/* Installed on a phone: this page stays tiny and the app opens in a frame that fills it. Chrome draws its white loading line
+   only while the main page loads, so the loading is shown in the logo instead. It also keeps the phone layout when Chrome's
+   "Desktop site" setting is on, which ignores the phone width. */
 (function(){
  if(!SAVELY_APP)return;
  if(SAVELY_FRAMED){document.documentElement.classList.add('savely-framed');return}
- if(!(navigator.maxTouchPoints>0))return;
- var s=window.screen||{},small=Math.min(s.width||9999,s.height||9999)<600,phoneUA=/Android|iPhone|iPod/i.test(navigator.userAgent),force=false;
- try{force=sessionStorage.getItem('savelyPhoneFrame')==='1'}catch(e){}
- if(!force&&(phoneUA||!small)){
-  window.addEventListener('load',function(){var w=window.innerWidth,h=window.innerHeight;if(w<760||h/w<1.7)return;try{sessionStorage.setItem('savelyPhoneFrame','1');if(sessionStorage.getItem('savelyPhoneFrame')==='1')location.reload()}catch(e){}});return}
+ var s=window.screen||{},a=Math.min(s.width||9999,s.height||9999),b=Math.max(s.width||0,s.height||0),phoneUA=/Android|iPhone|iPod/i.test(navigator.userAgent);
+ if(!(navigator.maxTouchPoints>0)||!(/Android/i.test(navigator.userAgent)||(a<600&&!phoneUA)))return;
  window.SAVELY_FRAME=true;try{savelyRibbon.early()}catch(e){}
- var url=location.pathname+location.search+location.hash;if(location.hash||/[?&]go=/.test(location.search))try{history.replaceState(null,'',location.pathname+(/[?&]go=/.test(location.search)?'':location.search))}catch(e){}
- window.savelyFrameFit=function(first){var f=document.getElementById('savelyPhoneFrame');if(!f)return;
-  var W=document.documentElement.clientWidth||window.innerWidth,H=window.innerHeight,a=Math.min(s.width,s.height),b=Math.max(s.width,s.height),w=W>H?Math.min(W,b):Math.max(424,Math.min(a,600)),k=W/w;
-  f.style.width=w+'px';f.style.height=Math.ceil(H/k)+'px';f.style.transform='scale('+k+')';if(first)f.src=url};
+ var url=location.pathname+location.search+location.hash;if(location.hash||/[?&]go=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
+ function wide(){return (a<600&&!phoneUA)||(window.innerWidth>=760&&window.innerHeight/window.innerWidth>=1.7)}
+ window.savelyFrameFit=function(){var f=document.getElementById('savelyPhoneFrame');if(!f)return;
+  var W=document.documentElement.clientWidth||window.innerWidth,H=window.innerHeight,w=!wide()?W:W>H?Math.min(W,b):Math.max(424,Math.min(a,600)),k=W/w;
+  f.style.width=w+'px';f.style.height=Math.ceil(H/k)+'px';f.style.transform=k===1?'none':'scale('+k+')'};
  window.addEventListener('resize',function(){window.savelyFrameFit()});
- document.write('<title>Savely</title><meta name="theme-color" content="#0a6e45"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><style>html,body{margin:0;height:100%;overflow:hidden;background:#f3f5f1;touch-action:pan-x pan-y}#savelyPhoneFrame{position:fixed;left:0;top:0;border:0;transform-origin:0 0}</style></head><body><iframe id="savelyPhoneFrame" title="Savely" allow="geolocation;clipboard-write;clipboard-read;fullscreen;autoplay"></iframe><script>savelyFrameFit(true);try{sessionStorage.getItem("savelyOpened")==="1"||savelyRibbon.open()}catch(e){}<\/script><plaintext hidden>');
+ /* Runs in the body, once. The app itself starts loading after this page is finished. */
+ window.savelyShell=function(){window.savelyShell=null;var f=document.getElementById('savelyPhoneFrame'),kind='',sent=false;savelyFrameFit();
+  try{kind=savelyRibbon.kind(url);if(kind)savelyRibbon.open(kind)}catch(e){}
+  function load(){if(!sent){sent=true;f.src=url}}
+  if(document.readyState==='complete')setTimeout(load,0);else{window.addEventListener('load',function(){setTimeout(load,0)});setTimeout(load,window.SAVELY_SMALL?1500:60)}};
+ window.SAVELY_SHELL='<title>Savely</title><meta name="theme-color" content="#0a6e45"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon-192.png"><style>html,body{margin:0;height:100%;overflow:hidden;background:#f3f5f1;touch-action:pan-x pan-y}#savelyPhoneFrame{position:fixed;left:0;top:0;border:0;transform-origin:0 0}</style></head><body><iframe id="savelyPhoneFrame" title="Savely" allow="geolocation;clipboard-write;clipboard-read;fullscreen;autoplay;publickey-credentials-get;publickey-credentials-create"></iframe><script>savelyShell()<\/script>';
+ /* The service worker sends only this small start of the page (SAVELY_SMALL). Without it, the rest of the page is skipped as plain text. */
+ if(!window.SAVELY_SMALL)document.write(window.SAVELY_SHELL+'<plaintext hidden>');
 })();
 </script>
 <script>savelyRibbon.early()</script>
+<!--savely-small-page-ends-->
+<style>html.savely-wait #savely-auth-gate>*{opacity:0!important;animation:none!important}html.savely-wait-off #savely-auth-gate>*{animation:savely-gate .45s ease-out backwards}@keyframes savely-gate{from{opacity:0}}@layer savely-first{html.savely-wait #savely-auth-gate::before{content:""!important;display:block!important;position:fixed!important;inset:50% auto auto 50%!important;width:72px!important;height:72px!important;margin:-36px!important;border-radius:20px!important;background:url(./icon-192.png) 50%/cover!important;z-index:3!important}}html.savely-wait #savely-auth-gate::before{animation:savely-wait 1.1s ease-in-out infinite alternate}@keyframes savely-wait{from{transform:scale(.94);opacity:.75}to{transform:scale(1.04);opacity:1}}</style>
 <style>html.savely-app{touch-action:manipulation}html.savely-framed{touch-action:pan-x pan-y}</style>
 <script>try{var s=JSON.parse(localStorage.getItem('savely_auth_session_v1')||'null');if(s&&(s.access_token||s.testingOnly))document.documentElement.classList.add('savely-has-session')}catch(e){}</script><style>html.savely-has-session #savely-auth-gate{display:none!important}</style>
 <title>Savely — Savings Manager | v2.9.2</title>
@@ -6867,7 +6905,7 @@ html.savely-app body[data-ph][data-ph][data-ph]:not(:has(#page-expense-editor.ac
 </style>
 </head>
 <body data-ov="p" data-sv="b" data-cd="g5" data-ph="1" data-exp="c" data-ic="2">
-<script>savelyRibbon.start()</script>
+<script>if(!document.documentElement.classList.contains("savely-has-session")){document.documentElement.classList.add("savely-wait");setTimeout(function(){document.documentElement.classList.remove("savely-wait")},12000)}savelyRibbon.start()</script>
 <script>
 // Phone calendars show whole pesos so amounts fit under the date; tapping the date shows the exact amount.
 function savelyCalPeso(v){return innerWidth<=700?'₱'+Math.round(Number(v)||0).toLocaleString('en-PH'):peso(v)}
@@ -7430,7 +7468,7 @@ function savelyFitTrack(t){if(!t)return;var f=function(){if(innerWidth>700){t.st
   </section>
   <section class="page" id="page-workhours"><div class="panel swh-page" id="swhPage"></div></section>
   <section class="page" id="page-reports"><div class="cards" id="reportStats"></div><div class="panel"><div class="panel-head"><div><h2>Transaction report</h2><div class="panel-sub">Filter a date range and export a CSV file.</div></div><button class="btn btn-light" onclick="exportCSV()">↓ Export CSV</button></div><div class="form-grid" style="margin-bottom:18px"><div class="field"><label>From date</label><input id="reportFrom" type="date"></div><div class="field"><label>To date</label><input id="reportTo" type="date"></div></div><div class="table-wrap" id="reportTable"></div></div></section>
-  <section class="page" id="page-settings"><div class="settings-tabs-wrap"><div class="settings-tabs" role="tablist" aria-label="Settings sections" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+  <section class="page" id="page-settings"><div class="st" id="savelySt" data-at="home"><div class="st-top"><i class="st-w1"></i><i class="st-w2"></i><div class="st-clock"><div class="st-date"></div><div class="st-time" role="timer"></div><span class="st-zone"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.200"/><g class="m-hand"><path d="M12 7.400V12l3 2"/></g></svg><span></span></span></div><div class="st-bar"><button type="button" class="st-back" aria-label="Back to Settings"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 6.500 9 12l5.500 5.500"/></svg></button><div class="st-title" role="heading" aria-level="2"></div></div></div><div class="st-sheet"><div class="st-home"><div class="st-grid"><button type="button" class="st-go" data-st-open="datetime" style="--i:0"><span class="st-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.200"/><g class="m-hand"><path d="M12 7.400V12l3 2"/></g></svg></span><span class="st-lb">Date &amp; time</span></button><button type="button" class="st-go" data-st-open="weather" style="--i:1"><span class="st-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="m-pin"><path d="M12 20.500s-6.500-5.700-6.500-10.400a6.500 6.500 0 0 1 13 0c0 4.700-6.500 10.400-6.500 10.400z"/><circle cx="12" cy="9.900" r="2.300"/></g></svg></span><span class="st-lb">Weather location</span></button><button type="button" class="st-go" data-st-open="notifications" style="--i:2"><span class="st-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="m-bell"><path d="M6.300 10.200a5.700 5.700 0 0 1 11.400 0c0 5 2 6.300 2 6.300H4.300s2-1.300 2-6.300Z"/></g><path class="m-clap" d="M10.200 19.400a2 2 0 0 0 3.600 0"/></svg></span><span class="st-lb">Notifications</span></button><button type="button" class="st-go" data-st-open="themes" style="--i:3"><span class="st-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="m-half"><circle cx="12" cy="12" r="8.200"/><path d="M12 3.800a8.200 8.200 0 0 1 0 16.400Z" fill="currentColor"/></g></svg></span><span class="st-lb">Themes</span></button><button type="button" class="st-go" data-st-open="backup" style="--i:4"><span class="st-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500h16v9.300a1.700 1.700 0 0 1-1.700 1.700H5.700A1.700 1.700 0 0 1 4 17.800Z"/><path d="M5.600 4.500h12.800L20 8.500H4Z"/><path class="m-drop" d="M12 11.300v4.700M9.900 14 12 16.100 14.100 14"/></svg></span><span class="st-lb">Data backup</span></button><button type="button" class="st-go" data-st-open="security" style="--i:5"><span class="st-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="m-draw" pathLength="1" d="M6.200 17.600c.9-1.700 1.200-3.400 1.200-5.300a4.600 4.600 0 0 1 9.200 0c0 1.300 0 2.500-.2 3.700"/><path class="m-draw" pathLength="1" d="M9.300 19.700c1.200-2.200 1.700-4.700 1.700-7.300a1 1 0 0 1 2 0c0 2.800-.5 5.500-1.600 8"/><path class="m-draw" pathLength="1" d="M4.500 13.700c.2-4.600.9-9.200 7.500-9.200 3.300 0 5.600 1.700 6.700 4.200"/><path class="m-draw" pathLength="1" d="M15.300 20.200c.3-.8.5-1.500.7-2.300"/><path class="m-draw" pathLength="1" d="M19.500 12.300c0 1.800-.1 3.300-.4 4.800"/></svg></span><span class="st-lb">Local security</span></button><button type="button" class="st-go" data-st-open="version-history" style="--i:6"><span class="st-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="m-back"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500"/><path d="M4 4.300v4.200h4.200"/></g><path d="M12 8v4.300l2.800 1.700"/></svg></span><span class="st-lb">Version history</span></button><button type="button" class="st-go" data-st-open="account" style="--i:7"><span class="st-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="m-nod"><circle cx="12" cy="8.400" r="3.700"/></g><path d="M5 19.600c.9-3.500 3.600-5.300 7-5.300s6.100 1.800 7 5.300"/></svg></span><span class="st-lb">Account</span></button></div><div class="st-card st-quick"><label class="st-row"><span class="st-tx"><b>Daily interest</b><span>Notification for each bank</span></span><span class="st-sw "><input type="checkbox" role="switch" data-st-for="notifyDaily" aria-label="Daily interest"><i></i></span></label><label class="st-row"><span class="st-tx"><b>App updates</b><span>Notification for new versions</span></span><span class="st-sw "><input type="checkbox" role="switch" data-st-for="notifyUpdates" aria-label="App updates"><i></i></span></label><label class="st-row"><span class="st-tx"><b>Fingerprint to show figures</b><span>Asked when you tap the eye icon</span></span><span class="st-sw "><input type="checkbox" role="switch" data-st-for="savelyFpToggle" aria-label="Fingerprint to show figures"><i></i></span></label></div><p class="st-warn" data-st-warn hidden></p></div><div class="st-page" data-st-page="datetime" hidden><div class="st-card"><svg class="st-arc" viewBox="0 0 300 118" fill="none" aria-hidden="true"><path class="tr" d="M30 104a120 96 0 0 1 240 0"/><path class="go" pathLength="1" d="M30 104a120 96 0 0 1 240 0"/><path class="tr" d="M12 104h276"/><circle class="ha" r="13"/><circle class="su" r="7"/></svg><div class="st-time st-time2"></div><div class="st-date st-c"></div><div class="st-zone2"></div><button type="button" class="st-btn " data-st-do="datetime"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l.8-3.700L15.600 5.500l2.900 2.900-9.800 9.800Z"/></svg><span>Edit date &amp; time</span></button></div></div><div class="st-page" data-st-page="weather" hidden><div class="st-card"><svg class="st-map" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="ld" width="400" height="170"/><path class="wa" d="M-20 128C60 98 120 160 210 126S340 80 420 112V190H-20Z"/><path class="rd" d="M-5 62 130 76 226 42 410 66M130 76 116 190M226 42 246 -5M300 52 318 130"/><g class="st-pinm"><circle class="pu" cx="206" cy="82" r="26"/><circle class="pd" cx="206" cy="82" r="9"/></g></svg><div class="st-t">Weather location</div><p>Choose a Philippine region, province, city/municipality, and barangay.</p><p class="st-strong" data-st-copy="weatherLocationSummary"></p><button type="button" class="st-btn " data-st-do="weather"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l.8-3.700L15.600 5.500l2.900 2.900-9.800 9.800Z"/></svg><span>Edit location</span></button></div></div><div class="st-page" data-st-page="notifications" hidden><div class="st-card"><label class="st-row"><span class="st-tx"><b>Daily interest</b><span>How much interest was added to your savings, for each bank.</span></span><span class="st-sw "><input type="checkbox" role="switch" data-st-for="notifyDaily" aria-label="Daily interest"><i></i></span></label><div class="st-note"><span class="st-ai"><svg viewBox="96 96 320 320" aria-hidden="true"><path d="M140 400H274L336 307H190L127.200 369.400A18 18 0 0 0 140 400Z" fill="#5fd3a6"/><path d="M176 205H255.500L336 307H256.500Z" fill="#fff"/><path d="M238 112H372a18 18 0 0 1 12.700 30.700L322 205H176Z" fill="#8cebc3"/></svg></span><span class="st-tx"><b>₱7.24 interest added</b><span>MariBank ₱6.64 · Maya ₱0.60</span></span></div></div><div class="st-card"><label class="st-row"><span class="st-tx"><b>App updates</b><span>When there is a new version of Savely, and what changed.</span></span><span class="st-sw "><input type="checkbox" role="switch" data-st-for="notifyUpdates" aria-label="App updates"><i></i></span></label><div class="st-note"><span class="st-ai"><svg viewBox="96 96 320 320" aria-hidden="true"><path d="M140 400H274L336 307H190L127.200 369.400A18 18 0 0 0 140 400Z" fill="#5fd3a6"/><path d="M176 205H255.500L336 307H256.500Z" fill="#fff"/><path d="M238 112H372a18 18 0 0 1 12.700 30.700L322 205H176Z" fill="#8cebc3"/></svg></span><span class="st-tx"><b>Savely was updated</b><span>Tap to see what changed</span></span></div></div><p class="st-foot" data-st-copy="notifyNote"></p></div><div class="st-page" data-st-page="themes" hidden><div class="st-card"><div class="st-t">Day &amp; night mode</div><div class="st-modes" role="radiogroup" aria-label="Theme mode"><button type="button" class="st-mode" role="radio" data-st-mode="auto"><span class="st-mw"><span class="st-mp l"><u></u><s></s><s></s><s></s></span><span class="st-mc"><span class="st-mp d"><u></u><s></s><s></s><s></s></span></span></span><span class="st-ml">Automatic</span></button><button type="button" class="st-mode" role="radio" data-st-mode="light"><span class="st-mw"><span class="st-mp l"><u></u><s></s><s></s><s></s></span></span><span class="st-ml">Light</span></button><button type="button" class="st-mode" role="radio" data-st-mode="dark"><span class="st-mw"><span class="st-mp d"><u></u><s></s><s></s><s></s></span></span><span class="st-ml">Dark</span></button></div><p data-st-copy="themeStatus"></p></div><div class="st-tc st-xm"><i class="st-snow"></i><i class="st-snow b"></i><div class="st-tx"><b>Christmas theme</b><span>Snow, twinkling lights and a festive look. Available every December only.</span></div><span class="st-sw "><input type="checkbox" role="switch" data-st-for="xmasToggle" aria-label="Christmas theme"><i></i></span><div class="st-cd" data-st-count="xmasCountdown"></div><p data-st-copy="xmasNote"></p></div><div class="st-tc st-dm"><i class="st-orb"></i><i class="st-orb b"></i><i class="st-orb c"></i><div class="st-tx"><b>Doomsday theme</b><span>Green and black, with puffy dots that pop out every time you tap a menu option. Inspired by Avengers: Doomsday.</span></div><span class="st-sw "><input type="checkbox" role="switch" data-st-for="doomToggle" aria-label="Doomsday theme"><i></i></span><div class="st-cd" data-st-count="doomCountdown"></div><p data-st-copy="doomNote"></p></div></div><div class="st-page" data-st-page="backup" hidden><div class="st-card"><div class="st-art"><svg class="st-sync" viewBox="0 0 150 76" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="fi" x="14" y="8" width="34" height="60" rx="8"/><path d="M27 61h8"/><path class="st-cloud fi" d="M104 52a13 13 0 0 1 1-26 17 17 0 0 1 32 4 11.500 11.500 0 0 1-2 22Z"/><path class="st-dots" d="M58 38h32" stroke-dasharray=".1 7.900"/><path d="M23 24h16M23 32h16M23 40h10" stroke-opacity=".5"/></svg></div><div class="st-t">Saved on this phone and in your account</div><p>Your records sync to your account while you are signed in. Download a copy regularly so you always have one of your own.</p><div class="st-two"><button type="button" class="st-btn " data-st-do="download"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="m-drop"><path d="M12 4v10.500M7.500 10.500 12 15l4.500-4.500"/></g><path d="M5 19.500h14"/></svg><span>Download</span></button><label class="st-btn l"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="m-rise"><path d="M12 15V4.500M7.500 9 12 4.500 16.500 9"/></g><path d="M5 19.500h14"/></svg><span>Restore</span><input type="file" accept=".json,application/json" data-st-file></label></div></div><div class="st-card"><div class="st-t">Delete all your records</div><p>Removes everything you recorded in Savely. This cannot be undone.</p><button type="button" class="st-btn r" data-st-do="delete"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M9.500 7V4.800h5V7M7 7l.8 12.500h8.400L17 7"/></svg><span>Delete all your records</span></button></div></div><div class="st-page" data-st-page="security" hidden><div class="st-card"><div class="st-art"><svg class="st-fp" viewBox="3 3 18 18.500" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="st-line" pathLength="1" d="M6.200 17.600c.9-1.700 1.200-3.400 1.200-5.300a4.600 4.600 0 0 1 9.200 0c0 1.300 0 2.500-.2 3.700"/><path class="st-line" pathLength="1" d="M9.300 19.700c1.200-2.200 1.700-4.700 1.700-7.300a1 1 0 0 1 2 0c0 2.800-.5 5.500-1.600 8"/><path class="st-line" pathLength="1" d="M4.500 13.700c.2-4.600.9-9.200 7.500-9.200 3.300 0 5.600 1.700 6.700 4.200"/><path class="st-line" pathLength="1" d="M15.300 20.200c.3-.8.5-1.500.7-2.300"/><path class="st-line" pathLength="1" d="M19.500 12.300c0 1.800-.1 3.300-.4 4.800"/></svg></div><label class="st-row"><span class="st-tx"><b>Fingerprint to show figures</b><span data-st-copy="savelyFpNote"></span></span><span class="st-sw "><input type="checkbox" role="switch" data-st-for="savelyFpToggle" aria-label="Fingerprint to show figures"><i></i></span></label></div><div class="st-card"><div class="st-t">Your sign-in</div><p>Protected by Supabase. New accounts are confirmed with a one-time code sent by email.</p></div><div class="st-card"><div class="st-t">Reset all local data</div><p>Clears the records saved on this phone. Download a backup first if you need one.</p><button type="button" class="st-btn r" data-st-do="reset"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M9.500 7V4.800h5V7M7 7l.8 12.500h8.400L17 7"/></svg><span>Reset all local data</span></button></div></div><div class="st-page" data-st-page="account" hidden><div class="st-card st-who"><span class="st-av"></span><div class="st-name"></div><p class="st-how"></p></div><div class="st-card"><div class="st-t">Log out</div><p>Takes you back to the Savely welcome screen. Your saved records stay on this phone unless you reset or clear them.</p><button type="button" class="st-btn r" data-st-do="logout"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5H6.500v14H14M10.500 12H20M16.500 8.500 20 12l-3.500 3.500"/></svg><span>Log out</span></button></div></div></div></div><div class="settings-tabs-wrap"><div class="settings-tabs" role="tablist" aria-label="Settings sections" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)">
 <button type="button" class="financial-tab active" data-settings-tab="datetime">Date &amp; Time</button>
 <button type="button" class="financial-tab" data-settings-tab="backup">Data Backup</button>
 <button type="button" class="financial-tab" data-settings-tab="security">Local Security</button>
@@ -14219,7 +14257,7 @@ setInterval(()=>{if(document.hidden)return;try{updateLiveDateTime();}catch(err){
 setInterval(()=>{if(document.hidden)return;try{watchSavingsChanges();updateSavingsTotalAsOf();updateFinancialSavingsAsOf();}catch(err){console.error('Savings total timestamp update failed:',err);}},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{updateLiveDateTime();updateSavingsTotalAsOf();updateFinancialSavingsAsOf();updateMariBankLivePanel();}catch(err){console.error('Savely live clock refresh failed:',err);}}});
 setInterval(()=>{if(document.hidden)return;try{updateMariBankLivePanel();}catch(err){console.error('MariBank live estimate update failed:',err);}},1000);
-</script>
+</script><script>savelyRibbon.at(0.24)</script>
 <div class="confirm-dialog-backdrop" id="savelyConfirmBackdrop" role="dialog" aria-modal="true" aria-labelledby="savelyConfirmTitle" aria-describedby="savelyConfirmMessage" onclick="if(event.target===this)resolveSavelyConfirm(false)"><div class="confirm-dialog"><div class="confirm-dialog-icon" aria-hidden="true">⚠</div><h2 id="savelyConfirmTitle">Please confirm</h2><p class="confirm-message" id="savelyConfirmMessage"></p><div class="confirm-details" id="savelyConfirmDetails" style="display:none"></div><div class="confirm-dialog-actions"><button type="button" class="confirm-cancel" id="savelyConfirmCancel" onclick="resolveSavelyConfirm(false)">Cancel</button><button type="button" class="confirm-apply" id="savelyConfirmApply" onclick="resolveSavelyConfirm(true)">Apply changes</button></div></div></div><div class="modal-backdrop" id="dateTimeSettingsBackdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dateTimeSettingsTitle" onclick="if(event.target===this)closeDateTimeSettings()"><div class="modal"><div class="modal-head"><h2 id="dateTimeSettingsTitle">Date &amp; time settings</h2><button type="button" class="icon-btn" onclick="closeDateTimeSettings()" aria-label="Close">×</button></div><p class="muted">Set the date and exact time. The clock will continue ticking from your chosen values.</p><div class="form-grid" style="gap:14px"><div class="form-group"><label for="dateTimeDate">Date</label><input type="date" id="dateTimeDate" required style="width:100%;min-height:44px"></div><div class="form-group"><label for="dateTimeClock">Time (hours, minutes, seconds)</label><input type="time" id="dateTimeClock" step="1" required style="width:100%;min-height:44px"></div><div class="form-group"><label for="dateTimeTimezone">Timezone</label><select id="dateTimeTimezone" style="width:100%;min-height:44px"><option value="Asia/Manila">Philippines — Asia/Manila (PHT, UTC+8)</option><option value="Asia/Singapore">Singapore — Asia/Singapore (UTC+8)</option><option value="Asia/Tokyo">Japan — Asia/Tokyo (UTC+9)</option><option value="Australia/Sydney">Sydney — Australia/Sydney</option><option value="Europe/London">London — Europe/London</option><option value="America/New_York">New York — America/New_York</option><option value="America/Los_Angeles">Los Angeles — America/Los_Angeles</option><option value="UTC">UTC</option></select></div><div class="form-group"><label for="dateTimeFormat">Time format</label><select id="dateTimeFormat" style="width:100%;min-height:44px"><option value="12">12-hour (AM/PM)</option><option value="24">24-hour</option></select></div></div><div class="form-actions"><button class="btn btn-secondary" type="button" onclick="closeDateTimeSettings()">Cancel</button><button class="btn btn-primary" type="button" onclick="saveDateTimeSettings()">Save settings</button></div></div></div><div class="modal-backdrop interest-backdrop" id="mariBankInterestBackdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="mariBankInterestTitle" onclick="if(event.target===this)closeMariBankInterest()"><button type="button" class="interest-exit" onclick="closeMariBankInterest()" aria-label="Exit interest details">×</button><div class="modal interest-modal"><div class="modal-head"><div><h2 id="mariBankInterestTitle">MariBank interest</h2><div class="muted">Savings account · estimated earnings</div></div></div><div id="mariBankInterestContent"></div><div class="footer-note">Rates verified from MariBank’s official fees and rates page. 3.25% p.a. applies to the first ₱1,000,000; 3.75% p.a. applies to the portion above ₱1,000,000. Daily interest is based on the previous day’s ending balance and subject to 20% withholding tax. Estimates assume the balance stays unchanged and use 365 days.</div><div class="form-actions"><button class="btn btn-secondary" type="button" onclick="closeMariBankInterest()">Close</button><a class="btn btn-secondary" href="https://www.maribank.ph/fees-rates" target="_blank" rel="noopener">Official rates</a></div></div></div><div class="modal-backdrop" id="mariBankInterestBackdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="mariBankInterestTitle" onclick="if(event.target===this)closeMariBankInterest()"><div class="modal"><div class="modal-head"><h2 id="mariBankInterestTitle">MariBank interest estimate</h2><button type="button" class="icon-btn" onclick="closeMariBankInterest()" aria-label="Close">×</button></div><p class="muted">Official savings rate: 3.25% p.a. on balances up to ₱1,000,000 and 3.75% p.a. on the portion above ₱1,000,000. Interest is credited daily, subject to 20% withholding tax.</p><div class="form-group"><label for="mariBankBalance">Account balance (₱)</label><input id="mariBankBalance" type="number" min="0" step="0.01" value="0" oninput="calculateMariBankInterest()"></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0"><div class="stat-card"><div class="muted">Daily net</div><strong id="mariBankDaily">₱0.00</strong></div><div class="stat-card"><div class="muted">Monthly net*</div><strong id="mariBankMonthly">₱0.00</strong></div><div class="stat-card"><div class="muted">Annual net*</div><strong id="mariBankAnnual">₱0.00</strong></div></div><div class="muted" style="font-size:12px">*Estimates assume a constant balance and 365 days per year; monthly is annual divided by 12. Actual daily credit uses the previous day's ending balance and may vary.</div><p style="margin-top:12px"><a href="https://www.maribank.ph/product/savings" target="_blank" rel="noopener noreferrer">Check MariBank's official savings rates ↗</a></p><div class="form-actions"><button class="btn btn-primary" type="button" onclick="closeMariBankInterest()">Done</button></div></div></div>
 <script>
 (function(){
@@ -14333,7 +14371,7 @@ setInterval(()=>{if(document.hidden)return;try{updateMariBankLivePanel();}catch(
     submit.textContent=mode==='signup'?'Create account':'Log in';
   }
   function showApp(user){
-    if(window.savelyLoginLeave)window.savelyLoginLeave(user&&(user.user_metadata?.username||user.user_metadata?.full_name||user.username||user.full_name));else gate.style.display='none';
+    savelyRibbon.signed(user&&(user.user_metadata?.username||user.user_metadata?.full_name||user.username||user.full_name)||'there');if(window.savelyLoginLeave)window.savelyLoginLeave(user&&(user.user_metadata?.username||user.user_metadata?.full_name||user.username||user.full_name));else gate.style.display='none';
     userChip.hidden=false;
     userEmail.textContent=(user&&user.email)||'Testing account';
     const avatar=document.querySelector('.avatar');
@@ -14346,7 +14384,7 @@ setInterval(()=>{if(document.hidden)return;try{updateMariBankLivePanel();}catch(
       avatar.title=fullName;
     }
   }
-  function showGate(){document.documentElement.classList.remove('savely-has-session');gate.style.display='grid';userChip.hidden=true;if(window.savelyLoginEnter)window.savelyLoginEnter()}
+  function showGate(){document.documentElement.classList.remove('savely-has-session');gate.style.display='grid';userChip.hidden=true;savelyRibbon.signed('');if(window.savelyLoginEnter)window.savelyLoginEnter()}
   // Keep the sign-in alive: renew it before it runs out, and only end it when the server says it has really ended.
   function expiresAt(s){
     try{const part=String(s.access_token).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const exp=Number(JSON.parse(atob(part)).exp);if(exp)return exp*1000;}catch(_){}
@@ -14400,6 +14438,10 @@ setInterval(()=>{if(document.hidden)return;try{updateMariBankLivePanel();}catch(
           if(response.ok){const user=await response.json();saveSession({access_token,refresh_token, user});history.replaceState(null,'',location.pathname+location.search);showApp(user);return;}
         }catch(e){console.warn('Google sign-in callback failed:',e)}
       }
+    }
+    if(/[#&](access_token|error)=/.test(location.hash)){
+      try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+      if(!readSession()){showGate();showMessage('Google sign-in did not finish. Please try again.','error');return;}
     }
     const saved=readSession();
     if(!saved){showGate();return}
@@ -16980,7 +17022,7 @@ body.dark-theme .app > .sidebar .nav button.active {
     sync:syncVisibility
   };
 })();
-</script>
+</script><script>savelyRibbon.at(0.34)</script>
 
 <style id="savely-global-consistent-typography-v1">
 /*
@@ -20647,7 +20689,7 @@ document.addEventListener('keydown',function(event){
   if(form&&!form.hidden)closePersonalEventForm();
  }
 });
-</script>
+</script><script>savelyRibbon.at(0.4)</script>
 
 
 <style id="savely-calendar-filter-switch-fix-v1">
@@ -24394,7 +24436,7 @@ html body #savDetails .sv-bank{height:30px!important;min-height:30px!important;p
  }
  init();
 })();
-</script>
+</script><script>savelyRibbon.at(0.46)</script>
 <script id="savely-day-time-details">
 (function(){
  let view='day',picked=null;
@@ -25388,7 +25430,8 @@ html body .app > aside.sidebar.sidebar.sidebar .brand .brand-mark.brand-mark.bra
 <script id="savely-login-motion">
 /* Phone login: opening, sliding between Log in and Sign up, and the way out to the app. Movement only; signing in is handled above. */
 (function(){
- var gate=document.getElementById('savely-auth-gate');if(!gate||!gate.animate||!window.MutationObserver)return;
+ var gate=document.getElementById('savely-auth-gate'),page=document.documentElement;if(page.classList.contains('savely-wait')){page.classList.remove('savely-wait');page.classList.add('savely-wait-off');setTimeout(function(){page.classList.remove('savely-wait-off')},900)}
+ if(!gate||!gate.animate||!window.MutationObserver)return;
  var story=gate.querySelector('.auth-story'),sheet=gate.querySelector('.auth-panel-wrap'),panel=gate.querySelector('.auth-panel'),
   brand=gate.querySelector('.auth-brand'),copy=gate.querySelector('.auth-story-copy'),waves=gate.querySelector('.lg-waves'),message=document.getElementById('savely-auth-message'),google=document.getElementById('savely-google-signin'),
   phone=matchMedia('(max-width:700px)'),calm=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.25,.9,.3,1)',
@@ -25569,7 +25612,7 @@ html body[data-ph] #page-settings#page-settings#page-settings#page-settings .set
    (item.changeHistory||[]).forEach(function(h){if(!h||h.type!=='interest'||!h.interestDate||h.interestDate<from||!(h.interestEarned>0))return;var d=days[h.interestDate]||(days[h.interestDate]={});d[item.name]=(d[item.name]||0)+Number(h.interestEarned)});
    try{var r=getTrackedDailyInterestRate(item),v=r?Math.max(0,Number(item.amount)||0)*r/100*.8/365:0;if(v>0)plan.push([item.name,v])}catch(e){}});
   return {days:days,plan:plan}}
- function setup(extra){return Object.assign({type:'savely-setup',daily:on('daily'),updates:on('updates'),zone:zone()},extra||{})}
+ function setup(extra){return Object.assign({type:'savely-setup',app:!!window.SAVELY_FRAMED,daily:on('daily'),updates:on('updates'),zone:zone()},extra||{})}
  function sendInterest(){if(on('daily'))tell(Object.assign({type:'savely-interest',zone:zone()},interest()))}
  function checkUpdate(){if(!on('updates')||Date.now()-checked<30*6e4)return;checked=Date.now();tell({type:'savely-check'})}
  function background(){if(!can)return;worker().then(function(r){if(!r.periodicSync)return;if(!on('daily')&&!on('updates'))return r.periodicSync.unregister('savely-daily');
@@ -25592,13 +25635,308 @@ html body[data-ph] #page-settings#page-settings#page-settings#page-settings .set
  /* Tapping a notification opens the page it is about. */
  function visit(to){if(to==='interest'&&typeof showPage==='function')showPage('financial-list');if(to==='updates'&&typeof showPage==='function'){showPage('settings');if(typeof setSettingsTab==='function')setSettingsTab('version-history')}}
  if(can)navigator.serviceWorker.addEventListener('message',function(e){var m=e.data||{};if(m.type!=='savely-go')return;if(m.to==='updates'&&m.build&&build&&m.build!==build){try{sessionStorage.setItem('savelyGo','updates')}catch(x){}location.reload();return}visit(m.to)});
- (function(){var q=new URLSearchParams(location.search).get('go'),s='';try{s=sessionStorage.getItem('savelyGo')||'';sessionStorage.removeItem('savelyGo')}catch(e){}if(q)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(q||s)visit(q||s)})();
+ (function(){var q=new URLSearchParams(location.search).get('go'),s='';try{s=sessionStorage.getItem('savelyGo')||'';sessionStorage.removeItem('savelyGo')}catch(e){}if(q)try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(q||s)document.addEventListener('DOMContentLoaded',function(){visit(q||s)})})();
  /* New interest is recorded by the app itself; this only passes it on. */
  if(typeof accrueRealtimeInterest==='function'){var was=accrueRealtimeInterest,last='';window.accrueRealtimeInterest=function(){var r=was.apply(this,arguments);if(on('daily')){var now=JSON.stringify(interest().days);if(now!==last){last=now;sendInterest()}}return r}}
  if(window.Notification&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'notifications'}).then(function(s){s.onchange=function(){paint();tell(setup())}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(!document.hidden){paint();checkUpdate()}});
  paint();
  window.addEventListener('load',function(){setTimeout(function(){if(!can)return;tell(setup({opened:true,build:build}));sendInterest();background();setTimeout(checkUpdate,15000)},3500)});
+})();
+</script>
+<style id="savely-app-settings">
+@layer savely-design{
+.st{display:none!important}
+@media(max-width:700px){
+html.savely-app .st{display:flow-root!important;position:relative!important;--st-sheet:var(--bg,#f4f6f2)!important;--st-e:cubic-bezier(.2,.85,.3,1)!important;font-size:14px!important;line-height:20px!important;letter-spacing:-.05px!important;color:var(--text)!important}
+html.savely-app .st *{box-sizing:border-box!important}
+html.savely-app .st [hidden]{display:none!important}
+html.savely-app .st button{font:inherit!important;color:inherit!important;letter-spacing:inherit!important;background:none!important;border:0!important;padding:0!important;margin:0!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;box-shadow:none!important;min-height:0!important;height:auto!important;width:auto!important;border-radius:0!important}
+html.savely-app .st p{margin:0!important;font-size:12.5px!important;line-height:17.500px!important;letter-spacing:0!important;color:var(--muted)!important}
+html.savely-app .st b{font-weight:500!important}
+html.savely-app #page-settings > .settings-tabs-wrap{display:none!important}
+.st-top{position:absolute!important;left:-14px!important;right:-14px!important;top:-14px!important;height:236px!important;overflow:hidden!important;color:#fff!important;background:linear-gradient(165deg,#0a6e45 0%,#158f68 52%,#62cba4 100%)!important}
+.st-top > i{position:absolute!important;left:0!important;bottom:0!important;height:260px!important;display:block!important;background-repeat:repeat-x!important;pointer-events:none!important}
+.st-w1{width:calc(100% + 480px)!important;background-size:480px 260px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 260' preserveAspectRatio='none'%3E%3Cpath d='M0 110C80 62 160 62 240 110S400 158 480 110V260H0Z' fill='%23fff' fill-opacity='.1'/%3E%3C/svg%3E")!important}
+.st-w2{width:calc(100% + 620px)!important;background-size:620px 260px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 260' preserveAspectRatio='none'%3E%3Cpath d='M0 176C104 226 206 226 310 176S516 126 620 176V260H0Z' fill='%23fff' fill-opacity='.13'/%3E%3C/svg%3E")!important}
+.st-clock,.st-bar{position:absolute!important;left:0!important;right:0!important}
+.st-clock{top:24px!important;text-align:center!important}
+.st-clock .st-date{font-size:13px!important;line-height:18px!important;color:rgba(255,255,255,.94)!important}
+.st-time{display:flex!important;justify-content:center!important;align-items:baseline!important;font-size:36px!important;line-height:46px!important;font-weight:500!important;letter-spacing:-1px!important;font-variant-numeric:tabular-nums!important}
+.st-time span{display:inline-block!important;white-space:pre!important}
+.st-zone{display:inline-flex!important;align-items:center!important;gap:7px!important;height:32px!important;padding:0 14px!important;margin-top:12px!important;border-radius:16px!important;background:rgba(255,255,255,.18)!important;font-size:13px!important;line-height:18px!important}
+.st-zone svg{width:15px!important;height:15px!important}
+.st-bar{top:13px!important;height:42px!important;display:grid!important;place-items:center!important;pointer-events:none!important}
+.st-title{font-size:16.5px!important;line-height:22px!important;font-weight:500!important;letter-spacing:-.2px!important}
+html.savely-app .st .st-back{position:absolute!important;left:14px!important;top:1px!important;width:40px!important;height:40px!important;border-radius:50%!important;background:rgba(255,255,255,.2)!important;display:grid!important;place-items:center!important}
+.st-back svg{width:20px!important;height:20px!important}
+.st:not([data-at="home"]) .st-clock{pointer-events:none!important}
+.st:not([data-at="home"]) .st-bar{pointer-events:auto!important}
+.st-sheet{position:relative!important;margin:180px -14px 0!important;padding:24px 16px 0!important;border-radius:30px 30px 0 0!important;background:linear-gradient(var(--st-sheet) calc(100% - 90px),transparent)!important;min-height:calc(100vh - 364px)!important}
+.st:not([data-at="home"]) .st-sheet{margin-top:62px!important;padding-top:20px!important;min-height:calc(100vh - 246px)!important}
+.st-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px 2px!important}
+html.savely-app .st .st-go{display:grid!important;width:100%!important;justify-items:center!important;gap:7px!important;align-content:start!important}
+.st-ic{display:grid!important;place-items:center!important;width:54px!important;height:54px!important;border-radius:50%!important;background:var(--panel)!important;color:var(--green)!important;box-shadow:0 8px 18px -10px rgba(12,50,35,.38)!important}
+.st-ic svg{width:24px!important;height:24px!important;overflow:visible!important}
+.st-lb{font-size:12px!important;line-height:15px!important;letter-spacing:-.1px!important;text-align:center!important}
+.st-go:active .st-ic{background:var(--green2)!important}
+.st-card{background:var(--panel)!important;border-radius:24px!important;padding:18px!important;margin:0 0 12px!important;box-shadow:0 10px 26px -18px rgba(12,50,35,.32)!important}
+.st-quick{margin-top:24px!important;padding:4px 18px!important}
+.st-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important;padding:13px 0!important;cursor:pointer!important;margin:0!important;font-weight:400!important}
+.st-row + .st-row{border-top:1px solid var(--line)!important}
+.st-tx{display:grid!important;gap:1px!important;min-width:0!important}
+.st-tx > b,.st-t{font-size:14.5px!important;line-height:20px!important;letter-spacing:-.1px!important;color:inherit!important}
+.st-t{font-weight:500!important;margin-bottom:3px!important}
+.st-tx > span{font-size:12.5px!important;line-height:17.500px!important;letter-spacing:0!important;color:var(--muted)!important}
+.st-sw{position:relative!important;display:block!important;width:44px!important;height:26px!important;flex:none!important}
+.st-sw input{position:absolute!important;inset:-9px -6px!important;width:56px!important;height:44px!important;margin:0!important;cursor:pointer!important;z-index:1!important}
+.st-sw i{position:absolute!important;inset:0!important;border-radius:26px!important;background:#cbd5d0!important}
+.st-sw i::after{content:""!important;position:absolute!important;left:3px!important;top:3px!important;width:20px!important;height:20px!important;border-radius:20px!important;background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.24)!important}
+.st-sw input:checked + i{background:#0f8f62!important}
+.st-sw input:active + i::after{width:25px!important}
+.st-sw input:focus-visible + i{outline:2px solid var(--green)!important;outline-offset:2px!important}
+html.savely-app .st .st-warn{margin:12px 6px 0!important;color:#b4232f!important}
+html.savely-app .st .st-foot{padding:2px 8px!important}
+html.savely-app .st .st-foot.warn{color:#b4232f!important}
+html.savely-app .st .st-btn{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;height:44px!important;border-radius:14px!important;cursor:pointer!important;position:relative!important;overflow:hidden!important}
+html.savely-app .st .st-btn{font-size:14px!important;font-weight:500!important;color:#fff!important;background:linear-gradient(135deg,#16966c,#0b7d59)!important;margin-top:16px!important}
+html.savely-app .st .st-btn.l{color:var(--text)!important;background:var(--panel)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+html.savely-app .st .st-btn.r{color:#c23040!important;background:#fbebed!important}
+.st-btn svg{width:18px!important;height:18px!important}
+.st-btn input{position:absolute!important;inset:0!important;font-size:0!important;cursor:pointer!important}
+.st-two{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+.st-art{height:108px!important;display:grid!important;place-items:center!important;border-radius:18px!important;background:var(--green2)!important;color:var(--green)!important;margin-bottom:14px!important}
+.st-sync{width:154px!important}
+.st-sync .fi{fill:var(--panel)!important}
+.st-fp{height:74px!important}
+.st-art + .st-row{padding:2px 0 0!important}
+.st-note{display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;gap:11px!important;align-items:center!important;border-radius:16px!important;padding:11px 12px!important;background:var(--st-sheet)!important}
+.st-note b{font-size:13px!important;line-height:18px!important}
+.st-note .st-tx > span{font-size:12px!important;line-height:16px!important}
+.st-ai{width:34px!important;height:34px!important;border-radius:10px!important;background:linear-gradient(180deg,#07402d,#0f7a57)!important;display:grid!important;place-items:center!important}
+.st-ai svg{width:26px!important}
+.st-page[data-st-page="notifications"] .st-row{padding:0 0 13px!important}
+.st-arc{display:block!important;overflow:visible!important;width:100%!important;max-width:300px!important;margin:2px auto -58px!important}
+.st-arc .tr{stroke:var(--line)!important;stroke-width:2!important;stroke-linecap:round!important}
+.st-arc .go{stroke:var(--green)!important;stroke-width:2.500!important;stroke-linecap:round!important;stroke-dasharray:var(--st-day,0) 1!important}
+.st-arc .su{fill:var(--green)!important}
+.st-arc .ha{fill:var(--green)!important}
+.st-time2{font-size:30px!important;line-height:38px!important;margin-bottom:17px!important}
+.st-c{text-align:center!important;font-size:13px!important;line-height:19px!important;color:var(--muted)!important}
+.st-zone2{text-align:center!important;font-size:13px!important;line-height:19px!important;color:var(--muted)!important;margin-bottom:22px!important}
+.st-map{display:block!important;width:100%!important;height:150px!important;border-radius:18px!important;margin-bottom:15px!important}
+.st-map .ld{fill:#dcefe6!important}
+.st-map .wa{fill:#c6e4f2!important}
+.st-map .rd{stroke:#fff!important;stroke-width:9!important;fill:none!important}
+.st-map .pu{fill:#0f8f62!important;fill-opacity:.2!important}
+.st-map .pd{fill:#0f8f62!important;stroke:#fff!important;stroke-width:3!important}
+html.savely-app .st .st-strong{color:var(--green)!important;font-weight:500!important;margin-top:8px!important}
+.st-modes{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important;margin:13px 0 14px!important}
+html.savely-app .st .st-mode{display:block!important;width:100%!important;text-align:center!important;font-size:13px!important;color:var(--muted)!important}
+.st-mw{display:block!important;position:relative!important;height:118px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 0 0 1px var(--line)!important}
+.st-mode[aria-checked="true"] .st-mw{box-shadow:0 0 0 2px #0f8f62,0 0 0 5px var(--green2)!important}
+html.savely-app .st .st-mode[aria-checked="true"]{color:var(--green)!important}
+.st-mode[aria-checked="true"] .st-ml{font-weight:500!important}
+.st-ml{display:block!important;margin-top:9px!important}
+.st-mp{position:absolute!important;inset:0!important;padding:12px 11px!important;background:#f4f6f2!important;display:grid!important;gap:6px!important;align-content:start!important}
+.st-mp > *{display:block!important;text-decoration:none!important}
+.st-mp u{height:30px!important;border-radius:9px!important;background:linear-gradient(120deg,#0f8f62,#58c79f)!important}
+.st-mp s{height:12px!important;border-radius:5px!important;background:#fff!important}
+.st-mp s:last-child{width:60%!important}
+.st-mp.d{background:#121715!important}
+.st-mp.d s{background:#242b28!important}
+.st-mc{position:absolute!important;inset:0!important;clip-path:polygon(100% 0,100% 100%,0 100%)!important}
+.st-tc{position:relative!important;overflow:hidden!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:0 14px!important;align-items:center!important;border-radius:24px!important;padding:17px 18px!important;margin:0 0 12px!important;color:#fff!important}
+.st-tc > *{position:relative!important}
+.st-tc .st-tx > span{color:rgba(255,255,255,.84)!important}
+html.savely-app .st .st-tc p{grid-column:1/3!important;color:rgba(255,255,255,.84)!important;margin-top:11px!important}
+.st-tc .st-sw i{background:rgba(255,255,255,.3)!important}
+.st-xm{background:linear-gradient(120deg,#8e1f2b,#b02a38 55%,#1f6245)!important}
+.st-xm .st-sw input:checked + i{background:#2f9a62!important}
+.st-dm{background:linear-gradient(120deg,#2b380e,#0c0f07 60%)!important}
+.st-dm .st-sw input:checked + i{background:#8fc31c!important}
+.st-snow{position:absolute!important;inset:-60px 0 0!important;background-repeat:repeat!important;background-size:120px 60px!important;background-image:radial-gradient(circle at 20px 12px,rgba(255,255,255,.42) 1.400px,transparent 2px),radial-gradient(circle at 76px 34px,rgba(255,255,255,.4) 1.800px,transparent 2.400px),radial-gradient(circle at 104px 52px,rgba(255,255,255,.5) 1.200px,transparent 1.800px)!important;pointer-events:none!important}
+.st-snow.b{background-size:90px 60px!important}
+.st-orb{position:absolute!important;right:-18px!important;bottom:-34px!important;width:96px!important;height:96px!important;border-radius:50%!important;background:#9fd420!important;pointer-events:none!important}
+.st-orb.b{right:66px!important;bottom:-30px!important;width:56px!important;height:56px!important}
+.st-orb.c{right:-14px!important;bottom:64px!important;width:42px!important;height:42px!important}
+.st-cd{grid-column:1/3!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin-top:13px!important}
+.st-cd:empty{display:none!important}
+.st-cd > span{background:rgba(255,255,255,.15)!important;border-radius:12px!important;padding:8px 0 7px!important;text-align:center!important;font-size:17px!important;line-height:20px!important;font-weight:500!important;font-variant-numeric:tabular-nums!important}
+.st-cd i{display:block!important;font-size:11px!important;line-height:14px!important;font-weight:400!important;font-style:normal!important}
+.st-cd > em{grid-column:1/5!important;font-style:normal!important;text-align:center!important;font-size:13.5px!important;line-height:19px!important;font-weight:500!important;background:rgba(255,255,255,.13)!important;border-radius:12px!important;padding:10px 12px!important}
+.st-who{text-align:center!important;padding:24px 18px!important}
+.st-av{display:grid!important;place-items:center!important;width:68px!important;height:68px!important;margin:0 auto 12px!important;border-radius:50%!important;background:linear-gradient(135deg,#16966c,#0b7d59)!important;color:#fff!important;font-size:27px!important;line-height:1!important;font-weight:500!important}
+.st-name{font-size:16.5px!important;line-height:23px!important;font-weight:500!important;letter-spacing:-.2px!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh > .settings-tabs-wrap{display:block!important;position:relative!important;width:auto!important;max-width:none!important;margin:0 -14px!important;padding:0 14px!important;background:linear-gradient(var(--bg,#f4f6f2) calc(100% - 90px),transparent)!important;min-height:calc(100vh - 276px)!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh .settings-tabs{display:none!important}
+html.savely-app .st.st[data-at="version-history"] .st-sheet{min-height:0!important;padding:22px 0 0!important;background:var(--st-sheet)!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh #settingsVersionHistoryPanel{margin:0!important;padding:0 4px!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh #settingsVersionHistoryPanel > .panel-head{display:none!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh .version-history-grid{display:block!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh .version-history-grid > div{position:relative!important;border:0!important;border-radius:0!important;padding:0 0 22px 27px!important;background:none!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh .version-history-grid > div::before{content:""!important;position:absolute!important;left:5px!important;top:8px!important;bottom:-8px!important;width:1.500px!important;background:var(--line)!important;transform-origin:50% 0!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh .version-history-grid > div::after{content:""!important;position:absolute!important;left:0!important;top:5px!important;width:11px!important;height:11px!important;border-radius:50%!important;background:#0f8f62!important;box-shadow:0 0 0 4px var(--green2)!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh .version-history-grid ul{line-height:19px!important;padding-left:16px!important;margin:8px 0 0!important;font-size:13.5px!important}
+html.savely-app body[data-ph][data-ph][data-ph] #page-settings#page-settings#page-settings#page-settings.st-vh .version-history-grid li{padding:2px 0!important}
+}
+@media(max-width:700px){
+html.savely-app body.dark-theme .st-top{background:linear-gradient(165deg,#0a6e45 0%,#0f6e4e 52%,#2b9671 100%)!important}
+html.savely-app body.dark-theme .st-ic,html.savely-app body.dark-theme .st-card{box-shadow:none!important}
+html.savely-app body.dark-theme .st-sw i{background:#3a4644!important}
+html.savely-app body.dark-theme .st-sw input:checked + i{background:#17a373!important}
+html.savely-app body.dark-theme .st-tc .st-sw i{background:rgba(255,255,255,.26)!important}
+html.savely-app body.dark-theme .st .st-btn.r{background:#3a1f24!important;color:#ff9aa2!important}
+html.savely-app body.dark-theme .st .st-warn,html.savely-app body.dark-theme .st .st-foot.warn{color:#ff9aa2!important}
+html.savely-app body.dark-theme .st .st-btn.l{background:#24272b!important}
+html.savely-app body.dark-theme .st-map .ld{fill:#1d3a30!important}
+html.savely-app body.dark-theme .st-map .wa{fill:#1c3a4a!important}
+html.savely-app body.dark-theme .st-map .rd{stroke:#2f5245!important}
+}
+}
+@media(max-width:700px){
+.st-clock,.st-bar{transition:opacity .28s ease,transform .42s cubic-bezier(.2,.85,.3,1)}
+.st-bar{opacity:0;transform:translateY(12px)}
+html.savely-app .st .st-back{transition:transform .2s ease}
+.st:not([data-at="home"]) .st-clock{opacity:0;transform:translateY(-16px) scale(.94)}
+.st:not([data-at="home"]) .st-bar{opacity:1;transform:none;transition-delay:.08s}
+.st-ic{transition:transform .22s cubic-bezier(.3,1.5,.5,1),background .2s ease}
+.st-go:active .st-ic{transform:scale(.88)}
+.st-sw input{opacity:0}
+.st-sw i{transition:background .25s ease}
+.st-sw i::after{transition:transform .32s cubic-bezier(.3,1.35,.5,1),width .18s ease}
+.st-sw input:checked + i::after{transform:translateX(18px)}
+.st-sw input:checked:active + i::after{transform:translateX(13px)}
+.st-sw input:disabled + i{opacity:.6}
+html.savely-app .st .st-btn{transition:transform .18s ease}
+.st-btn:active{transform:scale(.97)}
+.st-btn input{opacity:0}
+.st-arc .ha{opacity:.18}
+.st-mw{transition:box-shadow .3s ease,transform .3s cubic-bezier(.3,1.4,.5,1)}
+.st-mode:active .st-mw{transform:scale(.95)}
+.st-snow.b{opacity:.6}
+.st-orb{opacity:.17}
+.st-orb.b{opacity:.12}
+.st-orb.c{opacity:.12}
+.st-cd i{opacity:.86}
+}
+/* movement, app only */
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+.st-w1{animation:st-drift 22s linear infinite}.st-w2{animation:st-drift2 31s linear infinite reverse}
+#page-settings:not(.active) .st *{animation-play-state:paused}
+.st-snow{animation:st-fall 7s linear infinite}.st-snow.b{animation-duration:11s}
+.st-orb{animation:st-puff 4.500s ease-in-out infinite alternate}.st-orb.b{animation-duration:3.400s}.st-orb.c{animation-duration:5.300s}
+.st-dots{animation:st-run 1s linear infinite}.st-cloud{animation:st-float 3s ease-in-out infinite alternate}
+.st-map .pu{transform-box:fill-box;transform-origin:center;animation:st-ping 2.200s ease-out infinite}
+.st-arc .ha{transform-box:fill-box;transform-origin:center;animation:st-ping2 2.400s ease-in-out infinite alternate}
+.st-av{animation:st-breathe 3.600s ease-in-out infinite}
+/* coming in */
+.st.st-in .st-clock > *{animation:st-down .55s cubic-bezier(.2,.85,.3,1) backwards}.st.st-in .st-clock > :nth-child(2){animation-delay:.06s}.st.st-in .st-clock > :nth-child(3){animation-delay:.12s}
+.st.st-in .st-sheet{animation:st-sheet .6s cubic-bezier(.2,.9,.25,1) backwards}
+.st.st-in .st-go{animation:st-pop .5s cubic-bezier(.25,1.35,.45,1) calc(.14s + var(--i)*.045s) backwards}
+.st.st-in .st-quick{animation:st-rise .55s cubic-bezier(.2,.85,.3,1) .42s backwards}
+.st-page.st-in > *{animation:st-rise .5s cubic-bezier(.2,.85,.3,1) backwards}.st-page.st-in > :nth-child(1){animation-delay:.05s}.st-page.st-in > :nth-child(2){animation-delay:.13s}.st-page.st-in > :nth-child(3){animation-delay:.21s}
+.st-page.st-in .st-mode{animation:st-pop .5s cubic-bezier(.25,1.35,.45,1) backwards}.st-page.st-in .st-mode:nth-child(1){animation-delay:.14s}.st-page.st-in .st-mode:nth-child(2){animation-delay:.2s}.st-page.st-in .st-mode:nth-child(3){animation-delay:.26s}
+.st-page.st-in .st-note{animation:st-drop .55s cubic-bezier(.25,1.25,.45,1) .34s backwards}
+.st-page.st-in .st-line{stroke-dasharray:1;animation:st-line 1.100s ease-out .2s backwards}
+.st-page.st-in .st-pinm{animation:st-pin .7s cubic-bezier(.3,1.5,.5,1) .25s backwards}
+.st-page.st-in .st-arc .go{animation:st-arc 1.100s cubic-bezier(.3,.7,.2,1) .15s backwards}
+html.savely-app #page-settings.st-vh .version-history-grid > div{animation:st-rise .5s cubic-bezier(.2,.85,.3,1) backwards}
+html.savely-app #page-settings.st-vh .version-history-grid > div:nth-child(2){animation-delay:.09s}html.savely-app #page-settings.st-vh .version-history-grid > div:nth-child(3){animation-delay:.18s}html.savely-app #page-settings.st-vh .version-history-grid > div:nth-child(n+4){animation-delay:.27s}
+html.savely-app #page-settings.st-vh .version-history-grid > div::before{animation:st-grow .8s ease-out .2s backwards}
+/* each icon has its own little move: once when Settings opens, and when tapped */
+.m-hand,.m-half,.m-back,.m-bell{transform-box:view-box;transform-origin:12px 12px}.m-bell{transform-origin:12px 4px}
+.st.st-in .st-go svg *,.st-go.st-tap svg *{animation-delay:calc(.45s + var(--i)*.06s);animation-fill-mode:both}.st-go.st-tap svg *{animation-delay:0s}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-hand{animation-name:st-spin;animation-duration:.9s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-half{animation-name:st-spin;animation-duration:.8s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-back{animation-name:st-spinb;animation-duration:.9s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-bell{animation-name:st-ring;animation-duration:.9s;animation-timing-function:ease-in-out}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-clap{animation-name:st-clap;animation-duration:.9s;animation-timing-function:ease-in-out}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-pin{animation-name:st-hop;animation-duration:.7s;animation-timing-function:ease-out}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-nod{animation-name:st-hop;animation-duration:.6s;animation-timing-function:ease-out}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-drop{animation-name:st-dropin;animation-duration:.7s;animation-timing-function:ease-out}
+:is(.st.st-in .st-go,.st-go.st-tap) .m-draw{stroke-dasharray:1;animation-name:st-line;animation-duration:.9s;animation-timing-function:ease-out}
+.st-btn:active .m-drop{animation:st-dropin .5s ease-out}.st-btn:active .m-rise{animation:st-risein .5s ease-out}
+}
+@keyframes st-drift{to{transform:translateX(-480px)}}@keyframes st-drift2{to{transform:translateX(-620px)}}
+@keyframes st-fall{to{transform:translateY(60px)}}@keyframes st-puff{from{transform:scale(.9)}to{transform:scale(1.14) translateY(-6px)}}
+@keyframes st-run{to{stroke-dashoffset:-8}}@keyframes st-float{from{transform:translateY(-1.500px)}to{transform:translateY(2px)}}
+@keyframes st-ping{from{transform:scale(.5);opacity:1}to{transform:scale(1.700);opacity:0}}@keyframes st-ping2{from{transform:scale(.8)}to{transform:scale(1.350)}}
+@keyframes st-breathe{0%,100%{box-shadow:0 0 0 0 rgba(15,143,98,.28)}50%{box-shadow:0 0 0 9px rgba(15,143,98,.1)}}
+@keyframes st-down{from{opacity:0;transform:translateY(-14px)}}@keyframes st-rise{from{opacity:0;transform:translateY(20px)}}@keyframes st-sheet{from{transform:translateY(90px)}}
+@keyframes st-pop{from{opacity:0;transform:scale(.6)}}@keyframes st-drop{from{opacity:0;transform:translateY(-12px) scale(.96)}}
+@keyframes st-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes st-pin{from{opacity:0;transform:translateY(-34px)}}@keyframes st-arc{from{stroke-dasharray:0 1}}@keyframes st-grow{from{transform:scaleY(0)}}
+@keyframes st-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes st-spinb{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+@keyframes st-ring{0%,100%{transform:none}18%{transform:rotate(15deg)}38%{transform:rotate(-12deg)}58%{transform:rotate(8deg)}78%{transform:rotate(-4deg)}}
+@keyframes st-clap{0%,100%{transform:none}18%{transform:translateX(-1.500px)}38%{transform:translateX(1.300px)}58%{transform:translateX(-.8px)}}
+@keyframes st-hop{0%,100%{transform:none}35%{transform:translateY(-3px)}70%{transform:translateY(.8px)}}
+@keyframes st-dropin{0%{transform:translateY(-4px);opacity:0}60%{transform:translateY(1px);opacity:1}100%{transform:none}}@keyframes st-risein{0%{transform:translateY(4px);opacity:0}60%{transform:translateY(-1px);opacity:1}100%{transform:none}}
+</style>
+<script id="savely-app-settings-script">
+/* Settings in the installed app. Every switch and button here drives the app's own setting; nothing is stored twice. */
+(function(){
+ var root=document.documentElement,page=document.getElementById('page-settings'),st=document.getElementById('savelySt');if(!root.classList.contains('savely-app')||!page||!st)return;
+ var phone=matchMedia('(max-width:700px)'),calm=matchMedia('(prefers-reduced-motion:reduce)'),$=function(i){return document.getElementById(i)},all=function(s,e){return [].slice.call((e||st).querySelectorAll(s))};
+ var NAME={datetime:'Date & time',weather:'Weather location',notifications:'Notifications',themes:'Themes',backup:'Data backup',security:'Local security','version-history':'Version history',account:'Account'};
+ var sheet=st.querySelector('.st-sheet'),home=st.querySelector('.st-home'),title=st.querySelector('.st-title'),at='home',scroll=0,was=false,timer=0;
+ function play(el,ms){if(calm.matches)return;el.classList.remove('st-in');void el.offsetWidth;el.classList.add('st-in');clearTimeout(el._st);el._st=setTimeout(function(){el.classList.remove('st-in')},ms||1800)}
+ /* ---- what the page shows always comes from the app's own controls ---- */
+ function text(el,s){if(el&&el.textContent!==s)el.textContent=s}
+ function digits(el,s){var old=el.dataset.s||'';if(old===s)return;var same=old.length===s.length;el.dataset.s=s;el.setAttribute('aria-label',s);
+  if(!same)el.innerHTML='';s.split('').forEach(function(c,i){var n=el.children[i];if(n&&n.textContent===c)return;if(!n){n=document.createElement('span');n.setAttribute('aria-hidden','true');el.appendChild(n)}n.textContent=c;
+   if(same&&!calm.matches&&n.animate)n.animate([{transform:'translateY(-.38em)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.85,.3,1)'})})}
+ function clock(){var src=$('settingsLiveDateTime');if(!src)return;var t=src.querySelector('.dt-time'),d=src.querySelector('.dt-date');
+  if(t){var p=[].map.call(t.children,function(n){return n.textContent.trim()}),s=p[0]+(p[1]||'')+(p[2]?' '+p[2]:'');all('.st-time').forEach(function(e){digits(e,s)})}
+  if(d)all('.st-date').forEach(function(e){text(e,d.textContent)});
+  var z=($('dateTimeZoneLabel')||{}).textContent||'';z=z.replace(/^Timezone:\s*/,'');text(st.querySelector('.st-zone > span'),z);text(st.querySelector('.st-zone2'),z);sun(p)}
+ /* The dot follows the day: 6 AM on the left, 6 PM on the right. */
+ function sun(p){var go=st.querySelector('.st-arc .go');if(!go||!p||at!=='datetime')return;var m=/(\d+):(\d+)/.exec(p[0]);if(!m)return;var h=+m[1]%12+(+m[2])/60;if(/pm/i.test(p[2]||''))h+=12;else if(!p[2])h=+m[1]+(+m[2])/60;
+  var f=Math.min(1,Math.max(0,(h-6)/12)),a=Math.PI*(1-f),x=150+120*Math.cos(a),y=104-96*Math.sin(a);st.querySelector('.st-arc').style.setProperty('--st-day',go.getTotalLength?String(part(f)):String(f));all('.st-arc circle').forEach(function(c){c.setAttribute('cx',x);c.setAttribute('cy',y)})}
+ function part(f){var n=60,s=0,L=0,i,a,b;for(i=0;i<n;i++){a=Math.PI*(1-i/n);b=Math.PI*(1-(i+1)/n);var d=Math.hypot(120*(Math.cos(b)-Math.cos(a)),96*(Math.sin(b)-Math.sin(a)));L+=d;if((i+1)/n<=f)s+=d}return s/L}
+ function sync(){
+  all('[data-st-for]').forEach(function(i){var s=$(i.dataset.stFor);if(!s)return;if(i.checked!==s.checked)i.checked=s.checked;i.disabled=s.disabled});
+  all('[data-st-copy]').forEach(function(e){var s=$(e.dataset.stCopy);if(s){text(e,s.textContent);e.classList.toggle('warn',s.classList.contains('warn'))}});
+  var n=$('notifyNote'),w=st.querySelector('[data-st-warn]'),bad=n&&n.classList.contains('warn');w.hidden=!bad;if(bad)text(w,n.textContent);
+  all('[data-st-count]').forEach(function(e){var s=$(e.dataset.stCount);if(!s)return;var b=[].map.call(s.querySelectorAll('.xmas-box,.doom-box'),function(x){return [x.querySelector('b').textContent,x.querySelector('span').textContent.toLowerCase()]}),k=JSON.stringify(b)+(b.length?'':s.textContent);
+   if(e.dataset.k===k)return;e.dataset.k=k;if(b.length){if(e.querySelectorAll('span').length!==b.length)e.innerHTML=b.map(function(){return '<span><u style="text-decoration:none"></u><i></i></span>'}).join('');b.forEach(function(x,i){text(e.children[i].querySelector('u'),x[0]);text(e.children[i].querySelector('i'),x[1])})}
+   else{e.innerHTML='<em></em>';e.firstChild.textContent=s.textContent.trim()}});
+  var m=($('themeModeSelect')||{}).value;all('[data-st-mode]').forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.stMode===m&&!document.body.classList.contains('doomsday-theme')))});
+  who();clock()}
+ function who(){var s=null;try{s=JSON.parse(localStorage.getItem('savely_auth_session_v1')||'null')}catch(e){}var u=(s&&s.user)||{},m=u.user_metadata||{},full=m.full_name||m.name||m.username||u.username||(u.email||'').split('@')[0]||'Savely',g=u.app_metadata&&(u.app_metadata.provider==='google'||(u.app_metadata.providers||[]).indexOf('google')>-1)||/google/.test(m.iss||'');
+  text(st.querySelector('.st-av'),full.charAt(0).toUpperCase());text(st.querySelector('.st-name'),full);text(st.querySelector('.st-how'),g?'Signed in with Google'+(u.email?' as '+u.email:''):m.username?'Signed in as @'+m.username:u.email||'Signed in')}
+ /* ---- moving between the first page and the pages inside ---- */
+ function layout(to){
+  var before=sheet.getBoundingClientRect().top;at=to;st.dataset.at=to;home.hidden=to!=='home';
+  all('.st-page').forEach(function(p){p.hidden=p.dataset.stPage!==to});
+  if(to!=='home')text(title,NAME[to]||'');if(to==='version-history'&&typeof setSettingsTab.was==='function')setSettingsTab.was('version-history');
+  page.classList.toggle('st-vh',to==='version-history');sync();
+  window.scrollTo({top:to==='home'?scroll:0,behavior:'instant'});
+  if(calm.matches||!sheet.animate)return;
+  var dy=before-sheet.getBoundingClientRect().top,ease='cubic-bezier(.25,.9,.3,1)';if(Math.abs(dy)>1)(to==='version-history'?[sheet,page.querySelector('.settings-tabs-wrap')]:[sheet]).forEach(function(e){if(e)e.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:460,easing:ease})});
+  if(to==='home')home.animate([{opacity:0,transform:'translateX(-34px)'},{opacity:1,transform:'none'}],{duration:380,easing:ease});else{var p=st.querySelector('.st-page:not([hidden])');if(p)play(p,2000)}}
+ function open(to){if(!NAME[to]||at===to)return;if(at==='home'){scroll=window.scrollY;try{history.pushState({savelySt:to},'')}catch(e){}}layout(to)}
+ function shut(){if(at==='home')return;if(history.state&&history.state.savelySt)history.back();else layout('home')}
+ window.addEventListener('popstate',function(){if(at!=='home'&&!(history.state&&history.state.savelySt))layout('home')});
+ st.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.stOpen){b.classList.remove('st-tap');void b.offsetWidth;b.classList.add('st-tap');setTimeout(function(){b.classList.remove('st-tap')},1000);setTimeout(function(){open(b.dataset.stOpen)},calm.matches?0:150);return}
+  if(b.classList.contains('st-back'))return shut();
+  if(b.dataset.stMode){var s=$('themeModeSelect');if(!s)return;var change=function(){s.value=b.dataset.stMode;s.dispatchEvent(new Event('change',{bubbles:true}));sync()};
+   if(document.startViewTransition&&!calm.matches)try{document.startViewTransition(change);return}catch(x){}change();return}
+  var d=b.dataset.stDo;if(d==='datetime')openDateTimeSettings();else if(d==='weather')openWeatherLocationSettings();else if(d==='download')backupJSON();else if(d==='delete')deleteAllRecords();else if(d==='reset')resetData();else if(d==='logout')$('settingsLogoutButton').click();
+ });
+ st.addEventListener('change',function(e){
+  var i=e.target;if(i.hasAttribute('data-st-file')){restoreJSON(e);setTimeout(function(){i.value=''},500);return}
+  var s=i.dataset.stFor&&$(i.dataset.stFor);if(!s)return;if(s.checked!==i.checked)s.click();[0,250,900,2200].forEach(function(t){setTimeout(sync,t)})});
+ /* Anything that opens a Settings tab (a notification, for example) lands on the matching page here. */
+ if(typeof setSettingsTab==='function'){var was0=setSettingsTab;window.setSettingsTab=function(t){was0(t);if(phone.matches&&page.classList.contains('active')&&NAME[t])open(t)};window.setSettingsTab.was=was0}
+ function visit(){var on=page.classList.contains('active');if(on===was)return;was=on;clearInterval(timer);
+  if(on){sync();timer=setInterval(function(){if(!document.hidden)sync()},1000);if(at==='home')play(st,2200)}
+  else if(at!=='home'){var h=history.state&&history.state.savelySt;scroll=0;at='home';st.dataset.at='home';home.hidden=false;page.classList.remove('st-vh');all('.st-page').forEach(function(p){p.hidden=true});if(h)history.back()}}
+ new MutationObserver(visit).observe(page,{attributes:true,attributeFilter:['class']});
+ var live=$('settingsLiveDateTime');if(live)new MutationObserver(function(){if(was)clock()}).observe(live,{childList:true,subtree:true,characterData:true});
+ if(window.savelyRibbon)savelyRibbon.onDoor(function(){if(was&&at==='home')play(st,2200)});
+ visit();
 })();
 </script>
 </body>
